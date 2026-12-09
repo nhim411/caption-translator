@@ -21928,6 +21928,10 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "learn.label": "H\u1ecdc",
+      "learn.title": "Ch\u1ebf \u0111\u1ed9 h\u1ecdc: furigana, b\u1ea5m t\u1eeb xem ngh\u0129a, t\u1eeb v\u1ef1ng n\u1ed5i b\u1eadt",
+      "vocab.title": "S\u1ed5 t\u1eeb v\u1ef1ng",
+      "vocab.export": "Xu\u1ea5t CSV (Anki)",
       "ob.title": "D\u1ecbch cu\u1ed9c h\u1ecdp ngay khi \u0111ang n\u00f3i",
       "ob.lead": "C\u00e2u g\u1ed1c v\u00e0 b\u1ea3n d\u1ecbch s\u1ebd hi\u1ec7n \u1edf \u0111\u00e2y, c\u1eadp nh\u1eadt theo t\u1eebng c\u00e2u.",
       "ob.s1": "D\u00e1n Gemini API key",
@@ -22048,6 +22052,10 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "learn.label": "Learn",
+      "learn.title": "Learning mode: furigana, tap a word for its meaning, key vocabulary",
+      "vocab.title": "Vocabulary book",
+      "vocab.export": "Export CSV (Anki)",
       "ob.title": "Translate meetings as people speak",
       "ob.lead": "Original speech and its translation appear here, sentence by sentence.",
       "ob.s1": "Paste your Gemini API key",
@@ -22168,6 +22176,10 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "learn.label": "\u5b66\u7fd2",
+      "learn.title": "\u5b66\u7fd2\u30e2\u30fc\u30c9:\u3075\u308a\u304c\u306a\u30fb\u5358\u8a9e\u30bf\u30c3\u30d7\u3067\u610f\u5473\u30fb\u91cd\u8981\u8a9e\u5f59",
+      "vocab.title": "\u5358\u8a9e\u5e33",
+      "vocab.export": "CSV\u66f8\u304d\u51fa\u3057 (Anki)",
       "ob.title": "\u4f1a\u8b70\u306e\u767a\u8a00\u3092\u305d\u306e\u5834\u3067\u7ffb\u8a33",
       "ob.lead": "\u539f\u6587\u3068\u8a33\u6587\u304c\u6587\u3054\u3068\u306b\u3053\u3053\u3078\u8868\u793a\u3055\u308c\u307e\u3059\u3002",
       "ob.s1": "Gemini API\u30ad\u30fc\u3092\u8cbc\u308a\u4ed8\u3051",
@@ -24431,4 +24443,278 @@ html.js .reveal.in{opacity:1;transform:none}
   apikey?.addEventListener("input", syncKeyStep);
   apikey?.addEventListener("change", syncKeyStep);
   [200, 800, 2000].forEach((ms) => setTimeout(syncKeyStep, ms));   // app.js nạp key từ storage bất đồng bộ
+})();
+
+// ── Học tiếng Nhật: lõi thuần (không DOM) — tests/learn-annotate.mjs trích khối này để test ──
+// <learn-core>
+const LEARN_LANG_RE = /[぀-ヿ一-鿿]/;
+function buildLearnPrompt(items) {
+  const lines = items.map((x) => JSON.stringify({ id: x.id, ja: x.ja, vi: x.vi || "" })).join("\n");
+  return [
+    "You are a Japanese tutor for Vietnamese IT engineers who listen to Japanese business meetings.",
+    "For EACH input sentence, split \"ja\" into tokens IN ORDER so that concatenating every token's \"t\" reproduces \"ja\" exactly (keep punctuation as its own token).",
+    "Token fields: t = surface text; r = hiragana reading ONLY if t contains kanji (omit otherwise); m = short Vietnamese meaning ONLY for content words (nouns, verbs, adjectives, adverbs, set phrases; omit for particles/auxiliaries/punctuation), use the meaning in this sentence's context, use the \"vi\" translation as context; l = JLPT level \"N5\"..\"N1\" for content words when known.",
+    "Keep verb + auxiliary inflections together as one token when natural (e.g. 発生しています). Katakana loanwords: m = original English word.",
+    "vocab = 1 to 3 items most worth learning in that sentence (prefer N3 and harder words, keigo/business set phrases, grammar patterns); fields: w = word or phrase as it appears, r = hiragana reading, m = Vietnamese meaning, note = very short Vietnamese usage note (e.g. kính ngữ, văn viết) or omit.",
+    "Return ONLY minified JSON, no markdown: {\"items\":[{\"id\":\"...\",\"tokens\":[{\"t\":\"\",\"r\":\"\",\"m\":\"\",\"l\":\"\"}],\"vocab\":[{\"w\":\"\",\"r\":\"\",\"m\":\"\",\"note\":\"\"}]}]}",
+    "INPUT (one JSON per line):",
+    lines,
+  ].join("\n");
+}
+function parseLearnResponse(text) {
+  if (!text) return null;
+  let s = String(text).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try {
+    const obj = JSON.parse(s.slice(a, b + 1));
+    const items = Array.isArray(obj) ? obj : obj.items;
+    if (!Array.isArray(items)) return null;
+    return items.filter((x) => x && x.id != null).map((x) => ({
+      id: String(x.id),
+      tokens: Array.isArray(x.tokens) ? x.tokens.filter((t) => t && typeof t.t === "string") : [],
+      vocab: Array.isArray(x.vocab) ? x.vocab.filter((v) => v && v.w) : [],
+    }));
+  } catch (_) {
+    return null;
+  }
+}
+function joinTokens(tokens) {
+  return (tokens || []).map((t) => t.t).join("");
+}
+// Furigana chỉ trên phần chữ Hán: bỏ kana trùng ở đầu/cuối giữa mặt chữ và cách đọc (ご報告します/ごほうこくします → ご[報告:ほうこく]します)
+const _toHira = (x) => x.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function rubyParts(t, r) {
+  if (!r || !/[\u4e00-\u9fff]/.test(t)) return [{ text: t }];
+  const T = _toHira(t), R = _toHira(r);
+  let a = 0;
+  while (a < T.length && a < R.length && T[a] === R[a] && !/[\u4e00-\u9fff]/.test(t[a])) a++;
+  let b = 0;
+  while (b < T.length - a && b < R.length - a && T[T.length - 1 - b] === R[R.length - 1 - b] && !/[\u4e00-\u9fff]/.test(t[t.length - 1 - b])) b++;
+  const mid = t.slice(a, t.length - b), rt = r.slice(a, r.length - b);
+  const out = [];
+  if (a) out.push({ text: t.slice(0, a) });
+  out.push(rt ? { text: mid, rt } : { text: mid });
+  if (b) out.push({ text: t.slice(t.length - b) });
+  return out;
+}
+// </learn-core>
+
+// ── Học tiếng Nhật: UI (furigana, bấm từ xem nghĩa, từ vựng nổi bật, sổ từ) ──
+// Tối ưu free tier: gom lô câu đã chốt → 1 lần gọi; cache theo câu; flash-lite có trần riêng/ngày, hết/429 → Gemma (quota lớn, chậm).
+(() => {
+  const $id = (x) => document.getElementById(x);
+  const list = $id("list"), btn = $id("learn-btn");
+  if (!list || !btn || !window.chrome || !chrome.storage) return;
+  const MODELS = [{ id: "gemini-3.1-flash-lite", cap: 200 }, { id: "gemma-4-31b-it", cap: Infinity }];
+  const BATCH_MAX = 6, BATCH_WAIT_MS = 30000, FIRST_WAIT_MS = 3000, SCAN_DEBOUNCE_MS = 400, COOLDOWN_MS = 90000, CACHE_MAX = 600;
+  const ORIG_SEL = ".entry:not(.partial) .entry-orig, .entry:not(.partial) .col-o, .dual-o .dual-line";
+  let on = false, cache = new Map(), vocab = [], quota = { day: "", used: {} };
+  const pending = new Map();   // ja → vi
+  const inflight = new Set();
+  let flushTimer = null, scanTimer = null, cooldownUntil = {}, firstBatch = true;   // lô đầu sau khi bật: gửi nhanh để thấy ngay
+
+  const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });   // quota Gemini reset theo giờ PT
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const splitSent = (x) => x.split(/(?<=[。！？!?\n])/).map((v) => v.trim()).filter(Boolean);
+  const apiKey = () => (($id("apikey") || {}).value || "").trim();
+  const persist = () => chrome.storage.local.set({ learnCache: Array.from(cache.entries()).slice(-CACHE_MAX), learnQuota: quota });
+
+  chrome.storage.local.get(["learnMode", "learnCache", "vocab", "learnQuota"]).then((d) => {
+    cache = new Map(d.learnCache || []);
+    vocab = d.vocab || [];
+    quota = d.learnQuota && d.learnQuota.day === today() ? d.learnQuota : { day: today(), used: {} };
+    setOn(!!d.learnMode, false);
+    renderVocabCount();
+  });
+
+  function setOn(v, save = true) {
+    on = v;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", String(on));
+    if (save) chrome.storage.local.set({ learnMode: on });
+    if (on) { firstBatch = true; scheduleScan(); }
+    else restoreAll();
+  }
+  btn.addEventListener("click", () => setOn(!on));
+
+  // ── Quét caption: câu tiếng Nhật đã chốt → render từ cache hoặc xếp hàng phân tích
+  new MutationObserver(() => on && scheduleScan()).observe(list, { childList: true, subtree: true, characterData: true });
+  function scheduleScan() {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(scan, SCAN_DEBOUNCE_MS);
+  }
+  function scan() {
+    if (!on) return;
+    for (const el of list.querySelectorAll(ORIG_SEL)) {
+      const unchanged = el.dataset.rendered && el.textContent === el.dataset.rendered;   // app chưa ghi đè nội dung
+      if (unchanged && el.dataset.complete === "1") continue;
+      const raw = unchanged ? el.dataset.raw : el.textContent;
+      if (!/[぀-ヿ一-鿿]/.test(raw)) continue;
+      el.dataset.raw = raw;
+      const vi = contextVi(el);
+      let missing = false;
+      for (const sn of splitSent(raw)) {
+        if (!/[぀-ヿ一-鿿]/.test(sn) || cache.has(sn)) continue;
+        missing = true;
+        if (!inflight.has(sn)) pending.set(sn, vi);
+      }
+      renderEl(el, raw);
+      el.dataset.complete = missing ? "0" : "1";
+    }
+    if (pending.size >= BATCH_MAX) flush();
+    else if (pending.size && !flushTimer) flushTimer = setTimeout(flush, firstBatch ? FIRST_WAIT_MS : BATCH_WAIT_MS);
+  }
+  function contextVi(el) {
+    const entry = el.closest(".entry");
+    const t = entry && entry.querySelector(".entry-text, .col-t");
+    return t ? t.textContent.slice(0, 400) : "";
+  }
+
+  // ── Gọi model theo lô
+  function pickModel() {
+    const now = Date.now();
+    return MODELS.find((m) => (quota.used[m.id] || 0) < m.cap && !(cooldownUntil[m.id] > now));
+  }
+  async function flush() {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+    if (!on || !pending.size || !apiKey()) return;
+    const model = pickModel();
+    if (!model) { flushTimer = setTimeout(flush, COOLDOWN_MS); return; }
+    const batch = Array.from(pending.entries()).slice(0, BATCH_MAX);
+    batch.forEach(([ja]) => { pending.delete(ja); inflight.add(ja); });
+    firstBatch = false;
+    btn.classList.add("busy");
+    if (quota.day !== today()) quota = { day: today(), used: {} };
+    quota.used[model.id] = (quota.used[model.id] || 0) + 1;
+    try {
+      const items = batch.map(([ja, vi], i) => ({ id: String(i + 1), ja, vi }));
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey(), "content-type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: buildLearnPrompt(items) }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 8192 } }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error((j.error && j.error.message) || "HTTP " + res.status), { status: res.status });
+      const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((x) => x.text || "").join("");
+      const parsed = parseLearnResponse(text) || [];
+      for (const it of parsed) {
+        const src = items.find((x) => x.id === it.id);
+        if (src) cache.set(src.ja, { tokens: it.tokens, vocab: it.vocab });
+      }
+      persist();
+    } catch (e) {
+      if (e.status === 429) cooldownUntil[model.id] = Date.now() + COOLDOWN_MS;
+      batch.forEach(([ja, vi]) => { if (!cache.has(ja)) pending.set(ja, vi); });   // thử lại lô sau
+      console.warn("[learn] " + model.id + ": " + e.message);
+    } finally {
+      batch.forEach(([ja]) => inflight.delete(ja));
+      btn.classList.remove("busy");
+      btn.title = `Chế độ học · hôm nay: flash-lite ${quota.used["gemini-3.1-flash-lite"] || 0}/200, gemma ${quota.used["gemma-4-31b-it"] || 0}`;
+      scan();
+      if (pending.size && !flushTimer) flushTimer = setTimeout(flush, pickModel() ? 2000 : COOLDOWN_MS);
+    }
+  }
+
+  // ── Render câu: furigana + từ bấm được + từ vựng nổi bật
+  function renderSentence(sn) {
+    const it = cache.get(sn);
+    if (!it || joinTokens(it.tokens).replace(/\s/g, "") !== sn.replace(/\s/g, "")) return esc(sn);
+    return it.tokens.map((t, i) => {
+      const inner = rubyParts(t.t, t.r).map((p) => (p.rt ? `<ruby>${esc(p.text)}<rt>${esc(p.rt)}</rt></ruby>` : esc(p.text))).join("");
+      return t.m ? `<span class="lw" tabindex="0" data-s="${esc(sn)}" data-i="${i}">${inner}</span>` : inner;
+    }).join("");
+  }
+  function renderEl(el, raw) {
+    const sents = splitSent(raw);
+    const vocabHtml = sents.flatMap((sn) => ((cache.get(sn) || {}).vocab || []).map((v) =>
+      `<button class="lv-chip" type="button" data-w="${esc(v.w)}" data-r="${esc(v.r || "")}" data-m="${esc(v.m || "")}" data-n="${esc(v.note || "")}" data-ex="${esc(sn)}"><b>${esc(v.w)}</b> ${esc(v.r || "")} · ${esc(v.m || "")}</button>`)).join("");
+    el.innerHTML = sents.map(renderSentence).join("") + (vocabHtml ? `<span class="lv-row">${vocabHtml}</span>` : "");
+    el.dataset.rendered = el.textContent;
+  }
+  function restoreAll() {
+    for (const el of list.querySelectorAll("[data-raw]")) {
+      if (el.dataset.rendered && el.textContent === el.dataset.rendered) el.textContent = el.dataset.raw;
+      delete el.dataset.raw;
+      delete el.dataset.rendered;
+      delete el.dataset.complete;
+    }
+    closePop();
+  }
+
+  // ── Thẻ nghĩa khi bấm từ
+  let pop = null;
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function showPop(anchor, w) {
+    closePop();
+    const doc = anchor.ownerDocument;
+    pop = doc.createElement("div");
+    pop.className = "lw-pop";
+    pop.setAttribute("role", "dialog");
+    const saved = vocab.some((v) => v.w === w.w);
+    pop.innerHTML = `<div class="lw-w">${esc(w.w)}${w.l ? `<span class="lw-lvl">${esc(w.l)}</span>` : ""}</div>${w.r ? `<div class="lw-r">${esc(w.r)}</div>` : ""}<div class="lw-m">${esc(w.m || "")}</div>${w.note ? `<div class="lw-n">${esc(w.note)}</div>` : ""}<button class="lw-save" type="button" ${saved ? "disabled" : ""}>${saved ? "Đã có trong sổ" : "Lưu vào sổ từ"}</button>`;
+    doc.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, vw = doc.documentElement.clientWidth;
+    pop.style.left = Math.max(8, Math.min(r.left, vw - pw - 8)) + "px";
+    pop.style.top = (r.bottom + 6 + pop.offsetHeight > doc.documentElement.clientHeight ? r.top - pop.offsetHeight - 6 : r.bottom + 6) + "px";
+    pop.querySelector(".lw-save").addEventListener("click", (e) => {
+      addVocab(w);
+      e.currentTarget.textContent = "Đã lưu";
+      e.currentTarget.disabled = true;
+    });
+  }
+  list.addEventListener("click", (e) => {
+    const chip = e.target.closest(".lv-chip");
+    if (chip) return showPop(chip, { w: chip.dataset.w, r: chip.dataset.r, m: chip.dataset.m, note: chip.dataset.n, ex: chip.dataset.ex });
+    const lw = e.target.closest(".lw");
+    if (!lw) return closePop();
+    const it = cache.get(lw.dataset.s), t = it && it.tokens[+lw.dataset.i];
+    if (t) showPop(lw, { w: t.t, r: t.r, m: t.m, l: t.l, ex: lw.dataset.s });
+  });
+  list.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("lw")) e.target.click(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePop(); });
+  document.addEventListener("click", (e) => { if (pop && !pop.contains(e.target) && !list.contains(e.target)) closePop(); });
+  list.addEventListener("scroll", closePop, { passive: true });
+
+  // ── Sổ từ vựng
+  const book = $id("vocab"), bookList = $id("vocab-list");
+  function addVocab(w) {
+    if (vocab.some((v) => v.w === w.w)) return;
+    vocab = [{ w: w.w, r: w.r || "", m: w.m || "", note: w.note || w.l || "", ex: w.ex || "", ts: Date.now() }, ...vocab];
+    chrome.storage.local.set({ vocab });
+    renderVocabCount();
+  }
+  function renderVocabCount() {
+    const c = $id("vocab-count");
+    if (c) c.textContent = vocab.length ? String(vocab.length) : "";
+  }
+  function renderBook() {
+    if (!vocab.length) {
+      bookList.innerHTML = `<div class="hist-empty">Sổ đang trống. Bật <b>学 Học</b>, bấm vào một từ trong câu gốc rồi chọn "Lưu vào sổ từ".</div>`;
+      return;
+    }
+    bookList.innerHTML = vocab.map((v, i) => `<div class="vb-item"><div class="vb-main"><div class="vb-w">${esc(v.w)} <span class="vb-r">${esc(v.r)}</span></div><div class="vb-m">${esc(v.m)}${v.note ? ` <span class="vb-n">${esc(v.note)}</span>` : ""}</div>${v.ex ? `<div class="vb-ex">${esc(v.ex)}</div>` : ""}</div><button class="mini" type="button" data-del="${i}" title="Xoá">✕</button></div>`).join("");
+  }
+  $id("vocab-btn")?.addEventListener("click", () => { renderBook(); book.classList.remove("hidden"); });
+  $id("vocab-close")?.addEventListener("click", () => book.classList.add("hidden"));
+  bookList?.addEventListener("click", (e) => {
+    const d = e.target.closest("[data-del]");
+    if (!d) return;
+    vocab = vocab.filter((_, i) => i !== +d.dataset.del);
+    chrome.storage.local.set({ vocab });
+    renderVocabCount();
+    renderBook();
+  });
+  $id("vocab-export")?.addEventListener("click", () => {
+    // CSV cho Anki: Front = từ, Back = cách đọc + nghĩa + ghi chú + câu ví dụ (HTML <br>)
+    const q = (x) => '"' + String(x || "").replace(/"/g, '""') + '"';
+    const rows = vocab.map((v) => [q(v.w), q([v.r, v.m, v.note, v.ex].filter(Boolean).join("<br>"))].join(","));
+    const blob = new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `so-tu-vung-${today()}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
 })();

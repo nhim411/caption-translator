@@ -149,6 +149,37 @@ body:has(#settings:not(.hidden)) #settings-scrim { display: block !important; }
 .link-btn { margin-top: 6px; background: var(--bg3); border: 1px solid var(--bd); color: var(--fg); border-radius: var(--r-md); padding: 6px 12px; font: inherit; font-size: var(--t-xs); cursor: pointer; }
 .link-btn:hover { border-color: var(--accent2); }
 
+/* ── Chế độ học tiếng Nhật ────────────────────────────── */
+.learn-btn { gap: 5px; color: var(--muted); }
+.learn-btn .learn-ja { font-family: var(--f-ja); font-size: 15px; line-height: 1; }
+.learn-btn.active { color: var(--accent); border-color: var(--accent2); background: #5fa58f1f; }
+.learn-btn.busy .learn-ja { animation: live 1.2s ease-in-out infinite; }
+.list ruby { ruby-position: over; }
+.list rt { font-size: .58em; color: var(--accent); opacity: .9; letter-spacing: 0; font-family: var(--f-ja); }
+.entry-orig:has(ruby), .col-o:has(ruby), .dual-line:has(ruby) { line-height: 2.05; }
+.lw { cursor: pointer; border-radius: 3px; text-decoration: underline dotted #929bb066; text-underline-offset: 4px; }
+.lw:hover, .lw:focus-visible { background: #9cc9b826; text-decoration-color: var(--accent); color: var(--fg); }
+.lv-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; line-height: 1.4; }
+.lv-chip { display: inline-flex; align-items: baseline; gap: 4px; background: var(--bg3); border: 1px solid var(--bd); color: var(--muted); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: var(--t-xs); cursor: pointer; text-align: left; }
+.lv-chip b { color: var(--fg); font-weight: 600; font-family: var(--f-ui), var(--f-ja); }
+.lv-chip:hover { border-color: var(--accent2); }
+.lw-pop { position: fixed; z-index: 90; width: min(280px, calc(100vw - 16px)); background: var(--bg3); border: 1px solid var(--bd); border-radius: var(--r-md); padding: 12px 14px; box-shadow: 0 14px 32px #05080fcc; font-size: var(--t-sm); }
+.lw-w { font: 600 var(--t-lg)/1.3 var(--f-ui), var(--f-ja); display: flex; align-items: center; gap: 8px; }
+.lw-lvl { font-size: var(--t-xs); font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: 4px; padding: 1px 6px; }
+.lw-r { color: var(--accent); font-family: var(--f-ja); margin-top: 2px; }
+.lw-m { margin-top: 6px; }
+.lw-n { color: var(--muted); font-size: var(--t-xs); margin-top: 4px; }
+.lw-save { margin-top: 10px; width: 100%; min-height: 32px; background: var(--accent); color: var(--on-accent); border: none; border-radius: var(--r-sm); font: 600 var(--t-xs)/1 var(--f-ui); cursor: pointer; }
+.lw-save:disabled { background: var(--bg2); color: var(--muted); cursor: default; }
+#vocab-count:not(:empty) { margin-left: 3px; font-size: 10px; color: var(--accent); }
+.vb-item { background: var(--bg2); border: 1px solid var(--bd); border-radius: var(--r-md); padding: 10px 12px; display: flex; gap: 8px; align-items: flex-start; }
+.vb-main { flex: 1; min-width: 0; }
+.vb-w { font: 600 var(--t-md)/1.4 var(--f-ui), var(--f-ja); }
+.vb-r { color: var(--accent); font-weight: 400; font-size: var(--t-sm); font-family: var(--f-ja); margin-left: 6px; }
+.vb-m { margin-top: 2px; }
+.vb-n { color: var(--muted); font-size: var(--t-xs); }
+.vb-ex { color: var(--faint); font-size: var(--t-xs); margin-top: 4px; font-family: var(--f-ui), var(--f-ja); }
+
 /* ── Tóm tắt ──────────────────────────────────────────── */
 .v-resizer { height: 6px; flex: 0 0 auto; cursor: row-resize; background: var(--bd); }
 .v-resizer:hover { background: var(--accent2); }
@@ -270,6 +301,7 @@ button.mini.disabled:hover { background: transparent; }
         <option value="tab" data-i18n="source.tab">🔊 Tab (chỉ 1 tab — không vọng TTS)</option>
         <option value="screen" data-i18n="source.screen">🖥️ Toàn màn hình (tiếng cả hệ thống)</option>
       </select>
+      <button id="learn-btn" class="pick-btn learn-btn" type="button" aria-pressed="false" data-i18n-title="learn.title" title="Chế độ học: furigana, bấm từ xem nghĩa, từ vựng nổi bật"><span class="learn-ja" lang="ja">学</span><span data-i18n="learn.label">Học</span></button>
       <div class="dd">
         <button id="voice-btn" class="pick-btn" data-i18n-title="voice.title" type="button">🔊</button>
         <div id="voice-menu" class="menu hidden"></div>
@@ -333,6 +365,7 @@ button.mini.disabled:hover { background: transparent; }
     <button id="summary-toggle" class="mini" data-i18n="footer.summary" type="button">📋 Tóm tắt</button>
     <button id="autoscroll" class="mini active" data-i18n="footer.auto" data-i18n-title="footer.autoTitle" type="button">↓ Auto</button>
     <span class="sep" aria-hidden="true"></span>
+    <button id="vocab-btn" class="mini" data-i18n-title="vocab.title" title="Sổ từ vựng" type="button">📒<span id="vocab-count"></span></button>
     <button id="history-btn" class="mini" data-i18n-title="history.title" type="button">📚</button>
     <button id="export" class="mini" data-i18n-title="footer.exportTitle" type="button">💾</button>
     <button id="clear" class="mini" data-i18n-title="footer.clearTitle" type="button">🗑</button>
@@ -404,6 +437,17 @@ button.mini.disabled:hover { background: transparent; }
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- Sổ từ vựng -->
+  <section id="vocab" class="history hidden">
+    <div class="hist-bar">
+      <strong data-i18n="vocab.title">Sổ từ vựng</strong>
+      <span class="spacer"></span>
+      <button id="vocab-export" class="mini" type="button" data-i18n="vocab.export">Xuất CSV (Anki)</button>
+      <button id="vocab-close" class="mini" type="button">✕</button>
+    </div>
+    <div id="vocab-list" class="hist-list"></div>
   </section>
 
   <!-- Lịch sử phiên -->

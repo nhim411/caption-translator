@@ -1,0 +1,4 @@
+皆さん、お疲れ様です。今日はプロジェクトの進捗についてご報告します。	Mọi người đã vất vả rồi. Hôm nay tôi xin báo cáo về tiến độ dự án.
+ログインのときにタイムアウトエラーが発生しています。	Khi đăng nhập thì xảy ra lỗi timeout.
+田中部長、恐れ入りますが、見積書のご確認をお願いできますでしょうか。	Trưởng phòng Tanaka, xin lỗi đã làm phiền, anh có thể kiểm tra giúp bảng báo giá được không?
+その件については、来週の定例会議で改めて相談させてください。	Về vấn đề đó, xin cho phép thảo luận lại trong cuộc họp định kỳ tuần sau.

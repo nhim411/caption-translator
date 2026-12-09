@@ -100,3 +100,21 @@ LIVE_SYS="..." npm run test:live -- vi gemini-4-live-translate ja-   # thử câ
 - Lần đầu mở: hướng dẫn 3 bước, bước "API key" tự đánh dấu ✓ khi đã có key.
 - Cài đặt là ngăn trượt (đóng bằng ✕ / bấm ra ngoài / Esc), chia nhóm Kết nối · Âm thanh · Dịch · Hiển thị.
 - Tab riêng (rộng ≥ 900px): caption bên trái, tóm tắt bên phải. Side panel / PiP: một cột.
+
+## Chế độ học tiếng Nhật (v0.7.0)
+
+Bấm **学 Học** cạnh nút Bắt đầu. Với mỗi câu gốc tiếng Nhật đã chốt:
+
+- **Furigana** trên chữ Hán (chỉ phần kanji: ご<ruby>報告<rt>ほうこく</rt></ruby>します).
+- **Bấm một từ** → thẻ nghĩa (cách đọc, nghĩa tiếng Việt theo ngữ cảnh, cấp JLPT) + "Lưu vào sổ từ".
+- **Từ vựng nổi bật** 1–3 từ/ngữ pháp đáng học mỗi câu (ưu tiên N3+, kính ngữ).
+- **📒 Sổ từ** ở thanh dưới: xem lại, xoá, **Xuất CSV cho Anki** (Front = từ, Back = cách đọc + nghĩa + câu ví dụ).
+
+Tối ưu free tier AI Studio:
+
+- Gom câu thành lô (6 câu hoặc 30 giây; lô đầu tiên sau khi bật gửi sau 3 giây) → 1 lần gọi trả về cả furigana, nghĩa từng từ và từ vựng nổi bật; bấm từ **không** gọi thêm API.
+- Cache theo câu (lưu 600 câu gần nhất) → câu lặp lại không tốn lượt.
+- `gemini-3.1-flash-lite` (~3s/lô) có trần riêng **200 lượt/ngày** để chừa quota cho tóm tắt; hết trần hoặc 429 → `gemma-4-31b-it` (quota lớn, ~2 phút/lô). Số lượt hôm nay xem ở tooltip nút 学.
+- Tắt chế độ học = không gọi API.
+
+Test prompt: `npm run test:learn` (dùng đúng hàm trong khối `<learn-core>` của `app.js`).

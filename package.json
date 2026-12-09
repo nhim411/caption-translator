@@ -9,7 +9,8 @@
     "samples": "powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1",
     "test:live": "node --env-file-if-exists=.env tests/live-quality.mjs",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1",
-    "samples:ja": "node --env-file-if-exists=.env tests/make-samples-ja.mjs"
+    "samples:ja": "node --env-file-if-exists=.env tests/make-samples-ja.mjs",
+    "test:learn": "node --env-file-if-exists=.env tests/learn-annotate.mjs"
   },
   "keywords": [],
   "author": "",
