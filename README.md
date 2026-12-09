@@ -93,3 +93,10 @@ npm run samples:ja                                        # tests/samples/ja-*.w
 TAIL_SILENCE_MS=5000 npm run test:live -- vi all ja-      # so sánh model trên mẫu tiếng Nhật
 LIVE_SYS="..." npm run test:live -- vi gemini-4-live-translate ja-   # thử câu lệnh thuật ngữ khác
 ```
+
+## Giao diện (v0.6.0)
+
+- Màn hình chính chỉ còn 3 việc: **dịch sang** (cờ) · **nghe từ đâu** (Micro/Tab/Màn hình) · nút **Bắt đầu** lớn; khi đang dịch nút đổi thành dải "Dừng" có chấm đỏ nhịp + thanh mức âm.
+- Lần đầu mở: hướng dẫn 3 bước, bước "API key" tự đánh dấu ✓ khi đã có key.
+- Cài đặt là ngăn trượt (đóng bằng ✕ / bấm ra ngoài / Esc), chia nhóm Kết nối · Âm thanh · Dịch · Hiển thị.
+- Tab riêng (rộng ≥ 900px): caption bên trái, tóm tắt bên phải. Side panel / PiP: một cột.

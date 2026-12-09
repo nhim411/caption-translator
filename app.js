@@ -21928,6 +21928,21 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "ob.title": "D\u1ecbch cu\u1ed9c h\u1ecdp ngay khi \u0111ang n\u00f3i",
+      "ob.lead": "C\u00e2u g\u1ed1c v\u00e0 b\u1ea3n d\u1ecbch s\u1ebd hi\u1ec7n \u1edf \u0111\u00e2y, c\u1eadp nh\u1eadt theo t\u1eebng c\u00e2u.",
+      "ob.s1": "D\u00e1n Gemini API key",
+      "ob.s1d": "Ch\u1ec9 c\u1ea7n l\u00e0m m\u1ed9t l\u1ea7n, key \u0111\u01b0\u1ee3c l\u01b0u tr\u00ean m\u00e1y n\u00e0y.",
+      "ob.s1btn": "M\u1edf c\u00e0i \u0111\u1eb7t",
+      "ob.s2": "Ch\u1ecdn n\u01a1i nghe ti\u1ebfng",
+      "ob.s2d": "Micro cho ph\u00f2ng h\u1ecdp. Tab ho\u1eb7c To\u00e0n m\u00e0n h\u00ecnh khi h\u1ecdp qua Teams, Meet, Zoom.",
+      "ob.s3": "B\u1ea5m B\u1eaft \u0111\u1ea7u",
+      "ob.s3d": "Mu\u1ed1n xem caption v\u00e0 t\u00f3m t\u1eaft c\u1ea1nh nhau, m\u1edf tab ri\u00eang b\u1eb1ng n\u00fat \u1edf g\u00f3c tr\u00ean.",
+      "grp.connect": "K\u1ebft n\u1ed1i",
+      "grp.audio": "\u00c2m thanh",
+      "grp.translate": "D\u1ecbch",
+      "grp.display": "Hi\u1ec3n th\u1ecb",
+      "settings.model": "Model d\u1ecbch",
+      "hint.getKey": "Ch\u01b0a c\u00f3 key? T\u1ea1o mi\u1ec5n ph\u00ed t\u1ea1i aistudio.google.com/apikey",
       "history.title": "L\u1ECBch s\u1EED",
       "history.back": "Danh s\xE1ch",
       "history.empty": "Ch\u01B0a c\xF3 phi\xEAn n\xE0o \u0111\u01B0\u1EE3c l\u01B0u.",
@@ -21961,7 +21976,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "voice.off": "\u{1F507} T\u1EAFt \u0111\u1ECDc",
       "voice.title": "Gi\u1ECDng \u0111\u1ECDc",
       "btn.start": "\u25B6 B\u1EAFt \u0111\u1EA7u",
-      "btn.stop": "\u23F9 D\u1EEBng",
+      "btn.stop": "D\u1EEBng",
       "footer.auto": "\u2193 Auto",
       "footer.autoTitle": "T\u1EF1 cu\u1ED9n",
       "footer.summary": "\u{1F4CB} T\xF3m t\u1EAFt",
@@ -22033,6 +22048,21 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "ob.title": "Translate meetings as people speak",
+      "ob.lead": "Original speech and its translation appear here, sentence by sentence.",
+      "ob.s1": "Paste your Gemini API key",
+      "ob.s1d": "One-time setup. The key is stored on this computer.",
+      "ob.s1btn": "Open settings",
+      "ob.s2": "Choose what to listen to",
+      "ob.s2d": "Microphone for in-room meetings. Tab or Entire screen for Teams, Meet or Zoom calls.",
+      "ob.s3": "Press Start",
+      "ob.s3d": "To see captions and summary side by side, open a separate tab with the button at the top.",
+      "grp.connect": "Connection",
+      "grp.audio": "Audio",
+      "grp.translate": "Translation",
+      "grp.display": "Display",
+      "settings.model": "Translation model",
+      "hint.getKey": "No key yet? Create one free at aistudio.google.com/apikey",
       "history.title": "History",
       "history.back": "Sessions",
       "history.empty": "No saved sessions yet.",
@@ -22066,7 +22096,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "voice.off": "\u{1F507} Voice off",
       "voice.title": "Voice",
       "btn.start": "\u25B6 Start",
-      "btn.stop": "\u23F9 Stop",
+      "btn.stop": "Stop",
       "footer.auto": "\u2193 Auto",
       "footer.autoTitle": "Auto-scroll",
       "footer.summary": "\u{1F4CB} Summary",
@@ -22138,6 +22168,21 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "ob.title": "\u4f1a\u8b70\u306e\u767a\u8a00\u3092\u305d\u306e\u5834\u3067\u7ffb\u8a33",
+      "ob.lead": "\u539f\u6587\u3068\u8a33\u6587\u304c\u6587\u3054\u3068\u306b\u3053\u3053\u3078\u8868\u793a\u3055\u308c\u307e\u3059\u3002",
+      "ob.s1": "Gemini API\u30ad\u30fc\u3092\u8cbc\u308a\u4ed8\u3051",
+      "ob.s1d": "\u6700\u521d\u306e\u4e00\u56de\u3060\u3051\u3002\u30ad\u30fc\u306f\u3053\u306ePC\u306b\u4fdd\u5b58\u3055\u308c\u307e\u3059\u3002",
+      "ob.s1btn": "\u8a2d\u5b9a\u3092\u958b\u304f",
+      "ob.s2": "\u805e\u304d\u53d6\u308b\u97f3\u58f0\u3092\u9078\u3076",
+      "ob.s2d": "\u5bfe\u9762\u4f1a\u8b70\u306f\u30de\u30a4\u30af\u3001Teams\u30fbMeet\u30fbZoom\u306f\u30bf\u30d6\u307e\u305f\u306f\u753b\u9762\u5168\u4f53\u3002",
+      "ob.s3": "\u958b\u59cb\u3092\u62bc\u3059",
+      "ob.s3d": "\u5b57\u5e55\u3068\u8981\u7d04\u3092\u4e26\u3079\u3066\u898b\u308b\u306b\u306f\u3001\u4e0a\u90e8\u306e\u30dc\u30bf\u30f3\u3067\u5225\u30bf\u30d6\u3092\u958b\u304d\u307e\u3059\u3002",
+      "grp.connect": "\u63a5\u7d9a",
+      "grp.audio": "\u97f3\u58f0",
+      "grp.translate": "\u7ffb\u8a33",
+      "grp.display": "\u8868\u793a",
+      "settings.model": "\u7ffb\u8a33\u30e2\u30c7\u30eb",
+      "hint.getKey": "\u30ad\u30fc\u304c\u306a\u3044\u5834\u5408\u306f aistudio.google.com/apikey \u3067\u7121\u6599\u4f5c\u6210",
       "history.title": "\u5C65\u6B74",
       "history.back": "\u4E00\u89A7",
       "history.empty": "\u4FDD\u5B58\u3055\u308C\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u3042\u308A\u307E\u305B\u3093\u3002",
@@ -22171,7 +22216,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "voice.off": "\u{1F507} \u8AAD\u307F\u4E0A\u3052\u30AA\u30D5",
       "voice.title": "\u8AAD\u307F\u4E0A\u3052\u97F3\u58F0",
       "btn.start": "\u25B6 \u958B\u59CB",
-      "btn.stop": "\u23F9 \u505C\u6B62",
+      "btn.stop": "\u505C\u6B62",
       "footer.auto": "\u2193 \u81EA\u52D5",
       "footer.autoTitle": "\u81EA\u52D5\u30B9\u30AF\u30ED\u30FC\u30EB",
       "footer.summary": "\u{1F4CB} \u8981\u7D04",
@@ -24366,4 +24411,24 @@ html.js .reveal.in{opacity:1;transform:none}
       if (S.source === "mic") ensureMicPermission();
     }
   })();
+})();
+
+// ── UI shell (panel.html v0.6): ngăn cài đặt + hướng dẫn lần đầu ──
+(() => {
+  const $id = (x) => document.getElementById(x);
+  const settings = $id("settings"), apikey = $id("apikey"), obKey = $id("ob-key");
+  if (!settings) return;
+  const closeSettings = () => settings.classList.add("hidden");
+  const openSettings = (focusKey) => {
+    settings.classList.remove("hidden");
+    if (focusKey && apikey) setTimeout(() => apikey.focus(), 50);
+  };
+  $id("settings-close")?.addEventListener("click", closeSettings);
+  $id("settings-scrim")?.addEventListener("click", closeSettings);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !settings.classList.contains("hidden")) closeSettings(); });
+  $id("ob-open-settings")?.addEventListener("click", () => openSettings(true));
+  const syncKeyStep = () => obKey && obKey.classList.toggle("done", !!(apikey && apikey.value.trim()));
+  apikey?.addEventListener("input", syncKeyStep);
+  apikey?.addEventListener("change", syncKeyStep);
+  [200, 800, 2000].forEach((ms) => setTimeout(syncKeyStep, ms));   // app.js nạp key từ storage bất đồng bộ
 })();

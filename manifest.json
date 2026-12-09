@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Caption Translator (single-file)",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Bản gộn tối giản: dịch hội thoại realtime qua Gemini Live. 3 file: manifest + panel.html + app.js (đã nhúng SDK).",
   "minimum_chrome_version": "116",
   "permissions": [
