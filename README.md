@@ -51,7 +51,8 @@ Dự phòng tự động theo chuỗi khi model lỗi lúc kết nối: `3.8 →
 ```bash
 npm i
 npm run samples                                 # tạo audio mẫu bằng Windows TTS → tests/samples/
-GEMINI_API_KEY=... npm run test:live -- vi      # so sánh các model, ghi tests/results/*.json
+cp .env.example .env                            # rồi điền GEMINI_API_KEY (file .env đã gitignore, không commit)
+npm run test:live -- vi                         # so sánh các model, ghi tests/results/*.json
 ```
 
 ## Backup & rollback

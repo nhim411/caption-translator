@@ -7,7 +7,7 @@
   },
   "scripts": {
     "samples": "powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1",
-    "test:live": "node tests/live-quality.mjs",
+    "test:live": "node --env-file-if-exists=.env tests/live-quality.mjs",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1"
   },
   "keywords": [],

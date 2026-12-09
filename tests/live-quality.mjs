@@ -2,7 +2,8 @@
 // config app.js uses (native translationConfig vs systemInstruction prompt).
 //
 // Usage:
-//   GEMINI_API_KEY=... node tests/live-quality.mjs [targetLang=vi] [model1,model2,...]
+//   npm run test:live -- [targetLang] [models]   (reads GEMINI_API_KEY from .env)
+//   or: GEMINI_API_KEY=... node tests/live-quality.mjs [targetLang=vi] [model1,model2,...]
 // Output: log on stdout + tests/results/<timestamp>.json
 import { GoogleGenAI, Modality } from '@google/genai';
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -26,7 +27,7 @@ const LANG_LABELS = { vi: 'Vietnamese', ja: 'Japanese', en: 'English', ko: 'Kore
 
 const apiKey = (process.env.GEMINI_API_KEY || '').trim();
 if (!apiKey) {
-  console.error('Missing GEMINI_API_KEY env var.');
+  console.error('Missing GEMINI_API_KEY. Copy .env.example to .env and set the key (or export GEMINI_API_KEY).');
   process.exit(1);
 }
 const targetLang = process.argv[2] || 'vi';
