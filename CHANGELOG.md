@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.7.1 — 2026-12-09
+- Nút **原 Gốc** bật/tắt câu gốc ngay khi đang dịch (không gọi API). Bật 学 Học khi đang "chỉ dịch" sẽ tự hiện câu gốc.
+
+## 0.7.0 — 2026-12-09
+- Chế độ học tiếng Nhật: furigana, bấm từ xem nghĩa/JLPT, từ vựng nổi bật, sổ từ + xuất CSV cho Anki.
+- Tối ưu free tier: gom lô 6 câu/30 giây, cache theo câu, flash-lite trần 200 lượt/ngày rồi chuyển Gemma 4.
+
+## 0.6.0 — 2026-12-09
+- Làm lại giao diện: nút Bắt đầu lớn, chọn nguồn âm thanh ngay màn hình chính, hướng dẫn 3 bước lần đầu, cài đặt dạng ngăn trượt chia nhóm, bố cục 2 cột khi mở tab riêng.
+
+## 0.5.0 — 2026-12-09
+- Bỏ khoảng trắng thừa trong transcript tiếng Nhật của Gemini 4.
+- Tuỳ chọn giữ thuật ngữ IT bằng tiếng Anh (タイムアウト → timeout), mặc định bật.
+- Ghim Live API về `v1beta` (SDK mới mặc định `v1` → lỗi 404).
+
+## 0.4.0 — 2026-12-09
+- Port từ app desktop: `NO_INTERRUPTION` (không cắt giọng dịch), `echoTargetLanguage: false` (giảm vọng loa→mic), chỉ chuyển model dự phòng sau 2 lần lỗi, tóm tắt tổng thể ưu tiên `gemini-3.5-flash-lite`.
+
+## 0.3.0 — 2026-12-09
+- Thêm `gemini-4-live-translate` làm model mặc định, dự phòng theo chuỗi 3.8 → 4 → 3.5.
+- Script đo chất lượng dịch, sao lưu (git tag + zip), `.env` cho API key khi phát triển.
+
+## 0.2.0
+- Bản gốc 3 file (manifest + panel.html + app.js) từ trituenguyen97/teams-caption-translator.

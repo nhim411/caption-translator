@@ -1,126 +1,118 @@
-# Caption Translator — bản gộn tối giản (3 file)
+# Caption Translator
 
-Phiên bản extension **ít file nhất có thể**. Một extension Chrome **không thể chỉ 1 file** (Chrome bắt buộc `manifest.json` riêng, và MV3 cấm script inline trong HTML), nên tối thiểu là **3 file**:
+Tiện ích Chrome dịch cuộc họp **trực tiếp ngay khi người khác đang nói**: hiện câu gốc và bản dịch theo từng câu, đọc to bản dịch, tóm tắt cuộc họp — và giúp bạn **học tiếng Nhật** ngay trong lúc nghe.
 
-```
-manifest.json   # bắt buộc tách riêng
-panel.html      # UI (CSS đã nhúng trong <style>)
-app.js          # GỘP TẤT CẢ: SDK @google/genai (bundle, kèm p-retry) + toàn bộ code app (~885KB)
-```
+Dùng Google Gemini Live (Gemini 4 Live Translate). Tối ưu cho người Việt dự họp tiếng Nhật trong môi trường IT.
 
-Khác bản `extension/` (nhiều file): toàn bộ JS + SDK nén vào **một `app.js`**, CSS nhúng vào HTML, và **bỏ service worker** (capture dùng `getDisplayMedia`/`getUserMedia` ngay trong panel).
+<p align="center">
+  <img src="docs/screenshots/02-live-bilingual.png" width="300" alt="Dịch live: câu gốc tiếng Nhật và bản dịch tiếng Việt" />
+  &nbsp;
+  <img src="docs/screenshots/03-learn-mode.png" width="300" alt="Chế độ học: furigana và thẻ nghĩa của từ" />
+</p>
 
-## Nguồn gốc & build
+## Làm được gì
 
-> Nguồn upstream: repo `trituenguyen97/teams-caption-translator` (thư mục `extension/` → build ra `extension-single/`). **Bản này đã sửa trực tiếp `app.js`** (Gemini 4, fallback chuỗi, các port từ app v1.x) — nếu rebuild từ upstream phải port lại các thay đổi này (xem `git log`).
+- **Dịch live trong ~2 giây** — nghe từ micro, một tab (Teams/Meet/Zoom trên web) hoặc toàn màn hình.
+- **Hiện câu gốc + bản dịch** — bật/tắt bằng nút **原 Gốc** bất cứ lúc nào, không tốn thêm lượt API.
+- **Giữ thuật ngữ IT bằng tiếng Anh** — タイムアウト → *timeout*, デプロイ → *deploy* thay vì dịch gượng.
+- **Đọc to bản dịch** bằng giọng Gemini, chọn được loa riêng.
+- **Tóm tắt cuộc họp** tự cập nhật, xuất Markdown/HTML, tạo báo cáo tổng thể.
+- **Chế độ học tiếng Nhật 学** — furigana trên chữ Hán, bấm từ xem nghĩa và cấp JLPT, gợi ý từ vựng đáng học, lưu sổ từ và xuất sang Anki.
+- **Lịch sử phiên** — xem lại, xuất `.txt`/`.md`.
 
-### (upstream) BUILD ARTIFACT
+<p align="center">
+  <img src="docs/screenshots/04-wide-summary.png" width="760" alt="Mở trong tab riêng: caption bên trái, tóm tắt bên phải" />
+  <br /><sub>Mở trong tab riêng: caption bên trái, tóm tắt bên phải.</sub>
+</p>
 
-`app.js` và `panel.html` được **sinh tự động** từ thư mục `extension/` (nguồn duy nhất) bằng esbuild:
+## Cài đặt
 
-```bash
-npm i -D esbuild
-node extension/build-single.mjs      # esbuild bundle extension/app.js → app.js; nhúng css → panel.html
-```
+Bạn cần Chrome 116 trở lên và một **Gemini API key** (miễn phí tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 
-Muốn đổi tính năng → sửa trong `extension/` rồi chạy lại lệnh trên.
+1. Tải repo về: **Code → Download ZIP** rồi giải nén (hoặc `git clone`).
+2. Mở `chrome://extensions`, bật **Developer mode** (góc phải).
+3. Bấm **Load unpacked** và chọn thư mục vừa giải nén.
 
-## Cài & dùng
+Ghim biểu tượng extension lên thanh công cụ để mở nhanh.
 
-1. `chrome://extensions` → bật **Developer mode** → **Load unpacked** → chọn `extension-single/`.
-2. **Chuột phải** icon extension → **Open side panel** (bản này không có service worker nên không tự mở khi bấm icon).
-3. ⚙️ (góc phải) dán **Gemini API key** → chọn nguồn → ngôn ngữ → **▶ Bắt đầu**.
+## Cách dùng
 
-**Nguồn âm thanh:** 🎤 Micro, hoặc 🔊 Âm thanh → khi bấm Bắt đầu hiện **popup chọn của trình duyệt** (Tab / Cửa sổ app / Toàn màn hình). Chọn Tab hoặc Toàn màn hình + tick “Chia sẻ âm thanh” để có tiếng.
+<img src="docs/screenshots/01-start.png" width="260" align="right" alt="Màn hình bắt đầu với hướng dẫn 3 bước" />
 
-Chức năng giống bản nhiều file: 5 ngôn ngữ + 📝 Chép lời · TTS gapless (trần độ trễ) · tóm tắt cuốn chiếu + 📊 tổng thể · panel tóm tắt **kéo chỉnh chiều cao** · xuất `.txt`/`.md`.
+1. **Chuột phải** biểu tượng extension → **Open side panel**.
+2. Bấm **Mở cài đặt**, dán API key. Chỉ làm một lần.
+3. Chọn **ngôn ngữ đích** (lá cờ) và **nơi nghe tiếng**:
+   - **Micro** — họp trực tiếp trong phòng.
+   - **Tab** hoặc **Toàn màn hình** — họp online; khi Chrome hỏi, tick **"Chia sẻ âm thanh"**.
+4. Bấm **Bắt đầu**. Thanh xanh dưới nút cho biết đang thu được tiếng.
 
-## Hạn chế
+**Mẹo**
 
-- **Mở panel thủ công** (chuột phải icon). Muốn bấm-icon-mở-panel thì thêm 1 file service worker (`background.js`) gọi `setPanelBehavior` → khi đó là 4 file. (Bản `extension/` đã có sẵn.)
-- `getDisplayMedia` chỉ desktop; cửa sổ một app có thể không kèm audio; đóng panel = dừng dịch; cần Internet + API key. Xem thêm `extension/README.md`.
+- Nút ⧉ ở góc trên mở tab riêng rộng hơn; nút 📌 mở cửa sổ nổi luôn hiện trên các app khác.
+- Bật **学 Học** khi muốn học từ vựng; tắt đi khi chỉ cần dịch.
+- Trong ⚙️ Cài đặt có thể đổi kiểu hiển thị (xếp chồng, 2 cột, 2 luồng) và cỡ chữ.
 
-## Model dịch (v0.3.0)
+<br clear="right" />
 
-| Model | Cách dịch | Ghi chú |
+## Chế độ học tiếng Nhật
+
+Bấm **学 Học**, mỗi câu tiếng Nhật đã nói xong sẽ có:
+
+| Tính năng | Mô tả |
+|---|---|
+| **Furigana** | Cách đọc hiện nhỏ trên chữ Hán: ご<ruby>報告<rt>ほうこく</rt></ruby>します |
+| **Bấm vào từ** | Thẻ nghĩa: cách đọc, nghĩa tiếng Việt theo ngữ cảnh, cấp JLPT, nút *Lưu vào sổ từ* |
+| **Từ đáng học** | 1–3 từ hoặc mẫu câu mỗi câu, ưu tiên N3 trở lên và kính ngữ |
+| **📒 Sổ từ** | Xem lại sau buổi họp, xuất CSV để nhập vào Anki (kèm câu ví dụ gốc) |
+
+## Chi phí và giới hạn miễn phí
+
+Dùng được hoàn toàn với gói miễn phí của Google AI Studio.
+
+| Phần | Model | Ghi chú |
 |---|---|---|
-| `gemini-4-live-translate` | `translationConfig` native | **Mặc định**, stable, 70+ ngôn ngữ, độ trễ ~½ bản 3.5 |
-| `gemini-3.8-live` | prompt (`systemInstruction`) | |
-| `gemini-3.5-live-translate-preview` | `translationConfig` native | preview, dự phòng cuối |
+| Dịch live | `gemini-4-live-translate` | Tự chuyển sang 3.5 nếu lỗi kết nối 2 lần liền |
+| Tóm tắt | `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → Gemma 4 | Tự lùi khi hết quota |
+| Chế độ học | `gemini-3.1-flash-lite` → `gemma-4-31b-it` | Gom 6 câu/lần gọi, tối đa 200 lượt/ngày cho flash-lite, cache theo câu |
 
-Dự phòng tự động theo chuỗi khi model lỗi lúc kết nối: `3.8 → 4 → 3.5`, `4 → 3.5` (không dự phòng với lỗi API key / quota).
+Hiện câu gốc **không** tốn thêm: Gemini Live trả cả câu gốc lẫn bản dịch trong cùng một phiên.
 
-## Test chất lượng
+## Quyền riêng tư
 
-```bash
-npm i
-npm run samples                                 # tạo audio mẫu bằng Windows TTS → tests/samples/
-cp .env.example .env                            # rồi điền GEMINI_API_KEY (file .env đã gitignore, không commit)
-npm run test:live -- vi                         # so sánh các model, ghi tests/results/*.json
+- API key chỉ lưu trong bộ nhớ của extension trên máy bạn.
+- Âm thanh được gửi thẳng tới Google Gemini để dịch; extension không có máy chủ riêng.
+- Lịch sử phiên và sổ từ lưu cục bộ, chỉ rời máy khi bạn tự xuất file.
+
+## Giới hạn đã biết
+
+- Phải mở side panel thủ công (chuột phải biểu tượng) vì bản này không có service worker.
+- Lần đầu dùng micro có thể cần cấp quyền trong cài đặt trang của Chrome.
+- Chọn "cửa sổ một ứng dụng" khi chia sẻ có thể không kèm âm thanh — hãy chọn Tab hoặc Toàn màn hình.
+- Đóng side panel là dừng dịch.
+
+## Dành cho nhà phát triển
+
+```
+manifest.json   cấu hình extension (MV3)
+panel.html      giao diện + CSS
+app.js          toàn bộ logic, đã nhúng sẵn SDK @google/genai
+tests/          đo chất lượng dịch và chế độ học với API thật
+scripts/        sao lưu
 ```
 
-## Backup & rollback
-
-Thư mục đã là git repo (tag `v0.2.0` = bản gốc trước khi thêm Gemini 4).
-
 ```bash
-npm run backup                 # commit + tag backup-<thời gian> + zip vào ../backups/
-git log --oneline; git tag     # xem các mốc
-git reset --hard v0.2.0        # rollback toàn bộ về một mốc (sau đó Reload extension)
-git checkout <tag> -- app.js   # chỉ khôi phục 1 file
+npm install
+cp .env.example .env              # điền GEMINI_API_KEY (file .env không được commit)
+npm run samples:ja                # tạo audio họp tiếng Nhật mẫu bằng Gemini TTS
+npm run test:live -- vi all ja-   # so sánh các model dịch: độ trễ + bản dịch
+npm run test:learn                # kiểm tra furigana / nghĩa từ của chế độ học
+npm run backup                    # commit + tag + zip trước khi sửa lớn
 ```
 
-## Port từ app desktop (v0.4.0)
+Rollback về một phiên bản: `git reset --hard v0.6.0` rồi bấm **Reload** extension. Lịch sử thay đổi: [CHANGELOG.md](CHANGELOG.md).
 
-Từ nhánh `feat/gemini-live-translate` của app (v1.1–v1.10), chỉ lấy phần chạy được trong extension:
+## Nguồn gốc
 
-- `realtimeInputConfig.activityHandling = NO_INTERRUPTION` — giọng dịch không bị cắt khi người nói tiếp tục (app 1.3.1)
-- `echoTargetLanguage: false` — giảm vọng loa→mic; nói trùng ngôn ngữ đích vẫn hiện ở cột dịch (app 1.1.1)
-- Dự phòng model chỉ sau **2 lần lỗi liên tiếp** (tránh rớt về 3.5 vì lỗi mạng thoáng qua) (app 1.6)
-- Tóm tắt tổng thể / báo cáo ưu tiên `gemini-3.5-flash-lite`, hết quota tự rơi về chain cũ (app 1.8)
+Phát triển tiếp từ bản extension trong [trituenguyen97/teams-caption-translator](https://github.com/trituenguyen97/teams-caption-translator) (nhánh `feat/gemini-live-translate`). Cảm ơn tác giả gốc.
 
-Không port (phụ thuộc Electron/Python): VieNeu-TTS sidecar, cắt cụm đọc TTS (chỉ cần với TTS cục bộ), auto-updater, Artifact/Slide.
-
-## Tối ưu dịch tiếng Nhật (v0.5.0)
-
-- **Bỏ khoảng trắng thừa** trong transcript tiếng Nhật của Gemini 4 (`会議 で 話す` → `会議で話す`) — chỉ xoá khoảng trắng kề chữ Hán/kana, không ảnh hưởng tiếng Việt/Anh.
-- **⚙️ Giữ thuật ngữ IT bằng tiếng Anh** (mặc định bật): katakana mượn tiếng Anh giữ nguyên (`タイムアウト→timeout`, `デプロイ→deploy`, `キャッシュ→cache`), tên người giữ romaji, chỉ dịch chức danh. Gửi `systemInstruction` kèm `translationConfig` (Gemini 4 tuân thủ, không tăng độ trễ).
-
-Test tiếng Nhật (mẫu tạo bằng Gemini TTS):
-
-```bash
-npm run samples:ja                                        # tests/samples/ja-*.wav
-TAIL_SILENCE_MS=5000 npm run test:live -- vi all ja-      # so sánh model trên mẫu tiếng Nhật
-LIVE_SYS="..." npm run test:live -- vi gemini-4-live-translate ja-   # thử câu lệnh thuật ngữ khác
-```
-
-## Giao diện (v0.6.0)
-
-- Màn hình chính chỉ còn 3 việc: **dịch sang** (cờ) · **nghe từ đâu** (Micro/Tab/Màn hình) · nút **Bắt đầu** lớn; khi đang dịch nút đổi thành dải "Dừng" có chấm đỏ nhịp + thanh mức âm.
-- Lần đầu mở: hướng dẫn 3 bước, bước "API key" tự đánh dấu ✓ khi đã có key.
-- Cài đặt là ngăn trượt (đóng bằng ✕ / bấm ra ngoài / Esc), chia nhóm Kết nối · Âm thanh · Dịch · Hiển thị.
-- Tab riêng (rộng ≥ 900px): caption bên trái, tóm tắt bên phải. Side panel / PiP: một cột.
-
-## Chế độ học tiếng Nhật (v0.7.0)
-
-Bấm **学 Học** cạnh nút Bắt đầu. Với mỗi câu gốc tiếng Nhật đã chốt:
-
-- **Furigana** trên chữ Hán (chỉ phần kanji: ご<ruby>報告<rt>ほうこく</rt></ruby>します).
-- **Bấm một từ** → thẻ nghĩa (cách đọc, nghĩa tiếng Việt theo ngữ cảnh, cấp JLPT) + "Lưu vào sổ từ".
-- **Từ vựng nổi bật** 1–3 từ/ngữ pháp đáng học mỗi câu (ưu tiên N3+, kính ngữ).
-- **📒 Sổ từ** ở thanh dưới: xem lại, xoá, **Xuất CSV cho Anki** (Front = từ, Back = cách đọc + nghĩa + câu ví dụ).
-
-Tối ưu free tier AI Studio:
-
-- Gom câu thành lô (6 câu hoặc 30 giây; lô đầu tiên sau khi bật gửi sau 3 giây) → 1 lần gọi trả về cả furigana, nghĩa từng từ và từ vựng nổi bật; bấm từ **không** gọi thêm API.
-- Cache theo câu (lưu 600 câu gần nhất) → câu lặp lại không tốn lượt.
-- `gemini-3.1-flash-lite` (~3s/lô) có trần riêng **200 lượt/ngày** để chừa quota cho tóm tắt; hết trần hoặc 429 → `gemma-4-31b-it` (quota lớn, ~2 phút/lô). Số lượt hôm nay xem ở tooltip nút 学.
-- Tắt chế độ học = không gọi API.
-
-Test prompt: `npm run test:learn` (dùng đúng hàm trong khối `<learn-core>` của `app.js`).
-
-## Bật/tắt câu gốc khi đang dịch (v0.7.1)
-
-Nút **原 Gốc** ở thanh dưới: bật = hiện câu gốc + bản dịch (theo kiểu song ngữ dùng gần nhất: xếp chồng / 2 cột / 2 luồng), tắt = chỉ bản dịch. Đổi được ngay giữa lúc dịch live.
-
-**Không tốn thêm token, không gọi model khác:** phiên Gemini Live luôn trả cả transcript gốc (`inputAudioTranscription`) lẫn bản dịch (`outputAudioTranscription`) trong cùng một phiên; nút này chỉ đổi cách hiển thị. (Khác với **学 Học** — furigana/nghĩa từ cần gọi thêm model text.) Bật Học khi đang "chỉ dịch" sẽ tự hiện câu gốc.
+Có nhúng [Google Gen AI SDK for JavaScript](https://github.com/googleapis/js-genai) (Apache-2.0).
