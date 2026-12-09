@@ -113,7 +113,7 @@ Rollback về một phiên bản: `git reset --hard v0.6.0` rồi bấm **Reload
 
 ## Nguồn gốc
 
-Phát triển tiếp từ bản extension trong [trituenguyen97/teams-caption-translator](https://github.com/trituenguyen97/teams-caption-translator) (nhánh `feat/gemini-live-translate`). Cảm ơn tác giả gốc.
+Phát triển tiếp từ bản extension trong [trituenguyen97/teams-caption-translator](https://github.com/trituenguyen97/teams-caption-translator). Cảm ơn tác giả gốc.
 
 Có nhúng [Google Gen AI SDK for JavaScript](https://github.com/googleapis/js-genai) (Apache-2.0).
 
