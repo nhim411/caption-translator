@@ -63,7 +63,7 @@ Bấm **学 Học**, mỗi câu tiếng Nhật đã nói xong sẽ có:
 | **Furigana** | Cách đọc hiện nhỏ trên chữ Hán: ご<ruby>報告<rt>ほうこく</rt></ruby>します |
 | **Bấm vào từ** | Thẻ nghĩa: cách đọc, nghĩa tiếng Việt theo ngữ cảnh, cấp JLPT, nút *Lưu vào sổ từ* |
 | **Từ đáng học** | 1–3 từ hoặc mẫu câu mỗi câu, ưu tiên N3 trở lên và kính ngữ |
-| **📒 Sổ từ** | Xem lại sau buổi họp, xuất CSV để nhập vào Anki (kèm câu ví dụ gốc) |
+| **📒 Sổ từ** | Xem lại sau buổi họp, xuất CSV để nhập vào Anki (kèm câu ví dụ gốc); bấm **Tạo tài liệu học** để tải file HTML gồm từ vựng theo JLPT, ngữ pháp và transcript có furigana |
 
 ## Chi phí và giới hạn miễn phí
 

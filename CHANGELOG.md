@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-12-09
+- **Tạo tài liệu học** (trong 📒 Sổ từ): xuất file HTML in được gồm bảng từ vựng theo JLPT (cách đọc, nghĩa, câu ví dụ), mẫu ngữ pháp kèm giải thích và ví dụ từ buổi họp, transcript song ngữ có furigana. Dùng lại cache, chỉ ~2–9 lượt gọi model.
+- Thêm `CLAUDE.md` hướng dẫn phát triển.
+
 ## 0.7.1 — 2026-12-09
 - Nút **原 Gốc** bật/tắt câu gốc ngay khi đang dịch (không gọi API). Bật 学 Học khi đang "chỉ dịch" sẽ tự hiện câu gốc.
 

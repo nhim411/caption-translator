@@ -23069,6 +23069,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       tsMs: e.tsMs || null
     }));
   }
+  window.__ctCaptions = () => _capSnapshot();   // chỉ đọc — module "tài liệu học" dùng
   async function _consumeHandoff() {
     let h;
     try {
@@ -24504,6 +24505,94 @@ function rubyParts(t, r) {
   if (b) out.push({ text: t.slice(t.length - b) });
   return out;
 }
+// Tài liệu học: ngữ pháp (1 lần gọi cho cả buổi) + tổng hợp từ vựng + HTML in được
+function buildGrammarPrompt(items) {
+  const lines = items.map((x) => JSON.stringify({ id: x.id, ja: x.ja, vi: x.vi || "" })).join("\n");
+  return [
+    "You are a Japanese tutor for Vietnamese IT engineers. Below is the transcript of a Japanese business meeting (one JSON per line, with a Vietnamese translation for context).",
+    "Pick 5 to 12 grammar patterns and set business expressions that actually appear and are most worth learning (prefer N4 and harder, keigo, meeting phrases). Do not invent patterns that are not in the transcript.",
+    "For each: p = the pattern in Japanese as a learner would look it up (e.g. 〜させていただく, 〜について); r = hiragana reading if p has kanji, else omit; m = short Vietnamese meaning; note = 1-2 short Vietnamese sentences on usage/nuance; level = JLPT N5..N1 if known; ex = up to 2 ids of transcript lines that use it.",
+    "Return ONLY minified JSON, no markdown: {\"grammar\":[{\"p\":\"\",\"r\":\"\",\"m\":\"\",\"note\":\"\",\"level\":\"\",\"ex\":[\"1\"]}]}",
+    "TRANSCRIPT:",
+    lines,
+  ].join("\n");
+}
+function parseGrammarResponse(text) {
+  if (!text) return null;
+  const s = String(text).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try {
+    const g = JSON.parse(s.slice(a, b + 1)).grammar;
+    return Array.isArray(g) ? g.filter((x) => x && x.p).map((x) => ({ p: String(x.p), r: x.r || "", m: x.m || "", note: x.note || "", level: x.level || "", ex: Array.isArray(x.ex) ? x.ex.map(String) : [] })) : null;
+  } catch (_) {
+    return null;
+  }
+}
+const _LEVEL_ORDER = { N1: 1, N2: 2, N3: 3, N4: 4, N5: 5 };
+// rows: [{ ja, ann: {tokens, vocab} | null }] → từ vựng gộp trùng, sắp theo cấp (khó trước) rồi số lần gặp
+function collectVocab(rows) {
+  const map = new Map();
+  for (const row of rows) {
+    const ann = row.ann;
+    if (!ann) continue;
+    const add = (w, r, m, l, note, key) => {
+      if (!w || !m) return;
+      const cur = map.get(w) || { w, r: r || "", m, l: l || "", note: note || "", count: 0, ex: row.ja, key: false };
+      cur.count++;
+      if (!cur.l && l) cur.l = l;
+      if (!cur.note && note) cur.note = note;
+      if (key) cur.key = true;
+      map.set(w, cur);
+    };
+    for (const t of ann.tokens || []) if (t.m && /[぀-ヿ一-鿿]/.test(t.t)) add(t.t, t.r, t.m, t.l, "", false);
+    for (const v of ann.vocab || []) add(v.w, v.r, v.m, "", v.note, true);
+  }
+  return Array.from(map.values()).sort((a, b) => (_LEVEL_ORDER[a.l] || 9) - (_LEVEL_ORDER[b.l] || 9) || b.count - a.count);
+}
+const _escH = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function _rubyHtml(sentence, ann) {
+  if (!ann || joinTokens(ann.tokens).replace(/\s/g, "") !== sentence.replace(/\s/g, "")) return _escH(sentence);
+  return ann.tokens.map((t) => rubyParts(t.t, t.r).map((p) => (p.rt ? `<ruby>${_escH(p.text)}<rt>${_escH(p.rt)}</rt></ruby>` : _escH(p.text))).join("")).join("");
+}
+// doc: { title, date, entries:[{ ts, sents:[{ja, ann}], vi }], vocab, grammar, exById:{id: ja} }
+function buildStudyHtml(doc) {
+  const levels = ["N1", "N2", "N3", "N4", "N5", ""];
+  const vocabRows = levels.map((lv) => {
+    const list = doc.vocab.filter((v) => (v.l || "") === lv);
+    if (!list.length) return "";
+    return `<tr class="lv-head"><th colspan="5">${lv || "Chưa xếp cấp"} · ${list.length} từ</th></tr>` + list.map((v) =>
+      `<tr${v.key ? ' class="key"' : ""}><td class="ja">${_escH(v.w)}</td><td class="rd">${_escH(v.r)}</td><td>${_escH(v.m)}${v.note ? `<div class="nt">${_escH(v.note)}</div>` : ""}</td><td class="ct">${v.count}</td><td class="ex ja">${_escH(v.ex)}</td></tr>`).join("");
+  }).join("");
+  const grammar = (doc.grammar || []).map((g) => `<li><div class="gp"><span class="ja">${_escH(g.p)}</span>${g.r ? ` <span class="rd">${_escH(g.r)}</span>` : ""}${g.level ? ` <span class="lvl">${_escH(g.level)}</span>` : ""}</div><div>${_escH(g.m)}</div>${g.note ? `<div class="nt">${_escH(g.note)}</div>` : ""}${g.ex.map((id) => doc.exById[id] ? `<div class="ex ja">${_escH(doc.exById[id])}</div>` : "").join("")}</li>`).join("");
+  const transcript = doc.entries.map((e) => `<section class="tr"><div class="ts">${_escH(e.ts)}</div><p class="ja">${e.sents.map((x) => _rubyHtml(x.ja, x.ann)).join("")}</p><p class="vi">${_escH(e.vi)}</p></section>`).join("");
+  const nSent = doc.entries.reduce((n, e) => n + e.sents.length, 0);
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${_escH(doc.title)}</title><style>
+:root{--ink:#1f2633;--mute:#6b7385;--line:#dfe3ea;--acc:#2f7d68;--key:#eef6f2}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.65 "Segoe UI","Yu Gothic UI","Meiryo",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 28px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.meta{color:var(--mute);margin:0 0 8px}.toc a{color:var(--acc);margin-right:16px}
+.ja{font-family:"Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif}.rd{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+thead th{font-size:12px;color:var(--mute);font-weight:600}tr.lv-head th{background:#f4f6f9;font-size:13px}tr.key td:first-child{box-shadow:inset 3px 0 var(--acc)}
+td.ct{color:var(--mute);text-align:center;width:44px}td.ex{color:var(--mute);font-size:13px;max-width:280px}
+.nt{color:var(--mute);font-size:13px}ol.gr{padding-left:22px}ol.gr li{margin:0 0 16px}.gp{font-size:17px;font-weight:600}
+.lvl{font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:4px;padding:1px 6px;vertical-align:2px}
+ol.gr .ex{color:var(--mute);font-size:13px;margin-top:2px}
+.tr{display:grid;grid-template-columns:56px 1fr;column-gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tr .ts{color:var(--mute);font-size:12px;grid-row:span 2;padding-top:6px}.tr p{margin:0}.tr p.ja{font-size:17px;line-height:2.1}.tr p.vi{color:var(--mute)}
+rt{font-size:.55em;color:var(--acc)}
+@media print{main{padding:0}h2{break-after:avoid}.tr,tr,li{break-inside:avoid}.toc{display:none}}
+</style></head><body><main>
+<h1>${_escH(doc.title)}</h1><p class="meta">${_escH(doc.date)} · ${nSent} câu · ${doc.vocab.length} từ vựng · ${(doc.grammar || []).length} mẫu ngữ pháp</p>
+<p class="toc"><a href="#vocab">Từ vựng</a><a href="#grammar">Ngữ pháp</a><a href="#transcript">Transcript</a></p>
+<h2 id="vocab">Từ vựng</h2><p class="meta">Xếp từ khó đến dễ. Vạch xanh bên trái: từ được gợi ý nên học.</p>
+<table><thead><tr><th>Từ</th><th>Cách đọc</th><th>Nghĩa</th><th>Lần</th><th>Câu ví dụ</th></tr></thead><tbody>${vocabRows || '<tr><td colspan="5">Chưa có dữ liệu từ vựng.</td></tr>'}</tbody></table>
+<h2 id="grammar">Ngữ pháp và mẫu câu</h2>${grammar ? `<ol class="gr">${grammar}</ol>` : '<p class="meta">Chưa tạo được phần ngữ pháp (hết lượt miễn phí hôm nay?). Thử lại sau.</p>'}
+<h2 id="transcript">Transcript</h2>${transcript}
+</main></body></html>`;
+}
 // </learn-core>
 
 // ── Học tiếng Nhật: UI (furigana, bấm từ xem nghĩa, từ vựng nổi bật, sổ từ) ──
@@ -24577,6 +24666,22 @@ function rubyParts(t, r) {
     return t ? t.textContent.slice(0, 400) : "";
   }
 
+  // ── Gọi model (dùng chung cho chú thích theo lô và tài liệu học)
+  async function callModel(model, prompt) {
+    if (quota.day !== today()) quota = { day: today(), used: {} };
+    quota.used[model.id] = (quota.used[model.id] || 0) + 1;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": apiKey(), "content-type": "application/json" },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 8192 } }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 429) cooldownUntil[model.id] = Date.now() + COOLDOWN_MS;
+      throw Object.assign(new Error((j.error && j.error.message) || "HTTP " + res.status), { status: res.status });
+    }
+    return ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((x) => x.text || "").join("");
+  }
   // ── Gọi model theo lô
   function pickModel() {
     const now = Date.now();
@@ -24592,26 +24697,15 @@ function rubyParts(t, r) {
     batch.forEach(([ja]) => { pending.delete(ja); inflight.add(ja); });
     firstBatch = false;
     btn.classList.add("busy");
-    if (quota.day !== today()) quota = { day: today(), used: {} };
-    quota.used[model.id] = (quota.used[model.id] || 0) + 1;
     try {
       const items = batch.map(([ja, vi], i) => ({ id: String(i + 1), ja, vi }));
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent`, {
-        method: "POST",
-        headers: { "x-goog-api-key": apiKey(), "content-type": "application/json" },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: buildLearnPrompt(items) }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 8192 } }),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw Object.assign(new Error((j.error && j.error.message) || "HTTP " + res.status), { status: res.status });
-      const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((x) => x.text || "").join("");
-      const parsed = parseLearnResponse(text) || [];
+      const parsed = parseLearnResponse(await callModel(model, buildLearnPrompt(items))) || [];
       for (const it of parsed) {
         const src = items.find((x) => x.id === it.id);
         if (src) cache.set(src.ja, { tokens: it.tokens, vocab: it.vocab });
       }
       persist();
     } catch (e) {
-      if (e.status === 429) cooldownUntil[model.id] = Date.now() + COOLDOWN_MS;
       batch.forEach(([ja, vi]) => { if (!cache.has(ja)) pending.set(ja, vi); });   // thử lại lô sau
       console.warn("[learn] " + model.id + ": " + e.message);
     } finally {
@@ -24712,6 +24806,65 @@ function rubyParts(t, r) {
     renderVocabCount();
     renderBook();
   });
+  // ── Tài liệu học của buổi này: dùng lại cache; câu chưa phân tích gom 15 câu/lần (tối đa 8 lần); ngữ pháp 1 lần
+  const STUDY_BATCH = 15, STUDY_MAX_CALLS = 8, GRAMMAR_MAX_SENT = 150;
+  const studyBtn = $id("study-btn");
+  const JA_RE = /[぀-ヿ一-鿿]/;
+  async function makeStudyDoc() {
+    const caps = (window.__ctCaptions ? window.__ctCaptions() : []).filter((c) => JA_RE.test(c.original || ""));
+    if (!caps.length) { studyBtn.textContent = "Chưa có câu tiếng Nhật nào"; setTimeout(resetStudyBtn, 2500); return; }
+    if (!apiKey()) { studyBtn.textContent = "Cần API key"; setTimeout(resetStudyBtn, 2500); return; }
+    studyBtn.disabled = true;
+    const entries = caps.map((c) => ({ ts: c.ts || "", vi: c.translated || "", sents: splitSent(c.original).filter((x) => JA_RE.test(x)).map((ja) => ({ ja })) }));
+    const all = entries.flatMap((e) => e.sents.map((x) => ({ ja: x.ja, vi: e.vi })));
+    const missing = Array.from(new Map(all.filter((x) => !cache.has(x.ja)).map((x) => [x.ja, x])).values());
+    let calls = 0;
+    for (let i = 0; i < missing.length && calls < STUDY_MAX_CALLS; i += STUDY_BATCH) {
+      const model = pickModel();
+      if (!model) break;
+      studyBtn.textContent = `Đang phân tích ${Math.min(i + STUDY_BATCH, missing.length)}/${missing.length} câu…`;
+      const items = missing.slice(i, i + STUDY_BATCH).map((x, k) => ({ id: String(k + 1), ja: x.ja, vi: x.vi }));
+      try {
+        calls++;
+        for (const it of parseLearnResponse(await callModel(model, buildLearnPrompt(items))) || []) {
+          const src = items.find((x) => x.id === it.id);
+          if (src) cache.set(src.ja, { tokens: it.tokens, vocab: it.vocab });
+        }
+      } catch (e) {
+        console.warn("[study] " + e.message);
+      }
+    }
+    persist();
+    studyBtn.textContent = "Đang tổng hợp ngữ pháp…";
+    const gItems = all.slice(0, GRAMMAR_MAX_SENT).map((x, i) => ({ id: String(i + 1), ja: x.ja, vi: x.vi }));
+    let grammar = null;
+    const gm = pickModel();
+    if (gm) {
+      try { grammar = parseGrammarResponse(await callModel(gm, buildGrammarPrompt(gItems))); } catch (e) { console.warn("[study] grammar " + e.message); }
+    }
+    for (const e of entries) for (const x of e.sents) x.ann = cache.get(x.ja) || null;
+    const date = new Date().toLocaleString("vi-VN", { dateStyle: "long", timeStyle: "short" });
+    const html = buildStudyHtml({
+      title: "Tài liệu học — cuộc họp tiếng Nhật",
+      date,
+      entries,
+      vocab: collectVocab(entries.flatMap((e) => e.sents)),
+      grammar: grammar || [],
+      exById: Object.fromEntries(gItems.map((x) => [x.id, x.ja])),
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    a.download = `tai-lieu-hoc-${today()}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    studyBtn.textContent = "Đã tải tài liệu học";
+    setTimeout(resetStudyBtn, 2500);
+  }
+  function resetStudyBtn() {
+    studyBtn.disabled = false;
+    studyBtn.textContent = "Tạo tài liệu học";
+  }
+  studyBtn?.addEventListener("click", () => makeStudyDoc().catch((e) => { console.warn("[study]", e); resetStudyBtn(); }));
   $id("vocab-export")?.addEventListener("click", () => {
     // CSV cho Anki: Front = từ, Back = cách đọc + nghĩa + ghi chú + câu ví dụ (HTML <br>)
     const q = (x) => '"' + String(x || "").replace(/"/g, '""') + '"';
