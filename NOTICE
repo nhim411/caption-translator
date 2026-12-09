@@ -1,0 +1,14 @@
+Caption Translator
+Copyright (c) 2026 nhim411
+
+This project builds on the browser extension from
+https://github.com/trituenguyen97/teams-caption-translator
+(branch feat/gemini-live-translate, folder extension-single/, version 0.2.0 —
+tag v0.2.0 in this repository). That upstream repository does not state a
+license; its original code remains the work of its author. The MIT License in
+LICENSE covers the changes and additions made in this repository from v0.3.0
+onward (see CHANGELOG.md and the git history).
+
+app.js bundles the Google Gen AI SDK for JavaScript (@google/genai),
+Copyright Google LLC, licensed under the Apache License 2.0:
+https://github.com/googleapis/js-genai/blob/main/LICENSE

@@ -1,6 +1,6 @@
 {
   "name": "caption-translator",
-  "version": "1.0.0",
+  "version": "0.7.1",
   "description": "Caption Translator dev tooling (tests/backup)",
   "directories": {
     "test": "tests"
@@ -14,10 +14,14 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
     "@google/genai": "^3.8.0"
   },
-  "private": true
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nhim411/caption-translator.git"
+  }
 }
