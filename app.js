@@ -21928,6 +21928,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "orig.label": "G\u1ed1c",
+      "orig.title": "Hi\u1ec7n c\u00e2u g\u1ed1c c\u00f9ng b\u1ea3n d\u1ecbch (kh\u00f4ng t\u1ed1n th\u00eam l\u01b0\u1ee3t API)",
       "learn.label": "H\u1ecdc",
       "learn.title": "Ch\u1ebf \u0111\u1ed9 h\u1ecdc: furigana, b\u1ea5m t\u1eeb xem ngh\u0129a, t\u1eeb v\u1ef1ng n\u1ed5i b\u1eadt",
       "vocab.title": "S\u1ed5 t\u1eeb v\u1ef1ng",
@@ -22052,6 +22054,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "orig.label": "Original",
+      "orig.title": "Show the original speech with the translation (no extra API usage)",
       "learn.label": "Learn",
       "learn.title": "Learning mode: furigana, tap a word for its meaning, key vocabulary",
       "vocab.title": "Vocabulary book",
@@ -22176,6 +22180,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "orig.label": "\u539f\u6587",
+      "orig.title": "\u8a33\u6587\u3068\u4e00\u7dd2\u306b\u539f\u6587\u3092\u8868\u793a(API\u8ffd\u52a0\u6d88\u8cbb\u306a\u3057)",
       "learn.label": "\u5b66\u7fd2",
       "learn.title": "\u5b66\u7fd2\u30e2\u30fc\u30c9:\u3075\u308a\u304c\u306a\u30fb\u5358\u8a9e\u30bf\u30c3\u30d7\u3067\u610f\u5473\u30fb\u91cd\u8981\u8a9e\u5f59",
       "vocab.title": "\u5358\u8a9e\u5e33",
@@ -24717,4 +24723,35 @@ function rubyParts(t, r) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
+})();
+
+// ── Bật/tắt nhanh câu gốc khi đang dịch live: chỉ đổi layout (gốc + dịch đã có sẵn trong cùng phiên Live, không gọi API) ──
+(() => {
+  const $id = (x) => document.getElementById(x);
+  const btn = $id("orig-toggle"), pick = $id("layout-pick"), learn = $id("learn-btn");
+  if (!btn || !pick) return;
+  const BILINGUAL = ["stacked", "columns", "dual"];
+  let lastBi = "stacked";
+  chrome.storage?.local.get("lastBiLayout").then((d) => { if (BILINGUAL.includes(d.lastBiLayout)) lastBi = d.lastBiLayout; });
+  const cur = () => (pick.querySelector(".lay-opt.active") || {}).dataset?.layout || "translation";
+  const opt = (name) => pick.querySelector(`.lay-opt[data-layout="${name}"]`);
+  const showOriginal = (show) => {
+    const target = opt(show ? lastBi : "translation");
+    if (target && !target.disabled) target.click();
+  };
+  const sync = () => {
+    const c = cur(), shown = c !== "translation";
+    if (shown && c !== lastBi) { lastBi = c; chrome.storage?.local.set({ lastBiLayout: c }); }
+    btn.classList.toggle("active", shown);
+    btn.setAttribute("aria-pressed", String(shown));
+    const t = opt(shown ? "translation" : lastBi);
+    btn.disabled = !!(t && t.disabled);   // chế độ Chép lời khoá layout
+  };
+  btn.addEventListener("click", () => showOriginal(cur() === "translation"));
+  new MutationObserver(sync).observe(pick, { subtree: true, attributes: true, attributeFilter: ["class", "disabled"] });
+  setTimeout(sync, 300);
+  // Học cần câu gốc → bật Học khi đang "chỉ dịch" thì tự hiện câu gốc
+  learn?.addEventListener("click", () => setTimeout(() => {
+    if (learn.getAttribute("aria-pressed") === "true" && cur() === "translation") showOriginal(true);
+  }, 0));
 })();

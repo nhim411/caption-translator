@@ -118,3 +118,9 @@ Tối ưu free tier AI Studio:
 - Tắt chế độ học = không gọi API.
 
 Test prompt: `npm run test:learn` (dùng đúng hàm trong khối `<learn-core>` của `app.js`).
+
+## Bật/tắt câu gốc khi đang dịch (v0.7.1)
+
+Nút **原 Gốc** ở thanh dưới: bật = hiện câu gốc + bản dịch (theo kiểu song ngữ dùng gần nhất: xếp chồng / 2 cột / 2 luồng), tắt = chỉ bản dịch. Đổi được ngay giữa lúc dịch live.
+
+**Không tốn thêm token, không gọi model khác:** phiên Gemini Live luôn trả cả transcript gốc (`inputAudioTranscription`) lẫn bản dịch (`outputAudioTranscription`) trong cùng một phiên; nút này chỉ đổi cách hiển thị. (Khác với **学 Học** — furigana/nghĩa từ cần gọi thêm model text.) Bật Học khi đang "chỉ dịch" sẽ tự hiện câu gốc.
