@@ -1,0 +1,1 @@
+﻿Good morning everyone. The release is scheduled for March fifteenth, and we still need to fix three critical bugs in the payment module before then.

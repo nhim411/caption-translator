@@ -20810,10 +20810,12 @@
   var bcp47 = (code) => LANG_BCP47[code] || code || "en";
 
   // extension/lib/gemini-live.js
-  // Model Live: 3.8 (stable, dịch qua systemInstruction) + 3.5 translate (dự phòng, dùng translationConfig native)
-  var FALLBACK_MODEL = "gemini-3.5-live-translate-preview";
-  var DEFAULT_LIVE_MODEL = "gemini-3.8-live";
+  // Model Live: 4 Live Translate (stable, mặc định, translationConfig native) · 3.8 (dịch qua systemInstruction) · 3.5 translate preview
+  // Dự phòng theo chuỗi: model đang chọn lỗi → model kế tiếp trong FALLBACK_CHAIN
+  var DEFAULT_LIVE_MODEL = "gemini-4-live-translate";
+  var FALLBACK_CHAIN = ["gemini-4-live-translate", "gemini-3.5-live-translate-preview"];
   var LIVE_MODELS = {
+    "gemini-4-live-translate": { nativeTranslate: true },
     "gemini-3.8-live": { nativeTranslate: false },
     "gemini-3.5-live-translate-preview": { nativeTranslate: true }
   };
@@ -21250,19 +21252,21 @@
       _audioBuf = [];
       _audioSamples = 0;
     }
-    let _fallback = false;
+    let _fallback = null;
     let _gotMsg = false;
     function _currentModel() {
       const want = st2().liveModel;
-      if (_fallback || !LIVE_MODELS[want]) return _fallback ? FALLBACK_MODEL : DEFAULT_LIVE_MODEL;
-      return want;
+      if (_fallback) return _fallback;
+      return LIVE_MODELS[want] ? want : DEFAULT_LIVE_MODEL;
     }
     function _maybeFallback(reason) {
-      if (_fallback || _currentModel() === FALLBACK_MODEL) return;
       if (/api[_ ]?key|permission|quota|401|403|429/i.test(String(reason || ""))) return;
-      _fallback = true;
+      const cur = _currentModel();
+      const next = FALLBACK_CHAIN.slice(FALLBACK_CHAIN.indexOf(cur) + 1).find((m) => m !== cur);
+      if (!next) return;
+      _fallback = next;
       _handle = null;
-      console.warn("[live] " + st2().liveModel + " lỗi (" + reason + ") → dự ph\xF2ng " + FALLBACK_MODEL);
+      console.warn("[live] " + cur + " lỗi (" + reason + ") → dự phòng " + next);
     }
     function _onMessage(gen, m) {
       if (gen !== _gen) return;
@@ -21476,7 +21480,7 @@
       }
     }
     function onModelChanged() {
-      _fallback = false;
+      _fallback = null;
       _handle = null;
       onVoiceChanged();
     }
@@ -22314,7 +22318,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     apiKey: "",
     langCode: "vi",
     geminiVoice: DEFAULT_VOICE,
-    liveModel: "gemini-3.8-live",
+    liveModel: "gemini-4-live-translate",
     geminiAudioOn: true,
     source: "mic",
     micDeviceId: "",

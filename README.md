@@ -35,3 +35,32 @@ Chức năng giống bản nhiều file: 5 ngôn ngữ + 📝 Chép lời · TTS
 
 - **Mở panel thủ công** (chuột phải icon). Muốn bấm-icon-mở-panel thì thêm 1 file service worker (`background.js`) gọi `setPanelBehavior` → khi đó là 4 file. (Bản `extension/` đã có sẵn.)
 - `getDisplayMedia` chỉ desktop; cửa sổ một app có thể không kèm audio; đóng panel = dừng dịch; cần Internet + API key. Xem thêm `extension/README.md`.
+
+## Model dịch (v0.3.0)
+
+| Model | Cách dịch | Ghi chú |
+|---|---|---|
+| `gemini-4-live-translate` | `translationConfig` native | **Mặc định**, stable, 70+ ngôn ngữ, độ trễ ~½ bản 3.5 |
+| `gemini-3.8-live` | prompt (`systemInstruction`) | |
+| `gemini-3.5-live-translate-preview` | `translationConfig` native | preview, dự phòng cuối |
+
+Dự phòng tự động theo chuỗi khi model lỗi lúc kết nối: `3.8 → 4 → 3.5`, `4 → 3.5` (không dự phòng với lỗi API key / quota).
+
+## Test chất lượng
+
+```bash
+npm i
+npm run samples                                 # tạo audio mẫu bằng Windows TTS → tests/samples/
+GEMINI_API_KEY=... npm run test:live -- vi      # so sánh các model, ghi tests/results/*.json
+```
+
+## Backup & rollback
+
+Thư mục đã là git repo (tag `v0.2.0` = bản gốc trước khi thêm Gemini 4).
+
+```bash
+npm run backup                 # commit + tag backup-<thời gian> + zip vào ../backups/
+git log --oneline; git tag     # xem các mốc
+git reset --hard v0.2.0        # rollback toàn bộ về một mốc (sau đó Reload extension)
+git checkout <tag> -- app.js   # chỉ khôi phục 1 file
+```

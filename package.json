@@ -1,0 +1,21 @@
+{
+  "name": "caption-translator",
+  "version": "1.0.0",
+  "description": "Caption Translator dev tooling (tests/backup)",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "samples": "powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1",
+    "test:live": "node tests/live-quality.mjs",
+    "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@google/genai": "^3.8.0"
+  },
+  "private": true
+}

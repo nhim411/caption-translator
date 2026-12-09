@@ -1,0 +1,1 @@
+﻿Please restart the Kubernetes pod, then check the API gateway logs for any timeout errors from the authentication service.

@@ -4,3 +4,4 @@ node_modules/
 *.pem
 *.crx
 backups/
+tests/results/
