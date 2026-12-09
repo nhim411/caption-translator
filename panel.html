@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caption Translator</title>
+  <style>
+:root {
+  --bg: #131314; --bg2: #1e1f20; --bg3: #2a2b2d; --fg: #e3e3e3; --muted: #9aa0a6;
+  --accent: #8ab4f8; --accent2: #3794ff; --ok: #81c995; --err: #f28b82; --bd: #3c4043;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column; min-height: 100vh;
+  background: var(--bg); color: var(--fg);
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.spacer { flex: 1; }
+
+.top { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg2); border-bottom: 1px solid var(--bd); }
+.logo { font-size: 16px; }
+.title { font-weight: 600; }
+.icon-btn { background: transparent; border: none; color: var(--fg); cursor: pointer; font-size: 15px; padding: 4px 6px; border-radius: 6px; }
+.icon-btn:hover { background: var(--bg3); }
+
+.settings { padding: 10px; background: var(--bg2); border-bottom: 1px solid var(--bd); display: flex; flex-direction: column; gap: 8px; }
+.fld { display: flex; flex-direction: column; gap: 4px; }
+.fld > span { font-size: 11px; color: var(--muted); }
+.fld-hint { font-size: 11px; color: var(--muted); line-height: 1.45; opacity: .9; }
+.fld-hint:empty { display: none; }
+input, select, textarea {
+  background: var(--bg3); color: var(--fg); border: 1px solid var(--bd);
+  border-radius: 8px; padding: 7px 9px; font: inherit; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent2); }
+textarea { resize: vertical; }
+.key-status { font-size: 11px; min-height: 14px; }
+.key-status.ok { color: var(--ok); }
+.key-status.err { color: var(--err); }
+
+.controls { padding: 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--bd); }
+.row { display: flex; gap: 8px; }
+.row > select { flex: 1; min-width: 0; }
+.chk { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.chk input { width: auto; }
+button.primary { background: var(--accent2); border: 1px solid var(--accent2); color: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+button.primary.on { background: #5f1d1d; border-color: #f28b82; }
+button.primary:disabled { opacity: .5; cursor: default; }
+.status { font-size: 11px; color: var(--muted); min-height: 14px; }
+.status.err { color: var(--err); }
+.status.run { color: var(--ok); }
+
+/* Level meter: thanh hiện mức âm ĐANG THU được → nhìn phát biết câm hay có tiếng */
+.level-meter { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); }
+.lm-ico { font-size: 12px; line-height: 1; opacity: .85; }
+.lm-bar { flex: 1; height: 8px; border-radius: 5px; position: relative; overflow: hidden;
+  background: linear-gradient(90deg, var(--ok) 0%, var(--ok) 55%, #e8d24a 78%, var(--err) 100%); }
+.lm-cover { position: absolute; top: 0; right: 0; bottom: 0; left: 0%; background: var(--bg3); transition: left .05s linear; }
+.lm-txt { white-space: nowrap; }
+.level-meter.silent .lm-txt { color: var(--err); font-weight: 600; }
+.level-meter.silent .lm-bar { box-shadow: 0 0 0 1px var(--err) inset; }
+
+.list { flex: 1; overflow-y: auto; padding: 8px 10px; min-height: 120px; }
+.entry { padding: 6px 0; border-bottom: 1px solid #2a2b2d55; }
+.entry-head { display: flex; gap: 8px; font-size: 11px; color: var(--muted); }
+.entry-head .who { color: var(--accent); font-weight: 600; }
+.entry-orig { margin-top: 2px; white-space: pre-wrap; color: var(--muted); font-size: 12px; }
+.entry-text { margin-top: 1px; white-space: pre-wrap; }
+.entry-text + .entry-orig { margin-top: 8px; }   /* cách giữa các CẶP câu (gốc/dịch) cho dễ đọc */
+/* #3 layout dịch: radio icon + chế độ 2 cột */
+.layout-pick { display: flex; gap: 6px; }
+.lay-opt { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg3); border: 1px solid var(--bd); border-radius: 8px; padding: 8px; cursor: pointer; color: var(--fg); }
+.lay-opt svg { width: 22px; height: 22px; fill: currentColor; }
+.lay-opt:hover { border-color: var(--accent2); }
+.lay-opt.active { border-color: var(--accent2); color: var(--accent); background: var(--bg2); }
+.lay-opt:disabled { opacity: .4; cursor: not-allowed; }   /* Chép lời → khoá radio layout khác */
+.lay-opt:disabled:hover { border-color: var(--bd); }
+.entry-body.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; align-items: start; }
+.entry-body.cols .col-o { color: var(--muted); font-size: 12px; white-space: pre-wrap; }
+.entry-body.cols .col-t { white-space: pre-wrap; }
+/* 2 luồng song song độc lập — mỗi cột là luồng thô (LUÔN ĐÚNG), không ép khớp hàng */
+.list.dual { display: flex; gap: 12px; align-items: flex-start; }
+.dual-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dual-line { white-space: pre-wrap; padding: 3px 0; border-bottom: 1px solid #2a2b2d55; }
+.dual-col.dual-o .dual-line { color: var(--muted); font-size: 12px; }   /* cột gốc: mờ, nhỏ */
+.entry.partial .entry-text { opacity: .65; font-style: italic; }
+
+.v-resizer { height: 7px; flex: 0 0 auto; cursor: row-resize; background: var(--bd); }
+.v-resizer:hover { background: var(--accent2); }
+.summary-wrap { position: relative; border-top: 1px solid var(--bd); background: var(--bg2); flex: 0 0 auto; height: 35vh; overflow: hidden; display: flex; flex-direction: column; }
+.summary-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--bd); flex: 0 0 auto; }
+.summary-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; font-size: 12px; }
+.summary-body h1, .summary-body h2, .summary-body h3 { margin: 8px 0 4px; font-size: 13px; color: var(--accent); }
+.summary-body ul, .summary-body ol { margin: 4px 0 4px 18px; padding: 0; }
+.summary-body table { border-collapse: collapse; margin: 6px 0; width: 100%; }
+.summary-body th, .summary-body td { border: 1px solid var(--bd); padding: 3px 6px; text-align: left; }
+.summary-body code { background: var(--bg3); padding: 1px 4px; border-radius: 4px; }
+/* Báo cáo landing-page hiển thị qua iframe cô lập — chiếm trọn vùng tóm tắt */
+.summary-body.has-report { padding: 0; overflow: hidden; }
+.report-frame { display: block; width: 100%; height: 100%; border: 0; background: #F7F3EB; }
+.hist-frame { height: 78vh; border: 1px solid var(--bd); border-radius: 8px; margin-top: 12px; }
+
+/* Cờ + dropdown chọn ngôn ngữ (UI + đích) */
+.flag { display: inline-flex; align-items: center; }
+.flag svg { width: 18px; height: 12px; border-radius: 2px; display: block; box-shadow: 0 0 0 1px #0006; }
+.dd { position: relative; }
+.flag-btn { display: inline-flex; align-items: center; justify-content: center; }
+.flag-select { width: 100%; display: flex; align-items: center; gap: 8px; background: var(--bg3); color: var(--fg); border: 1px solid var(--bd); border-radius: 8px; padding: 7px 9px; cursor: pointer; font: inherit; text-align: left; }
+.flag-select:hover { border-color: var(--accent2); }
+.menu { position: absolute; z-index: 60; top: calc(100% + 4px); right: 0; min-width: 168px; background: var(--bg3); border: 1px solid var(--bd); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow: auto; box-shadow: 0 8px 24px #0009; }
+#target-menu, #voice-menu { left: 0; right: auto; }
+.toolbar { align-items: center; }
+.pick-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--bg3); color: var(--fg); border: 1px solid var(--bd); border-radius: 8px; padding: 6px 9px; cursor: pointer; font: inherit; }
+.pick-btn:hover { border-color: var(--accent2); }
+.pick-btn .flag svg { width: 20px; height: 13px; }
+.menu button { display: flex; align-items: center; gap: 8px; width: 100%; background: transparent; border: none; color: var(--fg); padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; text-align: left; white-space: nowrap; }
+.menu button:hover { background: var(--bg2); }
+.menu button.sel { color: var(--accent); background: var(--bg2); }
+
+/* Hộp sửa yêu cầu tóm tắt (bút chì trong panel tóm tắt) */
+.sum-edit-box { padding: 8px 10px; border-bottom: 1px solid var(--bd); background: var(--bg3); display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.sum-edit-box textarea { width: 100%; }
+.row-end { display: flex; justify-content: flex-end; }
+.primary-mini { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 600; }
+
+.pip-holder { padding: 24px 16px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.sum-spin { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--bd); flex: 0 0 auto; }
+.spin { width: 12px; height: 12px; border: 2px solid var(--bd); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* Overlay LỚN mờ ở giữa panel khi đang tạo BÁO CÁO TỔNG THỂ */
+.sum-overlay { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg2) 70%, transparent); backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px); }
+.sum-overlay-box { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; padding: 0 16px; }
+.spin-lg { width: 48px; height: 48px; border: 4px solid var(--bd); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+
+/* Lịch sử phiên (overlay) */
+.history { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: flex; flex-direction: column; }
+.hist-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg2); border-bottom: 1px solid var(--bd); }
+.hist-list { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.hist-item { background: var(--bg2); border: 1px solid var(--bd); border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+.hist-meta { flex: 1; min-width: 0; cursor: pointer; }
+.hist-date { font-weight: 600; font-size: 13px; }
+.hist-sub { font-size: 11px; color: var(--muted); }
+.hist-acts { display: flex; gap: 4px; flex: 0 0 auto; }
+.hist-view { flex: 1; overflow-y: auto; padding: 8px 12px; }
+.hist-detail-bar { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0 8px; margin-bottom: 6px; border-bottom: 1px solid var(--bd); }
+.hist-view .entry { padding: 6px 0; border-bottom: 1px solid #2a2b2d55; }
+.hist-empty { color: var(--muted); text-align: center; padding: 28px 16px; font-size: 12px; }
+.hist-sum { margin-top: 12px; border-top: 2px solid var(--bd); padding-top: 10px; }
+
+.bottom { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg2); border-top: 1px solid var(--bd); }
+.count { font-size: 11px; color: var(--muted); }
+button.mini { background: var(--bg3); border: 1px solid var(--bd); color: var(--fg); border-radius: 7px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+button.mini:hover { background: #34353799; }
+button.mini.active { border-color: var(--accent2); color: var(--accent); }
+button.mini.disabled { opacity: .4; color: var(--muted); cursor: not-allowed; }   /* nhìn là biết disable; vẫn nhận hover để hiện tooltip */
+button.mini.disabled:hover { background: var(--bg3); }   /* hủy hiệu ứng hover khi disable */
+
+</style>
+</head>
+<body>
+  <header class="top">
+    <span class="logo">💬</span>
+    <span class="title">Caption Translator</span>
+    <span class="spacer"></span>
+    <div class="dd">
+      <button id="lang-btn" class="icon-btn flag-btn" data-i18n-title="uilang.title" type="button"></button>
+      <div id="lang-menu" class="menu hidden"></div>
+    </div>
+    <button id="pip-btn" class="icon-btn" data-i18n-title="pip.title" type="button">📌</button>
+    <button id="popout-btn" class="icon-btn" data-i18n-title="popout.title" type="button">⧉</button>
+    <button id="settings-btn" class="icon-btn" data-i18n-title="settings" type="button">⚙️</button>
+  </header>
+
+  <!-- Cài đặt (ẩn/hiện) -->
+  <section id="settings" class="settings hidden">
+    <label class="fld">
+      <span data-i18n="settings.apiKey">Gemini API key</span>
+      <input id="apikey" type="password" data-i18n-ph="apiKey.ph" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+    </label>
+    <div class="key-status" id="key-status"></div>
+    <div class="fld">
+      <span>Model dịch</span>
+      <select id="live-model">
+        <option value="gemini-3.8-live">Gemini 3.8 Live (mặc định, tự dự phòng 3.5)</option>
+        <option value="gemini-3.5-live-translate-preview">Gemini 3.5 Live Translate (preview)</option>
+      </select>
+    </div>
+    <div class="fld">
+      <span data-i18n="settings.source">Nguồn âm thanh</span>
+      <select id="source">
+        <option value="mic" data-i18n="source.mic">🎤 Micro</option>
+        <option value="tab" data-i18n="source.tab">🔊 Tab (chỉ 1 tab — không vọng TTS)</option>
+        <option value="screen" data-i18n="source.screen">🖥️ Toàn màn hình (tiếng cả hệ thống)</option>
+      </select>
+      <div class="fld-hint" id="source-hint"></div>
+    </div>
+    <div class="fld" id="mic-device-fld" style="display:none">
+      <span data-i18n="settings.micDevice">Thiết bị mic</span>
+      <select id="mic-device"></select>
+    </div>
+    <div class="fld" id="tts-device-fld">
+      <span data-i18n="settings.ttsDevice">Loa phát TTS</span>
+      <select id="tts-device"></select>
+      <div class="fld-hint" data-i18n="hint.tts"></div>
+    </div>
+    <div class="fld">
+      <span data-i18n="settings.layout">Giao diện dịch</span>
+      <div class="layout-pick" id="layout-pick">
+        <button class="lay-opt" data-layout="translation" data-i18n-title="layout.translation" type="button"><svg viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="2" rx="1"/><rect x="2" y="9" width="9" height="2" rx="1"/></svg></button>
+        <button class="lay-opt" data-layout="stacked" data-i18n-title="layout.stacked" type="button"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="4" rx="1" opacity=".5"/><rect x="2" y="9" width="12" height="4" rx="1"/></svg></button>
+        <button class="lay-opt" data-layout="columns" data-i18n-title="layout.columns" type="button"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="10" rx="1" opacity=".5"/><rect x="9" y="3" width="5" height="10" rx="1"/></svg></button>
+        <button class="lay-opt" data-layout="dual" data-i18n-title="layout.dual" type="button"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="5" height="1.6" rx=".8" opacity=".5"/><rect x="2" y="6" width="5" height="1.6" rx=".8" opacity=".5"/><rect x="2" y="9" width="5" height="1.6" rx=".8" opacity=".5"/><rect x="9" y="4.5" width="5" height="1.6" rx=".8"/><rect x="9" y="7.5" width="5" height="1.6" rx=".8"/></svg></button>
+      </div>
+    </div>
+    <div class="fld">
+      <span><span data-i18n="settings.zoom">Cỡ chữ</span> · <span id="zoom-val" class="muted">100%</span></span>
+      <input id="zoom" type="range" min="80" max="220" step="10" value="100" />
+    </div>
+    <label class="chk"><input id="save-history" type="checkbox" /> <span data-i18n="settings.saveHistory">Tự lưu lịch sử phiên (xem lại / export)</span></label>
+  </section>
+
+  <!-- Thanh điều khiển -->
+  <section class="controls">
+    <div class="row toolbar">
+      <div class="dd">
+        <button id="target-btn" class="pick-btn" data-i18n-title="settings.targetLang" type="button"></button>
+        <div id="target-menu" class="menu hidden"></div>
+      </div>
+      <div class="dd">
+        <button id="voice-btn" class="pick-btn" data-i18n-title="voice.title" type="button">🔊</button>
+        <div id="voice-menu" class="menu hidden"></div>
+      </div>
+      <span class="spacer"></span>
+      <button id="start" class="primary">▶</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="level-meter" class="level-meter hidden" data-i18n-title="meter.title">
+      <span class="lm-ico">🎙️</span>
+      <span class="lm-bar"><i id="lm-cover" class="lm-cover"></i></span>
+      <span id="lm-txt" class="lm-txt"></span>
+    </div>
+  </section>
+
+  <!-- Danh sách caption -->
+  <main id="list" class="list" aria-live="polite"></main>
+
+  <div id="v-resizer" class="v-resizer hidden" title="↕"></div>
+
+  <!-- Tóm tắt -->
+  <section id="summary-wrap" class="summary-wrap hidden">
+    <div class="summary-bar">
+      <strong data-i18n="summary.title">Tóm tắt</strong>
+      <button id="sum-edit" class="mini" data-i18n-title="summary.editTitle" type="button">✏️</button>
+      <span class="spacer"></span>
+      <button id="sum-view" class="mini" data-i18n-title="summary.viewToggleTitle" type="button" hidden>HTML</button>
+      <button id="sum-full" class="mini" data-i18n="summary.full" data-i18n-title="summary.fullTitle" type="button">📊</button>
+      <button id="sum-dlhtml" class="mini" data-i18n-title="summary.dlHtmlTitle" type="button">⬇ HTML</button>
+      <button id="sum-export" class="mini" data-i18n-title="summary.exportTitle" type="button">⬇ MD</button>
+    </div>
+    <div id="sum-edit-box" class="sum-edit-box hidden">
+      <textarea id="summary-extra" rows="3" data-i18n-ph="summary.extraPh" placeholder="VD: tập trung vào quyết định & deadline"></textarea>
+      <div class="row-end"><button id="sum-extra-save" class="mini primary-mini" data-i18n="summary.save" type="button">Lưu</button></div>
+    </div>
+    <div id="summary" class="summary-body"></div>
+    <div id="sum-spin" class="sum-spin hidden"><span class="spin"></span><span data-i18n="summary.updating">Đang cập nhật tóm tắt…</span></div>
+    <div id="sum-overlay" class="sum-overlay hidden"><div class="sum-overlay-box"><span class="spin-lg"></span><span data-i18n="status.makingFull">Đang tạo báo cáo tổng thể…</span></div></div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bottom">
+    <span class="count" id="count">0</span>
+    <span class="spacer"></span>
+    <button id="autoscroll" class="mini active" data-i18n="footer.auto" data-i18n-title="footer.autoTitle" type="button">↓ Auto</button>
+    <button id="summary-toggle" class="mini" data-i18n="footer.summary" type="button">📋 Tóm tắt</button>
+    <button id="history-btn" class="mini" data-i18n-title="history.title" type="button">📚</button>
+    <button id="export" class="mini" data-i18n-title="footer.exportTitle" type="button">💾</button>
+    <button id="clear" class="mini" data-i18n-title="footer.clearTitle" type="button">🗑</button>
+  </footer>
+
+  <!-- Lịch sử phiên (overlay) -->
+  <section id="history" class="history hidden">
+    <div class="hist-bar">
+      <strong data-i18n="history.title">Lịch sử</strong>
+      <button id="hist-back" class="mini hidden" type="button">← <span data-i18n="history.back">Danh sách</span></button>
+      <span class="spacer"></span>
+      <button id="hist-export" class="mini" data-i18n-title="history.exportAll" type="button">📤</button>
+      <button id="hist-import" class="mini" data-i18n-title="history.import" type="button">📥</button>
+      <button id="hist-close" class="mini" type="button">✕</button>
+    </div>
+    <input id="hist-import-file" type="file" accept="application/json,.json" hidden />
+    <div id="hist-list" class="hist-list"></div>
+    <div id="hist-view" class="hist-view hidden"></div>
+  </section>
+  <a id="dl" hidden></a>
+
+  <script src="app.js"></script>
+</body>
+</html>
