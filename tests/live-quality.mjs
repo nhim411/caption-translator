@@ -48,9 +48,10 @@ function buildConfig(model) {
     responseModalities: [Modality.AUDIO],
     inputAudioTranscription: {},
     outputAudioTranscription: {},
+    realtimeInputConfig: { activityHandling: 'NO_INTERRUPTION' },
   };
   if (MODELS[model].native) {
-    config.translationConfig = { targetLanguageCode: targetLang, echoTargetLanguage: true };
+    config.translationConfig = { targetLanguageCode: targetLang, echoTargetLanguage: false };
   } else {
     config.systemInstruction = { parts: [{ text:
       `You are a professional simultaneous interpreter, not an assistant. Translate everything the speaker says into ${LANG_LABELS[targetLang] || targetLang}. Output ONLY the translation.` }] };
