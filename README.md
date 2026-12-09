@@ -80,3 +80,16 @@ Từ nhánh `feat/gemini-live-translate` của app (v1.1–v1.10), chỉ lấy p
 - Tóm tắt tổng thể / báo cáo ưu tiên `gemini-3.5-flash-lite`, hết quota tự rơi về chain cũ (app 1.8)
 
 Không port (phụ thuộc Electron/Python): VieNeu-TTS sidecar, cắt cụm đọc TTS (chỉ cần với TTS cục bộ), auto-updater, Artifact/Slide.
+
+## Tối ưu dịch tiếng Nhật (v0.5.0)
+
+- **Bỏ khoảng trắng thừa** trong transcript tiếng Nhật của Gemini 4 (`会議 で 話す` → `会議で話す`) — chỉ xoá khoảng trắng kề chữ Hán/kana, không ảnh hưởng tiếng Việt/Anh.
+- **⚙️ Giữ thuật ngữ IT bằng tiếng Anh** (mặc định bật): katakana mượn tiếng Anh giữ nguyên (`タイムアウト→timeout`, `デプロイ→deploy`, `キャッシュ→cache`), tên người giữ romaji, chỉ dịch chức danh. Gửi `systemInstruction` kèm `translationConfig` (Gemini 4 tuân thủ, không tăng độ trễ).
+
+Test tiếng Nhật (mẫu tạo bằng Gemini TTS):
+
+```bash
+npm run samples:ja                                        # tests/samples/ja-*.wav
+TAIL_SILENCE_MS=5000 npm run test:live -- vi all ja-      # so sánh model trên mẫu tiếng Nhật
+LIVE_SYS="..." npm run test:live -- vi gemini-4-live-translate ja-   # thử câu lệnh thuật ngữ khác
+```

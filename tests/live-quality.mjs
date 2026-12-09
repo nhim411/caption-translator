@@ -3,7 +3,7 @@
 //
 // Usage:
 //   npm run test:live -- [targetLang] [models]   (reads GEMINI_API_KEY from .env)
-//   or: GEMINI_API_KEY=... node tests/live-quality.mjs [targetLang=vi] [model1,model2,...]
+//   or: GEMINI_API_KEY=... node tests/live-quality.mjs [targetLang=vi] [model1,model2,...|all] [samplePrefix]
 // Output: log on stdout + tests/results/<timestamp>.json
 import { GoogleGenAI, Modality } from '@google/genai';
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -15,8 +15,9 @@ const SAMPLES_DIR = join(HERE, 'samples');
 const RESULTS_DIR = join(HERE, 'results');
 const CHUNK_MS = 100;
 const SAMPLE_RATE = 16000;
-const TAIL_SILENCE_MS = 1500;
+const TAIL_SILENCE_MS = Number(process.env.TAIL_SILENCE_MS) || 1500;
 const SESSION_TIMEOUT_MS = 30000;
+const TURN_GRACE_MS = 2500;
 
 const MODELS = {
   'gemini-4-live-translate': { native: true },
@@ -31,7 +32,7 @@ if (!apiKey) {
   process.exit(1);
 }
 const targetLang = process.argv[2] || 'vi';
-const models = (process.argv[3] || Object.keys(MODELS).join(',')).split(',');
+const models = (!process.argv[3] || process.argv[3] === 'all' ? Object.keys(MODELS).join(',') : process.argv[3]).split(',');
 for (const m of models) {
   if (!MODELS[m]) { console.error(`Unknown model: ${m}`); process.exit(1); }
 }
@@ -52,6 +53,7 @@ function buildConfig(model) {
   };
   if (MODELS[model].native) {
     config.translationConfig = { targetLanguageCode: targetLang, echoTargetLanguage: false };
+    if (process.env.LIVE_SYS) config.systemInstruction = { parts: [{ text: process.env.LIVE_SYS }] };
   } else {
     config.systemInstruction = { parts: [{ text:
       `You are a professional simultaneous interpreter, not an assistant. Translate everything the speaker says into ${LANG_LABELS[targetLang] || targetLang}. Output ONLY the translation.` }] };
@@ -80,7 +82,7 @@ async function runOne(ai, model, pcm) {
             if (res.firstOutputMs === null) res.firstOutputMs = Date.now() - t0;
             res.output += sc.outputTranscription.text;
           }
-          if (sc.turnComplete) done();
+          if (sc.turnComplete) setTimeout(done, TURN_GRACE_MS);   // transcript dịch có thể tới trễ sau turnComplete
         },
         onerror: (e) => { res.error = e?.message || String(e); done(); },
         onclose: (e) => { if (e?.reason) res.error ??= `closed: ${e.reason}`; done(); },
@@ -108,7 +110,8 @@ async function runOne(ai, model, pcm) {
 
 // Live API chỉ có trên v1beta/v1alpha; SDK >=3.8 mặc định v1 → 404
 const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
-const files = readdirSync(SAMPLES_DIR).filter((f) => f.endsWith('.wav'));
+const samplePrefix = process.argv[4] || '';   // vd 'ja-' → chỉ chạy mẫu tiếng Nhật
+const files = readdirSync(SAMPLES_DIR).filter((f) => f.endsWith('.wav') && f.startsWith(samplePrefix));
 if (!files.length) {
   console.error('No samples. Run: powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1');
   process.exit(1);
