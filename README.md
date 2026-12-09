@@ -10,7 +10,11 @@ app.js          # GỘP TẤT CẢ: SDK @google/genai (bundle, kèm p-retry) + t
 
 Khác bản `extension/` (nhiều file): toàn bộ JS + SDK nén vào **một `app.js`**, CSS nhúng vào HTML, và **bỏ service worker** (capture dùng `getDisplayMedia`/`getUserMedia` ngay trong panel).
 
-## Đây là BUILD ARTIFACT — đừng sửa tay
+## Nguồn gốc & build
+
+> Nguồn upstream: repo `trituenguyen97/teams-caption-translator` (thư mục `extension/` → build ra `extension-single/`). **Bản này đã sửa trực tiếp `app.js`** (Gemini 4, fallback chuỗi, các port từ app v1.x) — nếu rebuild từ upstream phải port lại các thay đổi này (xem `git log`).
+
+### (upstream) BUILD ARTIFACT
 
 `app.js` và `panel.html` được **sinh tự động** từ thư mục `extension/` (nguồn duy nhất) bằng esbuild:
 
@@ -65,3 +69,14 @@ git log --oneline; git tag     # xem các mốc
 git reset --hard v0.2.0        # rollback toàn bộ về một mốc (sau đó Reload extension)
 git checkout <tag> -- app.js   # chỉ khôi phục 1 file
 ```
+
+## Port từ app desktop (v0.4.0)
+
+Từ nhánh `feat/gemini-live-translate` của app (v1.1–v1.10), chỉ lấy phần chạy được trong extension:
+
+- `realtimeInputConfig.activityHandling = NO_INTERRUPTION` — giọng dịch không bị cắt khi người nói tiếp tục (app 1.3.1)
+- `echoTargetLanguage: false` — giảm vọng loa→mic; nói trùng ngôn ngữ đích vẫn hiện ở cột dịch (app 1.1.1)
+- Dự phòng model chỉ sau **2 lần lỗi liên tiếp** (tránh rớt về 3.5 vì lỗi mạng thoáng qua) (app 1.6)
+- Tóm tắt tổng thể / báo cáo ưu tiên `gemini-3.5-flash-lite`, hết quota tự rơi về chain cũ (app 1.8)
+
+Không port (phụ thuộc Electron/Python): VieNeu-TTS sidecar, cắt cụm đọc TTS (chỉ cần với TTS cục bộ), auto-updater, Artifact/Slide.

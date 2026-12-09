@@ -21254,6 +21254,8 @@
     }
     let _fallback = null;
     let _gotMsg = false;
+    let _failCount = 0;
+    var FALLBACK_AFTER_FAILS = 2;
     function _currentModel() {
       const want = st2().liveModel;
       if (_fallback) return _fallback;
@@ -21261,6 +21263,8 @@
     }
     function _maybeFallback(reason) {
       if (/api[_ ]?key|permission|quota|401|403|429/i.test(String(reason || ""))) return;
+      if (++_failCount < FALLBACK_AFTER_FAILS) return;
+      _failCount = 0;
       const cur = _currentModel();
       const next = FALLBACK_CHAIN.slice(FALLBACK_CHAIN.indexOf(cur) + 1).find((m) => m !== cur);
       if (!next) return;
@@ -21271,6 +21275,7 @@
     function _onMessage(gen, m) {
       if (gen !== _gen) return;
       _gotMsg = true;
+      _failCount = 0;
       try {
         if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) _handle = m.sessionResumptionUpdate.newHandle;
         if (m.goAway) {
@@ -21332,12 +21337,14 @@
         responseModalities: [Modality.AUDIO],
         inputAudioTranscription: {},
         outputAudioTranscription: {},
-        // echoTargetLanguage: nói TRÙNG ngôn ngữ đích → model ECHO lại (transcript) thay vì im → luôn hiện nội dung như chép lời (khác ngôn ngữ vẫn dịch bình thường)
+        // echoTargetLanguage:false → model im khi audio đã ở ngôn ngữ đích (cắt vọng TTS↔mic); nói trùng đích vẫn hiện nhờ _noTransTurn ở _pump (port app v1.1.1)
         contextWindowCompression: { slidingWindow: {} },
-        sessionResumption: _handle ? { handle: _handle } : {}
+        sessionResumption: _handle ? { handle: _handle } : {},
+        // NO_INTERRUPTION: người nói tiếp tục → model KHÔNG cắt ngang audio dịch đang phát (port app v1.3.1)
+        realtimeInputConfig: { activityHandling: "NO_INTERRUPTION" }
       };
       if (native) {
-        config.translationConfig = { targetLanguageCode: bcp47(st2().langCode), echoTargetLanguage: true };
+        config.translationConfig = { targetLanguageCode: bcp47(st2().langCode), echoTargetLanguage: false };
       } else {
         config.systemInstruction = { parts: [{ text: _translateInstruction(LANG_LABELS[st2().langCode] || st2().langCode, !!st2().transcribeMode) }] };
       }
@@ -21481,6 +21488,7 @@
     }
     function onModelChanged() {
       _fallback = null;
+      _failCount = 0;
       _handle = null;
       onVoiceChanged();
     }
@@ -21754,12 +21762,15 @@ ${lines}`;
       const ai = _ai();
       return _runChain(ai, await _resolveChain(ai), _buildRollingPrompt(prevSummary, captions2), { withSys: true, maxOut: ROLL_OUT_TOKENS });
     }
+    // Tổng thể/báo cáo: ưu tiên Gemini 3.5 Flash Lite (port app v1.8); hết quota → cooldown → rơi về chain cũ
+    var FULL_MODEL = { id: "gemini-3.5-flash-lite", gemma: false };
+    const _fullChain = (chain) => [FULL_MODEL, ...chain.filter((c) => c.id !== FULL_MODEL.id)];
     async function summarizeFull(captions2) {
       captions2 = captions2 || [];
       if (!S2().apiKey || !String(S2().apiKey).trim()) return { ok: false, error: "no-key" };
       if (!captions2.length) return { ok: false, error: "empty" };
       const ai = _ai();
-      const chain = await _resolveChain(ai);
+      const chain = _fullChain(await _resolveChain(ai));
       return _runChain(ai, chain, _buildFullReportPrompt(captions2), { withSys: false, maxOut: FULL_OUT_TOKENS });
     }
     function _factsBlock(facts) {
@@ -21820,7 +21831,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       if (!S2().apiKey || !String(S2().apiKey).trim()) return { ok: false, error: "no-key" };
       if (!captions2.length) return { ok: false, error: "empty" };
       const ai = _ai();
-      const chain = await _resolveChain(ai);
+      const chain = _fullChain(await _resolveChain(ai));
       const prompt = _buildReportPrompt(captions2, facts, prevReport);
       let lastErr = "structured-failed";
       for (const entry of chain.filter((c) => !c.gemma)) {
