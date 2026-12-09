@@ -106,7 +106,8 @@ async function runOne(ai, model, pcm) {
   return res;
 }
 
-const ai = new GoogleGenAI({ apiKey });
+// Live API chỉ có trên v1beta/v1alpha; SDK >=3.8 mặc định v1 → 404
+const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
 const files = readdirSync(SAMPLES_DIR).filter((f) => f.endsWith('.wav'));
 if (!files.length) {
   console.error('No samples. Run: powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1');

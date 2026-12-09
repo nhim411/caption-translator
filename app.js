@@ -21328,7 +21328,8 @@
       }
     }
     async function _connect() {
-      const ai = new GoogleGenAI2({ apiKey: String(st2().apiKey).trim() });
+      // Ghim v1beta: Live API không có trên v1 (SDK mới mặc định v1 → 404 khi rebuild)
+      const ai = new GoogleGenAI2({ apiKey: String(st2().apiKey).trim(), httpOptions: { apiVersion: "v1beta" } });
       const myGen = ++_gen;
       const model = _currentModel();
       const native = LIVE_MODELS[model].nativeTranslate;
