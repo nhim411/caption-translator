@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 — 2026-12-10
+- Biên bản theo mẫu **議事録** chuẩn Nhật: ô dấu 承認/確認/作成, bảng 会議名・日時・場所・出席者（敬称略）・作成者 (ô 場所/作成者 gõ trực tiếp), mục đánh số 議題 → 決定事項 → 討議内容 (kèm 結論) → 宿題事項 → 課題・保留事項 → 次回予定 → 備考, kết thúc 「以上」, transcript ở 別紙; khổ A4, nút In/PDF.
+- Email sao chép theo văn phong công việc Nhật (関係者各位…以上、よろしくお願いいたします).
+- Sửa: Claude Haiku 5.5 không nhận `temperature` (trước đây luôn rơi về Gemini); dấu tiếng Việt bị tách do font Nhật.
+
 ## 0.9.0 — 2026-12-10
 - **📝 Biên bản họp** (khung Tóm tắt): file HTML song ngữ VI/JA (nút chuyển ngôn ngữ), gồm thông tin chung, tóm tắt, quyết định, việc cần làm (phụ trách/hạn/ưu tiên), vấn đề còn mở. Mỗi ý kèm mốc giờ bấm được để đối chiếu transcript; nút "Sao chép dạng email".
 - Tuỳ chọn **Claude API key** (mặc định `claude-haiku-5-5`) trong Cài đặt → viết biên bản bằng Claude; không có key hoặc Claude lỗi → tự dùng Gemini.

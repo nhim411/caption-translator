@@ -16,15 +16,16 @@ const caps = lines.map((l, i) => {
 
 // ── offline: validate + escape
 const bad = M.normalizeMinutes({
-  title: { vi: '<script>alert(1)</script>', ja: 'x' }, purpose: 'p',
-  overview: [{ text: { vi: 'a', ja: 'b' }, refs: [1, 99, -2, 'x', 1] }], decisions: null,
-  actions: [{ task: 'deploy', owner: null, due: null, priority: 'urgent', refs: [2] }], open_issues: [{}],
+  meeting_name: { vi: '<script>alert(1)</script>', ja: 'x' }, purpose: 'p',
+  agenda: [{ title: 'A', points: [{ text: { vi: 'a', ja: 'b' }, refs: [1, 99, -2, 'x', 1] }], conclusion: null }, { title: '' }],
+  decisions: null, actions: [{ task: 'deploy', owner: null, due: null, refs: [2] }], open_issues: [{}], next_meeting: null, notes: [],
 }, caps.length);
-assert.deepEqual(bad.overview[0].refs, [1]);
-assert.equal(bad.actions[0].priority, 'mid');
+assert.deepEqual(bad.agenda[0].points[0].refs, [1]);
+assert.equal(bad.agenda.length, 1);
 assert.equal(bad.decisions.length, 0);
 assert.equal(bad.open_issues.length, 0);
-assert.equal(M.normalizeMinutes({ overview: [] }, 3), null);
+assert.equal(bad.next_meeting, null);
+assert.equal(M.normalizeMinutes({ agenda: [] }, 3), null);
 const html0 = M.buildMinutesHtml(bad, [{ ...caps[0], original: '</script><img src=x onerror=alert(1)>' }], { model: 't' });
 assert.ok(!html0.includes('<script>alert'), 'title escaped');
 assert.ok(!html0.includes('<img src=x'), 'transcript escaped');
@@ -44,7 +45,7 @@ if (ck) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': ck, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 8000, temperature: 0.2, messages: [{ role: 'user', content: prompt }],
+    body: JSON.stringify({ model, max_tokens: 8000, messages: [{ role: 'user', content: prompt }],
       tools: [{ name: 'write_minutes', description: 'minutes', input_schema: M.MINUTES_SCHEMA }], tool_choice: { type: 'tool', name: 'write_minutes' } }),
   });
   const j = await r.json();
@@ -65,7 +66,7 @@ if (ck) {
 const m = M.normalizeMinutes(obj, caps.length);
 assert.ok(m, 'valid minutes');
 mkdirSync(new URL('./results/', import.meta.url), { recursive: true });
-writeFileSync(new URL('./results/minutes.html', import.meta.url), M.buildMinutesHtml(m, caps, { date: '10/12/2026', duration: `${caps.length} phút`, participants: ['Nam', 'Tanaka'], model }));
-console.log(JSON.stringify({ model, ms: Date.now() - t, title: m.title, overview: m.overview.length, decisions: m.decisions.length,
-  actions: m.actions.map((a) => [a.task.vi, a.owner, a.due, a.priority, a.refs]), open: m.open_issues.length,
-  refsOk: [...m.overview, ...m.decisions].every((x) => x.refs.length) }, null, 1));
+writeFileSync(new URL('./results/minutes.html', import.meta.url), M.buildMinutesHtml(m, caps, { date: '2026/12/10（木）', time: '10:00〜10:05（5分）', made: '2026/12/10', participants: ['Nam', 'Tanaka'], model }));
+console.log(JSON.stringify({ model, ms: Date.now() - t, name: m.meeting_name, agenda: m.agenda.map((g) => [g.title.ja, g.points.length, g.conclusion && g.conclusion.ja]),
+  decisions: m.decisions.map((x) => x.text.ja), actions: m.actions.map((a) => [a.task.ja, a.owner, a.due, a.refs]), open: m.open_issues.map((x) => x.text.ja), next: m.next_meeting,
+  refsOk: [...m.agenda.flatMap((g) => g.points), ...m.decisions].every((x) => x.refs.length) }, null, 1));

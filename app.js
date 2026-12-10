@@ -24909,34 +24909,35 @@ rt{font-size:.55em;color:var(--acc)}
   }, 0));
 })();
 
-// <minutes-core> — biên bản họp song ngữ VI/JA (thuần, không DOM; tests/minutes.mjs trích khối này)
+// <minutes-core> — biên bản họp song ngữ VI/JA theo mẫu 議事録 (thuần, không DOM; tests/minutes.mjs trích khối này)
 const MINUTES_B = { type: "object", properties: { vi: { type: "string" }, ja: { type: "string" } }, required: ["vi", "ja"] };
-const MINUTES_REFS = { type: "array", items: { type: "integer" }, description: "Số dòng transcript [n] làm căn cứ" };
+const MINUTES_REFS = { type: "array", items: { type: "integer" }, description: "Số dòng transcript [n] làm căn cứ (1-3 số)" };
 const MINUTES_ITEM = { type: "object", properties: { text: MINUTES_B, refs: MINUTES_REFS }, required: ["text", "refs"] };
+const MINUTES_LIST = { type: "array", items: MINUTES_ITEM };
 const MINUTES_SCHEMA = {
   type: "object",
   properties: {
-    title: MINUTES_B,
+    meeting_name: { ...MINUTES_B, description: "Tên cuộc họp ngắn gọn, vd 「〇〇プロジェクト 定例会議」" },
     purpose: MINUTES_B,
-    overview: { type: "array", items: MINUTES_ITEM, description: "3-5 ý tóm tắt quan trọng nhất" },
-    decisions: { type: "array", items: MINUTES_ITEM },
+    agenda: {
+      type: "array",
+      description: "Các chủ đề (議題) theo thứ tự thảo luận, 1-6 mục",
+      items: { type: "object", properties: { title: MINUTES_B, points: MINUTES_LIST, conclusion: { anyOf: [MINUTES_B, { type: "null" }] } }, required: ["title", "points", "conclusion"] },
+    },
+    decisions: MINUTES_LIST,
     actions: {
       type: "array",
       items: {
         type: "object",
-        properties: {
-          task: MINUTES_B,
-          owner: { type: ["string", "null"] },
-          due: { type: ["string", "null"] },
-          priority: { type: "string", enum: ["high", "mid", "low"] },
-          refs: MINUTES_REFS,
-        },
-        required: ["task", "owner", "due", "priority", "refs"],
+        properties: { task: MINUTES_B, owner: { type: ["string", "null"] }, due: { type: ["string", "null"] }, refs: MINUTES_REFS },
+        required: ["task", "owner", "due", "refs"],
       },
     },
-    open_issues: { type: "array", items: MINUTES_ITEM },
+    open_issues: MINUTES_LIST,
+    next_meeting: { anyOf: [MINUTES_B, { type: "null" }] },
+    notes: MINUTES_LIST,
   },
-  required: ["title", "purpose", "overview", "decisions", "actions", "open_issues"],
+  required: ["meeting_name", "purpose", "agenda", "decisions", "actions", "open_issues", "next_meeting", "notes"],
 };
 const MINUTES_MAX_LINES = 800, MINUTES_MAX_CHARS = 400;
 
@@ -24949,14 +24950,16 @@ function minutesLines(caps) {
 }
 function buildMinutesPrompt(caps, facts) {
   const f = facts || {};
-  const known = [f.date && "Ngày: " + f.date, f.duration && "Thời lượng: " + f.duration, f.participants && f.participants.length && "Người nói: " + f.participants.join(", ")].filter(Boolean);
-  return `Bạn là thư ký cuộc họp người Việt làm việc với khách hàng Nhật. Viết BIÊN BẢN HỌP từ transcript dưới đây (mỗi dòng: [số] giờ người nói: câu gốc ⇒ bản dịch máy; bản dịch có thể sai, ưu tiên câu gốc).
+  const known = [f.date && "Ngày: " + f.date, f.time && "Giờ: " + f.time, f.participants && f.participants.length && "Người nói: " + f.participants.join(", ")].filter(Boolean);
+  return `Bạn là thư ký cuộc họp người Việt làm việc với khách hàng Nhật. Viết 議事録 (biên bản họp) chuẩn doanh nghiệp Nhật từ transcript dưới đây (mỗi dòng: [số] giờ người nói: câu gốc ⇒ bản dịch máy; bản dịch có thể sai, ưu tiên câu gốc).
 
 YÊU CẦU:
-- Mọi chuỗi viết SONG NGỮ: "vi" tiếng Việt tự nhiên, "ja" tiếng Nhật thể です/ます lịch sự, đúng văn phong 議事録 gửi khách hàng.
-- overview: 3-5 ý chính. decisions: điều ĐÃ CHỐT. actions: việc cần làm. open_issues: vấn đề còn mở / cần xác nhận lại.
-- refs: số dòng [n] làm căn cứ cho TỪNG ý (1-3 số). Không có căn cứ thì không viết ý đó.
-- owner/due: chỉ điền khi transcript NÓI RÕ, không thì null. owner = tên người như trong transcript; due = ngày cụ thể (YYYY-MM-DD) nếu suy ra chắc chắn, không thì giữ nguyên cách nói trong câu gốc (vd 今週金曜日). priority theo mức khẩn.
+- Mọi chuỗi SONG NGỮ: "ja" văn phong 議事録 — câu ngắn, thể である/体言止め gọn (vd 「金曜日までにステージング環境へデプロイする。」「キャッシュ設定を見直す方針。」), kính ngữ đúng khi nói về khách; "vi" tiếng Việt văn bản hành chính, ngắn gọn.
+- meeting_name: tên cuộc họp ngắn. purpose: mục đích 1 câu.
+- agenda: nhóm nội dung thành các 議題; mỗi 議題 có points (ý thảo luận chính, ai nói gì nếu quan trọng) và conclusion (kết luận của mục, null nếu chưa có).
+- decisions: điều ĐÃ CHỐT. actions (宿題事項): việc cần làm. open_issues: vấn đề còn treo/cần xác nhận. next_meeting: lịch họp tiếp theo nếu được nhắc, không thì null. notes (備考): lưu ý khác, thường rỗng.
+- refs: số dòng [n] làm căn cứ cho TỪNG ý. Không có căn cứ thì không viết ý đó.
+- owner/due: chỉ điền khi transcript NÓI RÕ, không thì null. owner = tên người như trong transcript (không thêm さん/様). due = YYYY-MM-DD nếu suy ra chắc chắn, không thì giữ cách nói trong câu gốc (vd 今週金曜日).
 - TRUNG THỰC: không bịa người, số liệu, hạn chót. Mục không có nội dung → mảng rỗng.
 - Giữ nguyên thuật ngữ IT/tên riêng (deploy, API, staging...).
 ${known.length ? "\nDỮ KIỆN ĐÃ BIẾT:\n- " + known.join("\n- ") + "\n" : ""}
@@ -24964,7 +24967,7 @@ TRANSCRIPT:
 ${minutesLines(caps).join("\n")}`;
 }
 function _mB(x) {
-  if (typeof x === "string") return { vi: x, ja: x };
+  if (typeof x === "string") return x.trim() ? { vi: x, ja: x } : null;
   return x && (x.vi || x.ja) ? { vi: String(x.vi || x.ja), ja: String(x.ja || x.vi) } : null;
 }
 function _mRefs(r, n) {
@@ -24972,20 +24975,19 @@ function _mRefs(r, n) {
 }
 function normalizeMinutes(obj, lineCount) {
   if (!obj || typeof obj !== "object") return null;
-  const title = _mB(obj.title);
-  if (!title) return null;
-  const items = (a) => (Array.isArray(a) ? a : []).map((x) => ({ text: _mB(x && x.text), refs: _mRefs(x && x.refs, lineCount) })).filter((x) => x.text);
-  const pr = (p) => (["high", "mid", "low"].includes(p) ? p : "mid");
+  const name = _mB(obj.meeting_name || obj.title);
+  if (!name) return null;
+  const arr = (a) => (Array.isArray(a) ? a : []);
+  const items = (a) => arr(a).map((x) => ({ text: _mB(x && x.text), refs: _mRefs(x && x.refs, lineCount) })).filter((x) => x.text);
   return {
-    title,
-    purpose: _mB(obj.purpose) || { vi: "", ja: "" },
-    overview: items(obj.overview),
+    meeting_name: name,
+    purpose: _mB(obj.purpose),
+    agenda: arr(obj.agenda).map((g) => ({ title: _mB(g && g.title), points: items(g && g.points), conclusion: _mB(g && g.conclusion) })).filter((g) => g.title),
     decisions: items(obj.decisions),
-    actions: (Array.isArray(obj.actions) ? obj.actions : []).map((a) => ({
-      task: _mB(a && a.task), owner: a && a.owner ? String(a.owner) : null, due: a && a.due ? String(a.due) : null,
-      priority: pr(a && a.priority), refs: _mRefs(a && a.refs, lineCount),
-    })).filter((a) => a.task),
+    actions: arr(obj.actions).map((a) => ({ task: _mB(a && a.task), owner: a && a.owner ? String(a.owner) : null, due: a && a.due ? String(a.due) : null, refs: _mRefs(a && a.refs, lineCount) })).filter((a) => a.task),
     open_issues: items(obj.open_issues),
+    next_meeting: _mB(obj.next_meeting),
+    notes: items(obj.notes),
   };
 }
 function parseMinutesJson(text) {
@@ -24997,60 +24999,130 @@ function parseMinutesJson(text) {
 }
 const _mEsc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const MINUTES_L = {
-  vi: { meta: "Thông tin chung", date: "Ngày", dur: "Thời lượng", who: "Người tham gia", purpose: "Mục đích", ov: "Tóm tắt", dec: "Quyết định", act: "Việc cần làm", task: "Việc", owner: "Phụ trách", due: "Hạn", pri: "Ưu tiên", open: "Vấn đề còn mở", tr: "Transcript", none: "Không có", copy: "Sao chép dạng email", copied: "Đã sao chép", by: "Tạo tự động từ transcript bởi", check: "— hãy kiểm tra lại trước khi gửi.", P: { high: "Cao", mid: "Vừa", low: "Thấp" } },
-  ja: { meta: "会議概要", date: "日付", dur: "所要時間", who: "参加者", purpose: "目的", ov: "要約", dec: "決定事項", act: "アクションアイテム", task: "内容", owner: "担当", due: "期限", pri: "優先度", open: "未決事項", tr: "議事録（文字起こし）", none: "なし", copy: "メール用にコピー", copied: "コピーしました", by: "文字起こしから自動生成", check: "— 送付前にご確認ください。", P: { high: "高", mid: "中", low: "低" } },
+  vi: {
+    doc: "BIÊN BẢN CUỘC HỌP", name: "Tên cuộc họp", when: "Thời gian", place: "Địa điểm", who: "Thành phần", whoNote: "", by: "Người lập", made: "Ngày lập", purpose: "Mục đích",
+    s1: "Nội dung (chương trình)", s2: "Các quyết định", s3: "Nội dung thảo luận", s4: "Công việc cần thực hiện", s5: "Vấn đề tồn đọng", s6: "Cuộc họp tiếp theo", s7: "Ghi chú",
+    concl: "Kết luận", no: "STT", task: "Nội dung", owner: "Phụ trách", due: "Thời hạn", none: "Không có", tbd: "Chưa xác định", end: "— Hết —",
+    appx: "Phụ lục: Transcript", stamp: ["Phê duyệt", "Kiểm tra", "Người lập"], fill: "(nhập)", copy: "Sao chép dạng email", copied: "Đã sao chép", print: "In / PDF",
+    gen: "Biên bản được tạo tự động từ transcript bởi", check: "Vui lòng kiểm tra trước khi gửi.",
+    mailHead: "Kính gửi mọi người,\n\nXin gửi biên bản cuộc họp như sau.", mailTail: "Nếu có điểm nào cần chỉnh sửa, xin vui lòng phản hồi.\nTrân trọng.",
+  },
+  ja: {
+    doc: "議事録", name: "会議名", when: "日時", place: "場所", who: "出席者", whoNote: "（敬称略）", by: "作成者", made: "作成日", purpose: "目的",
+    s1: "議題", s2: "決定事項", s3: "討議内容", s4: "宿題事項（ToDo）", s5: "課題・保留事項", s6: "次回予定", s7: "備考",
+    concl: "結論", no: "No.", task: "内容", owner: "担当", due: "期限", none: "特になし", tbd: "未定", end: "以上",
+    appx: "別紙：発言記録", stamp: ["承認", "確認", "作成"], fill: "（記入）", copy: "メール用にコピー", copied: "コピーしました", print: "印刷 / PDF",
+    gen: "本議事録は文字起こしから自動生成されました（", check: "）。送付前に内容をご確認ください。",
+    mailHead: "関係者各位\n\nお疲れ様です。\n本日の会議の議事録を共有いたします。", mailTail: "内容に相違がございましたら、ご指摘いただけますと幸いです。\n以上、よろしくお願いいたします。",
+  },
 };
+function _mBlock(m, lines, I) {
+  const bi = (b) => `<span class="vi">${_mEsc(b.vi)}</span><span class="ja">${_mEsc(b.ja)}</span>`;
+  const lab = (k) => `<span class="vi">${_mEsc(MINUTES_L.vi[k])}</span><span class="ja">${_mEsc(MINUTES_L.ja[k])}</span>`;
+  const refs = (r) => (r.length ? `<span class="refs">${r.map((n) => `<a class="ref" href="#L${n}">${_mEsc((lines[n - 1] && lines[n - 1].ts) || "#" + n)}</a>`).join("")}</span>` : "");
+  const none = `<p class="none">${lab("none")}</p>`;
+  const list = (a) => (a.length ? `<ul>${a.map((x) => `<li>${bi(x.text)}${refs(x.refs)}</li>`).join("")}</ul>` : none);
+  return { bi, lab, refs, none, list };
+}
 function buildMinutesHtml(m, caps, info) {
   const lines = (caps || []).slice(-MINUTES_MAX_LINES);
   const I = info || {};
-  const bi = (b) => `<span class="vi">${_mEsc(b.vi)}</span><span class="ja">${_mEsc(b.ja)}</span>`;
-  const lab = (k) => `<span class="vi">${_mEsc(MINUTES_L.vi[k])}</span><span class="ja">${_mEsc(MINUTES_L.ja[k])}</span>`;
-  const refs = (r) => r.map((n) => `<a class="ref" href="#L${n}">${_mEsc((lines[n - 1] && lines[n - 1].ts) || "#" + n)}</a>`).join("");
-  const list = (a) => (a.length ? `<ul>${a.map((x) => `<li>${bi(x.text)} ${refs(x.refs)}</li>`).join("")}</ul>` : `<p class="none">${lab("none")}</p>`);
-  const pri = (p) => `<span class="pri p-${p}"><span class="vi">${MINUTES_L.vi.P[p]}</span><span class="ja">${MINUTES_L.ja.P[p]}</span></span>`;
+  const { bi, lab, refs, none, list } = _mBlock(m, lines, I);
+  const sec = (n, k, body) => `<section><h2><span class="n">${n}.</span>${lab(k)}</h2>${body}</section>`;
+  const agendaList = m.agenda.length ? `<ol class="agenda">${m.agenda.map((g) => `<li>${bi(g.title)}</li>`).join("")}</ol>` : none;
+  const discussion = m.agenda.length
+    ? m.agenda.map((g, i) => `<div class="topic"><h3>(${i + 1}) ${bi(g.title)}</h3>${list(g.points)}${g.conclusion ? `<p class="concl"><b>${lab("concl")}：</b>${bi(g.conclusion)}</p>` : ""}</div>`).join("")
+    : none;
+  const tbd = `<span class="tbd">${lab("tbd")}</span>`;
   const acts = m.actions.length
-    ? `<table><thead><tr><th>${lab("task")}</th><th>${lab("owner")}</th><th>${lab("due")}</th><th>${lab("pri")}</th></tr></thead><tbody>${m.actions.map((a) => `<tr><td>${bi(a.task)} ${refs(a.refs)}</td><td>${_mEsc(a.owner || "—")}</td><td>${_mEsc(a.due || "—")}</td><td>${pri(a.priority)}</td></tr>`).join("")}</tbody></table>`
-    : `<p class="none">${lab("none")}</p>`;
-  const tr = lines.map((c, i) => `<div class="ln" id="L${i + 1}"><span class="ts">${_mEsc(c.ts || "")}</span><div><div class="o">${c.author ? `<b>${_mEsc(c.author)}</b> ` : ""}${_mEsc(c.original)}</div>${c.translated && c.translated !== c.original ? `<div class="t">${_mEsc(c.translated)}</div>` : ""}</div></div>`).join("");
-  const data = JSON.stringify({ m, info: { date: I.date || "", duration: I.duration || "", participants: I.participants || [] }, L: MINUTES_L }).replace(/</g, "\\u003c");
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${_mEsc(m.title.vi)}</title>
+    ? `<table class="todo"><thead><tr><th class="c-no">${lab("no")}</th><th>${lab("task")}</th><th class="c-ow">${lab("owner")}</th><th class="c-due">${lab("due")}</th></tr></thead><tbody>${m.actions.map((a, i) => `<tr><td class="c-no">${i + 1}</td><td>${bi(a.task)}${refs(a.refs)}</td><td>${a.owner ? _mEsc(a.owner) : tbd}</td><td>${a.due ? _mEsc(a.due) : tbd}</td></tr>`).join("")}</tbody></table>`
+    : none;
+  const tr = lines.map((c, i) => `<div class="ln" id="L${i + 1}"><span class="ts">${_mEsc(c.ts || "")}</span><div><div class="o">${c.author ? `<b>${_mEsc(c.author)}</b>　` : ""}${_mEsc(c.original)}</div>${c.translated && c.translated !== c.original ? `<div class="t">${_mEsc(c.translated)}</div>` : ""}</div></div>`).join("");
+  const fill = (k) => `<td class="fill" contenteditable="true" data-k="${k}"></td>`;
+  const stamps = `<table class="stamp"><tr>${MINUTES_L.ja.stamp.map((s, i) => `<th><span class="ja">${s}</span><span class="vi">${MINUTES_L.vi.stamp[i]}</span></th>`).join("")}</tr><tr><td></td><td></td><td></td></tr></table>`;
+  const data = JSON.stringify({ m, info: { date: I.date || "", time: I.time || "", participants: I.participants || [] }, L: MINUTES_L }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${_mEsc(m.meeting_name.ja)} 議事録</title>
 <style>
-:root{--ink:#1d2430;--mute:#5b6575;--line:#e3e7ee;--acc:#2f7a62;--bg:#fff}
-*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:var(--ink);font:15px/1.65 "Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
-main{max-width:880px;margin:24px auto;background:var(--bg);padding:40px 48px;border-radius:10px;box-shadow:0 1px 3px #0001}
+@page{size:A4;margin:18mm 16mm}
+:root{--ink:#111;--mute:#555;--line:#999;--soft:#d9d9d9;--head:#f2f2f2;--acc:#1f4e79}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ebee;color:var(--ink);font:14px/1.7 "Yu Gothic","YuGothic","Hiragino Kaku Gothic ProN","Meiryo","Segoe UI",sans-serif}
+.page{width:210mm;min-height:297mm;margin:20px auto;background:#fff;padding:18mm 16mm;box-shadow:0 1px 4px #0002}
 body[data-lang=vi] .ja,body[data-lang=ja] .vi{display:none}
-.bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:16px}
-.bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}
+body[data-lang=vi],.t,.bar button{font-family:"Segoe UI","Noto Sans","Arial","Yu Gothic",sans-serif}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:center;padding:10px;background:#e9ebeee6;backdrop-filter:blur(4px)}
+.bar button{font:inherit;font-size:13px;border:1px solid #b8bec7;background:#fff;border-radius:4px;padding:4px 14px;cursor:pointer}
 .bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:17px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
-.purpose{color:var(--mute);margin:0 0 18px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:0}dt{color:var(--mute)}dd{margin:0}
-ul{margin:0;padding-left:20px}li{margin:6px 0}
-.ref{display:inline-block;font-size:11px;color:var(--acc);border:1px solid #cfe3da;border-radius:4px;padding:0 5px;margin-left:4px;text-decoration:none;vertical-align:1px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12px}
-.pri{font-size:12px;padding:1px 8px;border-radius:10px;white-space:nowrap}.p-high{background:#fde2dd;color:#a2361f}.p-mid{background:#fdf0d2;color:#8a5a00}.p-low{background:#e6eef7;color:#365a85}
-.none{color:var(--mute);font-style:italic;margin:0}
-.ln{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px}.ln:target{background:#fff6d6}
-.ts{color:var(--mute);font-size:12px;padding-top:2px}.t{color:var(--mute)}
-footer{margin-top:28px;color:var(--mute);font-size:12px}
-@media print{body{background:#fff}main{box-shadow:none;margin:0;padding:0}.bar{display:none}.ln{break-inside:avoid}}
-@media(max-width:640px){main{padding:24px 18px;margin:0;border-radius:0}}
-</style></head><body data-lang="vi"><main>
-<div class="bar"><button data-l="vi" class="on">Tiếng Việt</button><button data-l="ja">日本語</button><button id="copy">${lab("copy")}</button></div>
-<h1>${bi(m.title)}</h1>${m.purpose.vi ? `<p class="purpose">${bi(m.purpose)}</p>` : ""}
-<h2>${lab("meta")}</h2><dl>${I.date ? `<dt>${lab("date")}</dt><dd>${_mEsc(I.date)}</dd>` : ""}${I.duration ? `<dt>${lab("dur")}</dt><dd>${_mEsc(I.duration)}</dd>` : ""}${I.participants && I.participants.length ? `<dt>${lab("who")}</dt><dd>${_mEsc(I.participants.join(", "))}</dd>` : ""}</dl>
-<h2>${lab("ov")}</h2>${list(m.overview)}
-<h2>${lab("dec")}</h2>${list(m.decisions)}
-<h2>${lab("act")}</h2>${acts}
-<h2>${lab("open")}</h2>${list(m.open_issues)}
-<h2>${lab("tr")}</h2><div class="tr">${tr}</div>
-<footer>${lab("by")} ${_mEsc(I.model || "")} ${lab("check")}</footer>
-</main><script type="application/json" id="data">${data}</script><script>
-(function(){var D=JSON.parse(document.getElementById("data").textContent),b=document.body;
-document.querySelectorAll("[data-l]").forEach(function(x){x.onclick=function(){b.dataset.lang=x.dataset.l;document.documentElement.lang=x.dataset.l;document.querySelectorAll("[data-l]").forEach(function(y){y.classList.toggle("on",y===x)})}});
-function txt(l){var m=D.m,L=D.L[l],o=[m.title[l],""],sec=function(h,a){o.push("■ "+h);if(!a.length)o.push("- "+L.none);a.forEach(function(x){o.push("- "+x.text[l])});o.push("")};
-if(m.purpose[l])o.push(L.purpose+": "+m.purpose[l]);if(D.info.date)o.push(L.date+": "+D.info.date);if(D.info.duration)o.push(L.dur+": "+D.info.duration);if(D.info.participants.length)o.push(L.who+": "+D.info.participants.join(", "));o.push("");
-sec(L.ov,m.overview);sec(L.dec,m.decisions);o.push("■ "+L.act);if(!m.actions.length)o.push("- "+L.none);m.actions.forEach(function(a){o.push("- "+a.task[l]+" ("+L.owner+": "+(a.owner||"—")+" / "+L.due+": "+(a.due||"—")+" / "+L.P[a.priority]+")")});o.push("");sec(L.open,m.open_issues);return o.join("\\n")}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px}
+.made{font-size:12px;color:var(--mute)}
+.stamp{border-collapse:collapse;font-size:11px}.stamp th,.stamp td{border:1px solid var(--line);width:19mm;text-align:center;padding:2px}.stamp td{height:17mm}.stamp th{background:var(--head);font-weight:500}
+h1{text-align:center;font-size:22px;letter-spacing:.35em;margin:6px 0 18px;padding-bottom:6px;border-bottom:3px double var(--ink)}
+body[data-lang=vi] h1{letter-spacing:.08em}
+table.info{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13.5px}
+.info th,.info td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.info th{width:26mm;background:var(--head);font-weight:600;white-space:nowrap}
+.fill:empty::before{content:attr(data-ph);color:#aaa}
+section{margin:0 0 16px;break-inside:avoid-page}
+h2{font-size:15px;margin:0 0 6px;padding:3px 8px;background:var(--head);border-left:4px solid var(--acc)}
+h2 .n{margin-right:6px}
+h3{font-size:14px;margin:10px 0 2px}
+ul,ol{margin:0;padding-left:24px}li{margin:3px 0}
+ol.agenda{list-style:decimal}
+.topic{margin-left:6px}.concl{margin:4px 0 0 12px;padding:4px 10px;border-left:2px solid var(--soft)}
+.refs{margin-left:6px;white-space:nowrap}
+.ref{font-size:10.5px;color:var(--acc);border:1px solid #c6d4e3;border-radius:3px;padding:0 4px;margin-left:3px;text-decoration:none;vertical-align:1px}
+table.todo{width:100%;border-collapse:collapse;font-size:13.5px}
+.todo th,.todo td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.todo th{background:var(--head);font-weight:600}.c-no{width:11mm;text-align:center!important}.c-ow{width:30mm}.c-due{width:32mm}
+.tbd{color:#a33}
+.none{color:var(--mute);margin:0 0 0 12px}
+.end{text-align:right;margin:22px 0 0}
+.gen{margin-top:26px;padding-top:6px;border-top:1px solid var(--soft);color:var(--mute);font-size:11px}
+.appx{break-before:page}
+.ln{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:5px 4px;border-bottom:1px solid #eee;font-size:12.5px}.ln:target{background:#fff3c4}
+.ts{color:var(--mute);font-size:11px;padding-top:2px}.t{color:var(--mute)}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;width:auto;min-height:0}.ref{border:0;padding:0;color:var(--mute)}.fill:empty::before{content:""}.ln{break-inside:avoid}}
+@media(max-width:820px){.page{width:auto;min-height:0;margin:0;padding:20px 16px}.top{flex-direction:column}}
+</style></head><body data-lang="ja">
+<div class="bar"><button data-l="ja" class="on">日本語</button><button data-l="vi">Tiếng Việt</button><button id="copy">${lab("copy")}</button><button id="print">${lab("print")}</button></div>
+<div class="page">
+<div class="top"><div class="made">${lab("made")}：${_mEsc(I.made || I.date || "")}</div>${stamps}</div>
+<h1>${lab("doc")}</h1>
+<table class="info">
+<tr><th>${lab("name")}</th><td>${bi(m.meeting_name)}</td></tr>
+<tr><th>${lab("when")}</th><td>${_mEsc([I.date, I.time].filter(Boolean).join("　"))}</td></tr>
+<tr><th>${lab("place")}</th>${fill("place")}</tr>
+<tr><th>${lab("who")}<span class="ja">${MINUTES_L.ja.whoNote}</span></th><td><span class="ja">${_mEsc((I.participants || []).join("、"))}</span><span class="vi">${_mEsc((I.participants || []).join(", "))}</span></td></tr>
+<tr><th>${lab("by")}</th>${fill("by")}</tr>
+${m.purpose ? `<tr><th>${lab("purpose")}</th><td>${bi(m.purpose)}</td></tr>` : ""}
+</table>
+${sec(1, "s1", agendaList)}
+${sec(2, "s2", list(m.decisions))}
+${sec(3, "s3", discussion)}
+${sec(4, "s4", acts)}
+${sec(5, "s5", list(m.open_issues))}
+${sec(6, "s6", m.next_meeting ? `<p class="none" style="color:inherit">${bi(m.next_meeting)}</p>` : `<p class="none">${lab("tbd")}</p>`)}
+${sec(7, "s7", list(m.notes))}
+<p class="end">${lab("end")}</p>
+<p class="gen"><span class="ja">${MINUTES_L.ja.gen}${_mEsc(I.model || "")}${MINUTES_L.ja.check}</span><span class="vi">${MINUTES_L.vi.gen} ${_mEsc(I.model || "")}. ${MINUTES_L.vi.check}</span></p>
+</div>
+<div class="page appx"><h2>${lab("appx")}</h2><div class="tr">${tr}</div></div>
+<script type="application/json" id="data">${data}</script><script>
+(function(){var D=JSON.parse(document.getElementById("data").textContent),b=document.body,NL=String.fromCharCode(10);
+function ph(){var L=D.L[b.dataset.lang];document.querySelectorAll(".fill").forEach(function(c){c.setAttribute("data-ph",L.fill)})}ph();
+document.querySelectorAll("[data-l]").forEach(function(x){x.onclick=function(){b.dataset.lang=x.dataset.l;document.documentElement.lang=x.dataset.l;ph();document.querySelectorAll("[data-l]").forEach(function(y){y.classList.toggle("on",y===x)})}});
+document.getElementById("print").onclick=function(){window.print()};
+function txt(l){var m=D.m,L=D.L[l],o=[L.mailHead,""],ja=l==="ja",bul=ja?"・":"- ",br=function(k){return ja?"【"+L[k]+"】":L[k]+": "};
+var val=function(k){var c=document.querySelector('.fill[data-k="'+k+'"]');return c?c.textContent.trim():""};
+o.push(br("name")+m.meeting_name[l]);o.push(br("when")+[D.info.date,D.info.time].filter(Boolean).join(" "));if(val("place"))o.push(br("place")+val("place"));
+o.push(br("who")+D.info.participants.join(ja?"、":", ")+(ja?L.whoNote:""));o.push("");
+var sn=0,head=function(n,k){o.push((ja?"■":"")+(++sn)+". "+L[k])},items=function(a){if(!a.length)o.push(bul+L.none);a.forEach(function(x){o.push(bul+x.text[l])})};
+head(1,"s1");if(!m.agenda.length)o.push(bul+L.none);m.agenda.forEach(function(g,i){o.push("("+(i+1)+") "+g.title[l])});o.push("");
+head(2,"s2");items(m.decisions);o.push("");
+head(4,"s4");if(!m.actions.length)o.push(bul+L.none);m.actions.forEach(function(a){o.push(bul+a.task[l]+(ja?"（":" (")+L.owner+(ja?"：":": ")+(a.owner||L.tbd)+(ja?"／":" / ")+L.due+(ja?"：":": ")+(a.due||L.tbd)+(ja?"）":")"))});o.push("");
+head(5,"s5");items(m.open_issues);o.push("");
+head(6,"s6");o.push(bul+(m.next_meeting?m.next_meeting[l]:L.tbd));o.push("");
+o.push(L.mailTail);return o.join(NL)}
 var c=document.getElementById("copy");c.onclick=function(){var l=b.dataset.lang;navigator.clipboard.writeText(txt(l)).then(function(){var s=c.innerHTML;c.textContent=D.L[l].copied;setTimeout(function(){c.innerHTML=s},1500)})};})();
 </script></body></html>`;
 }
@@ -25093,7 +25165,7 @@ var c=document.getElementById("copy");c.onclick=function(){var l=b.dataset.lang;
   }
   async function viaClaude(prompt) {
     const j = await claudeFetch({
-      model: claudeModel(), max_tokens: CLAUDE_MAX_OUT, temperature: 0.2,
+      model: claudeModel(), max_tokens: CLAUDE_MAX_OUT,
       messages: [{ role: "user", content: prompt }],
       tools: [{ name: "write_minutes", description: "Ghi biên bản họp song ngữ VI/JA theo cấu trúc.", input_schema: MINUTES_SCHEMA }],
       tool_choice: { type: "tool", name: "write_minutes" },
@@ -25133,7 +25205,10 @@ var c=document.getElementById("copy");c.onclick=function(){var l=b.dataset.lang;
     const t0 = caps[0] && caps[0].tsMs, t1 = caps[caps.length - 1] && caps[caps.length - 1].tsMs;
     const min = t0 && t1 > t0 ? Math.max(1, Math.round((t1 - t0) / 60000)) : 0;
     const d = new Date(t0 || Date.now());
-    return { date: d.toLocaleDateString("vi-VN"), duration: min ? (min >= 60 ? `${Math.floor(min / 60)} giờ ${min % 60} phút` : `${min} phút`) : "", participants: who };
+    const hm = (ms) => new Date(ms).toTimeString().slice(0, 5);
+    const time = t0 && t1 ? `${hm(t0)}〜${hm(t1)}${min ? `（${min}分）` : ""}` : (caps[0] && caps[0].ts ? `${caps[0].ts}〜${caps[caps.length - 1].ts}` : "");
+    const ymd = (x) => `${x.getFullYear()}/${String(x.getMonth() + 1).padStart(2, "0")}/${String(x.getDate()).padStart(2, "0")}`;
+    return { date: ymd(d) + `（${"日月火水木金土"[d.getDay()]}）`, time, made: ymd(new Date()), participants: who };
   }
   function flash(msg) {
     btn.textContent = msg;
