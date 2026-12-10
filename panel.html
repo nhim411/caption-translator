@@ -346,6 +346,7 @@ button.mini.disabled:hover { background: transparent; }
       <button id="sum-edit" class="mini" data-i18n-title="summary.editTitle" type="button">✏️</button>
       <span class="spacer"></span>
       <button id="sum-view" class="mini" data-i18n-title="summary.viewToggleTitle" type="button" hidden>HTML</button>
+      <button id="minutes-btn" class="mini primary-mini" type="button" title="Biên bản họp song ngữ VI/JA (Claude Haiku nếu có key, không thì Gemini)">📝 Biên bản</button>
       <button id="sum-full" class="mini" data-i18n="summary.full" data-i18n-title="summary.fullTitle" type="button">📊</button>
       <button id="sum-dlhtml" class="mini" data-i18n-title="summary.dlHtmlTitle" type="button">⬇ HTML</button>
       <button id="sum-export" class="mini" data-i18n-title="summary.exportTitle" type="button">⬇ MD</button>
@@ -399,6 +400,21 @@ button.mini.disabled:hover { background: transparent; }
             <option value="gemini-3.5-live-translate-preview">Gemini 3.5 Live Translate — bản cũ</option>
           </select>
         </label>
+      </div>
+
+      <div class="set-group">
+        <h3>Biên bản họp (Claude — tuỳ chọn)</h3>
+        <label class="fld">
+          <span>Claude API key</span>
+          <input id="claude-key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="fld">
+          <span>Model</span>
+          <input id="claude-model" type="text" placeholder="claude-haiku-5-5" spellcheck="false" />
+        </label>
+        <div class="row-end"><button id="claude-test" class="mini" type="button">Kiểm tra key</button></div>
+        <div class="key-status" id="claude-status"></div>
+        <div class="fld-hint">Dùng cho nút 📝 Biên bản (chất lượng tốt hơn, tính phí theo token ở console.anthropic.com). Không có key → dùng Gemini.</div>
       </div>
 
       <div class="set-group">

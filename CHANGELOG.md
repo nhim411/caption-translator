@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 — 2026-12-10
+- **📝 Biên bản họp** (khung Tóm tắt): file HTML song ngữ VI/JA (nút chuyển ngôn ngữ), gồm thông tin chung, tóm tắt, quyết định, việc cần làm (phụ trách/hạn/ưu tiên), vấn đề còn mở. Mỗi ý kèm mốc giờ bấm được để đối chiếu transcript; nút "Sao chép dạng email".
+- Tuỳ chọn **Claude API key** (mặc định `claude-haiku-5-5`) trong Cài đặt → viết biên bản bằng Claude; không có key hoặc Claude lỗi → tự dùng Gemini.
+- `npm run test:minutes`.
+
 ## 0.8.0 — 2026-12-09
 - **Tạo tài liệu học** (trong 📒 Sổ từ): xuất file HTML in được gồm bảng từ vựng theo JLPT (cách đọc, nghĩa, câu ví dụ), mẫu ngữ pháp kèm giải thích và ví dụ từ buổi họp, transcript song ngữ có furigana. Dùng lại cache, chỉ ~2–9 lượt gọi model.
 - Thêm `CLAUDE.md` hướng dẫn phát triển.

@@ -17,6 +17,7 @@ Dùng Google Gemini Live (Gemini 4 Live Translate). Tối ưu cho người Việ
 - **Giữ thuật ngữ IT bằng tiếng Anh** — タイムアウト → *timeout*, デプロイ → *deploy* thay vì dịch gượng.
 - **Đọc to bản dịch** bằng giọng Gemini, chọn được loa riêng.
 - **Tóm tắt cuộc họp** tự cập nhật, xuất Markdown/HTML, tạo báo cáo tổng thể.
+- **📝 Biên bản họp song ngữ VI/JA** — quyết định, việc cần làm, vấn đề còn mở; mỗi ý dẫn về câu gốc; sao chép dạng email. Dùng Claude Haiku nếu bạn nhập Claude API key (tuỳ chọn, tính phí), không thì Gemini.
 - **Chế độ học tiếng Nhật 学** — furigana trên chữ Hán, bấm từ xem nghĩa và cấp JLPT, gợi ý từ vựng đáng học, lưu sổ từ và xuất sang Anki.
 - **Lịch sử phiên** — xem lại, xuất `.txt`/`.md`.
 
@@ -72,6 +73,7 @@ Dùng được hoàn toàn với gói miễn phí của Google AI Studio.
 | Phần | Model | Ghi chú |
 |---|---|---|
 | Dịch live | `gemini-4-live-translate` | Tự chuyển sang 3.5 nếu lỗi kết nối 2 lần liền |
+| Biên bản họp | `claude-haiku-5-5` (nếu có key) → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` | Claude lỗi/không có key → Gemini |
 | Tóm tắt | `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → Gemma 4 | Tự lùi khi hết quota |
 | Chế độ học | `gemini-3.1-flash-lite` → `gemma-4-31b-it` | Gom 6 câu/lần gọi, tối đa 200 lượt/ngày cho flash-lite, cache theo câu |
 

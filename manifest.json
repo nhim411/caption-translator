@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Caption Translator (single-file)",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Bản gộn tối giản: dịch hội thoại realtime qua Gemini Live. 3 file: manifest + panel.html + app.js (đã nhúng SDK).",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -10,7 +10,8 @@
     "desktopCapture"
   ],
   "host_permissions": [
-    "https://generativelanguage.googleapis.com/*"
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*"
   ],
   "action": {
     "default_title": "Caption Translator — chuột phải icon → Open side panel"

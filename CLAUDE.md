@@ -16,7 +16,7 @@ Chrome MV3 extension (side panel) dịch họp live bằng Gemini Live. Chỉ 3 
 
 ## Kiểm thử
 - API key: `.env` (`GEMINI_API_KEY=`, gitignored). Live API phải ghim `apiVersion: 'v1beta'` (SDK ≥3.8 mặc định v1 → 404).
-- `npm run test:live -- vi all ja-` (thêm `TAIL_SILENCE_MS=5000` để không cụt đuôi câu) · `npm run samples:ja` · `npm run test:learn`.
+- `npm run test:live -- vi all ja-` (thêm `TAIL_SILENCE_MS=5000` để không cụt đuôi câu) · `npm run samples:ja` · `npm run test:learn` · `npm run test:minutes` (Claude nếu `.env` có `ANTHROPIC_API_KEY`, không thì Gemini). Khối `// <minutes-core>` cũng phải thuần.
 - UI không cần Chrome thật: Playwright mở `file:///…/panel.html`, `addInitScript` giả `window.chrome` (storage.local get/set/remove, runtime, tabs, windows). Nạp caption mẫu qua `store.handoff = {caps:[{author,original,translated,lines:null,ts}], ts: Date.now()}` và URL `?popup=1&resume=1`. Đọc key trong trình duyệt bằng cách mở `file:///…/.env` (MCP Playwright không có `require`) — không đưa key vào lệnh.
 - Ảnh README: `docs/screenshots/*.png` chụp theo cách trên.
 

@@ -10,7 +10,8 @@
     "test:live": "node --env-file-if-exists=.env tests/live-quality.mjs",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1",
     "samples:ja": "node --env-file-if-exists=.env tests/make-samples-ja.mjs",
-    "test:learn": "node --env-file-if-exists=.env tests/learn-annotate.mjs"
+    "test:learn": "node --env-file-if-exists=.env tests/learn-annotate.mjs",
+    "test:minutes": "node --env-file-if-exists=.env tests/minutes.mjs"
   },
   "keywords": [],
   "author": "",

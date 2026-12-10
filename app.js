@@ -24908,3 +24908,273 @@ rt{font-size:.55em;color:var(--acc)}
     if (learn.getAttribute("aria-pressed") === "true" && cur() === "translation") showOriginal(true);
   }, 0));
 })();
+
+// <minutes-core> — biên bản họp song ngữ VI/JA (thuần, không DOM; tests/minutes.mjs trích khối này)
+const MINUTES_B = { type: "object", properties: { vi: { type: "string" }, ja: { type: "string" } }, required: ["vi", "ja"] };
+const MINUTES_REFS = { type: "array", items: { type: "integer" }, description: "Số dòng transcript [n] làm căn cứ" };
+const MINUTES_ITEM = { type: "object", properties: { text: MINUTES_B, refs: MINUTES_REFS }, required: ["text", "refs"] };
+const MINUTES_SCHEMA = {
+  type: "object",
+  properties: {
+    title: MINUTES_B,
+    purpose: MINUTES_B,
+    overview: { type: "array", items: MINUTES_ITEM, description: "3-5 ý tóm tắt quan trọng nhất" },
+    decisions: { type: "array", items: MINUTES_ITEM },
+    actions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          task: MINUTES_B,
+          owner: { type: ["string", "null"] },
+          due: { type: ["string", "null"] },
+          priority: { type: "string", enum: ["high", "mid", "low"] },
+          refs: MINUTES_REFS,
+        },
+        required: ["task", "owner", "due", "priority", "refs"],
+      },
+    },
+    open_issues: { type: "array", items: MINUTES_ITEM },
+  },
+  required: ["title", "purpose", "overview", "decisions", "actions", "open_issues"],
+};
+const MINUTES_MAX_LINES = 800, MINUTES_MAX_CHARS = 400;
+
+function minutesLines(caps) {
+  return (caps || []).slice(-MINUTES_MAX_LINES).map((c, i) => {
+    const o = String(c.original || "").slice(0, MINUTES_MAX_CHARS), t = String(c.translated || "").slice(0, MINUTES_MAX_CHARS);
+    const who = c.author && !/^STT$/i.test(c.author) ? c.author + ": " : "";
+    return `[${i + 1}] ${c.ts || ""} ${who}${o}${t && t !== o ? " ⇒ " + t : ""}`;
+  });
+}
+function buildMinutesPrompt(caps, facts) {
+  const f = facts || {};
+  const known = [f.date && "Ngày: " + f.date, f.duration && "Thời lượng: " + f.duration, f.participants && f.participants.length && "Người nói: " + f.participants.join(", ")].filter(Boolean);
+  return `Bạn là thư ký cuộc họp người Việt làm việc với khách hàng Nhật. Viết BIÊN BẢN HỌP từ transcript dưới đây (mỗi dòng: [số] giờ người nói: câu gốc ⇒ bản dịch máy; bản dịch có thể sai, ưu tiên câu gốc).
+
+YÊU CẦU:
+- Mọi chuỗi viết SONG NGỮ: "vi" tiếng Việt tự nhiên, "ja" tiếng Nhật thể です/ます lịch sự, đúng văn phong 議事録 gửi khách hàng.
+- overview: 3-5 ý chính. decisions: điều ĐÃ CHỐT. actions: việc cần làm. open_issues: vấn đề còn mở / cần xác nhận lại.
+- refs: số dòng [n] làm căn cứ cho TỪNG ý (1-3 số). Không có căn cứ thì không viết ý đó.
+- owner/due: chỉ điền khi transcript NÓI RÕ, không thì null. owner = tên người như trong transcript; due = ngày cụ thể (YYYY-MM-DD) nếu suy ra chắc chắn, không thì giữ nguyên cách nói trong câu gốc (vd 今週金曜日). priority theo mức khẩn.
+- TRUNG THỰC: không bịa người, số liệu, hạn chót. Mục không có nội dung → mảng rỗng.
+- Giữ nguyên thuật ngữ IT/tên riêng (deploy, API, staging...).
+${known.length ? "\nDỮ KIỆN ĐÃ BIẾT:\n- " + known.join("\n- ") + "\n" : ""}
+TRANSCRIPT:
+${minutesLines(caps).join("\n")}`;
+}
+function _mB(x) {
+  if (typeof x === "string") return { vi: x, ja: x };
+  return x && (x.vi || x.ja) ? { vi: String(x.vi || x.ja), ja: String(x.ja || x.vi) } : null;
+}
+function _mRefs(r, n) {
+  return Array.isArray(r) ? [...new Set(r.map(Number).filter((k) => Number.isInteger(k) && k >= 1 && k <= n))].slice(0, 5) : [];
+}
+function normalizeMinutes(obj, lineCount) {
+  if (!obj || typeof obj !== "object") return null;
+  const title = _mB(obj.title);
+  if (!title) return null;
+  const items = (a) => (Array.isArray(a) ? a : []).map((x) => ({ text: _mB(x && x.text), refs: _mRefs(x && x.refs, lineCount) })).filter((x) => x.text);
+  const pr = (p) => (["high", "mid", "low"].includes(p) ? p : "mid");
+  return {
+    title,
+    purpose: _mB(obj.purpose) || { vi: "", ja: "" },
+    overview: items(obj.overview),
+    decisions: items(obj.decisions),
+    actions: (Array.isArray(obj.actions) ? obj.actions : []).map((a) => ({
+      task: _mB(a && a.task), owner: a && a.owner ? String(a.owner) : null, due: a && a.due ? String(a.due) : null,
+      priority: pr(a && a.priority), refs: _mRefs(a && a.refs, lineCount),
+    })).filter((a) => a.task),
+    open_issues: items(obj.open_issues),
+  };
+}
+function parseMinutesJson(text) {
+  const s = String(text || "").replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
+  try { return JSON.parse(s); } catch (e) {}
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+}
+const _mEsc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const MINUTES_L = {
+  vi: { meta: "Thông tin chung", date: "Ngày", dur: "Thời lượng", who: "Người tham gia", purpose: "Mục đích", ov: "Tóm tắt", dec: "Quyết định", act: "Việc cần làm", task: "Việc", owner: "Phụ trách", due: "Hạn", pri: "Ưu tiên", open: "Vấn đề còn mở", tr: "Transcript", none: "Không có", copy: "Sao chép dạng email", copied: "Đã sao chép", by: "Tạo tự động từ transcript bởi", check: "— hãy kiểm tra lại trước khi gửi.", P: { high: "Cao", mid: "Vừa", low: "Thấp" } },
+  ja: { meta: "会議概要", date: "日付", dur: "所要時間", who: "参加者", purpose: "目的", ov: "要約", dec: "決定事項", act: "アクションアイテム", task: "内容", owner: "担当", due: "期限", pri: "優先度", open: "未決事項", tr: "議事録（文字起こし）", none: "なし", copy: "メール用にコピー", copied: "コピーしました", by: "文字起こしから自動生成", check: "— 送付前にご確認ください。", P: { high: "高", mid: "中", low: "低" } },
+};
+function buildMinutesHtml(m, caps, info) {
+  const lines = (caps || []).slice(-MINUTES_MAX_LINES);
+  const I = info || {};
+  const bi = (b) => `<span class="vi">${_mEsc(b.vi)}</span><span class="ja">${_mEsc(b.ja)}</span>`;
+  const lab = (k) => `<span class="vi">${_mEsc(MINUTES_L.vi[k])}</span><span class="ja">${_mEsc(MINUTES_L.ja[k])}</span>`;
+  const refs = (r) => r.map((n) => `<a class="ref" href="#L${n}">${_mEsc((lines[n - 1] && lines[n - 1].ts) || "#" + n)}</a>`).join("");
+  const list = (a) => (a.length ? `<ul>${a.map((x) => `<li>${bi(x.text)} ${refs(x.refs)}</li>`).join("")}</ul>` : `<p class="none">${lab("none")}</p>`);
+  const pri = (p) => `<span class="pri p-${p}"><span class="vi">${MINUTES_L.vi.P[p]}</span><span class="ja">${MINUTES_L.ja.P[p]}</span></span>`;
+  const acts = m.actions.length
+    ? `<table><thead><tr><th>${lab("task")}</th><th>${lab("owner")}</th><th>${lab("due")}</th><th>${lab("pri")}</th></tr></thead><tbody>${m.actions.map((a) => `<tr><td>${bi(a.task)} ${refs(a.refs)}</td><td>${_mEsc(a.owner || "—")}</td><td>${_mEsc(a.due || "—")}</td><td>${pri(a.priority)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="none">${lab("none")}</p>`;
+  const tr = lines.map((c, i) => `<div class="ln" id="L${i + 1}"><span class="ts">${_mEsc(c.ts || "")}</span><div><div class="o">${c.author ? `<b>${_mEsc(c.author)}</b> ` : ""}${_mEsc(c.original)}</div>${c.translated && c.translated !== c.original ? `<div class="t">${_mEsc(c.translated)}</div>` : ""}</div></div>`).join("");
+  const data = JSON.stringify({ m, info: { date: I.date || "", duration: I.duration || "", participants: I.participants || [] }, L: MINUTES_L }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${_mEsc(m.title.vi)}</title>
+<style>
+:root{--ink:#1d2430;--mute:#5b6575;--line:#e3e7ee;--acc:#2f7a62;--bg:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:var(--ink);font:15px/1.65 "Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+main{max-width:880px;margin:24px auto;background:var(--bg);padding:40px 48px;border-radius:10px;box-shadow:0 1px 3px #0001}
+body[data-lang=vi] .ja,body[data-lang=ja] .vi{display:none}
+.bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:16px}
+.bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}
+.bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+h1{font-size:26px;margin:0 0 6px;line-height:1.35}h2{font-size:17px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.purpose{color:var(--mute);margin:0 0 18px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;margin:0}dt{color:var(--mute)}dd{margin:0}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.ref{display:inline-block;font-size:11px;color:var(--acc);border:1px solid #cfe3da;border-radius:4px;padding:0 5px;margin-left:4px;text-decoration:none;vertical-align:1px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12px}
+.pri{font-size:12px;padding:1px 8px;border-radius:10px;white-space:nowrap}.p-high{background:#fde2dd;color:#a2361f}.p-mid{background:#fdf0d2;color:#8a5a00}.p-low{background:#e6eef7;color:#365a85}
+.none{color:var(--mute);font-style:italic;margin:0}
+.ln{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px}.ln:target{background:#fff6d6}
+.ts{color:var(--mute);font-size:12px;padding-top:2px}.t{color:var(--mute)}
+footer{margin-top:28px;color:var(--mute);font-size:12px}
+@media print{body{background:#fff}main{box-shadow:none;margin:0;padding:0}.bar{display:none}.ln{break-inside:avoid}}
+@media(max-width:640px){main{padding:24px 18px;margin:0;border-radius:0}}
+</style></head><body data-lang="vi"><main>
+<div class="bar"><button data-l="vi" class="on">Tiếng Việt</button><button data-l="ja">日本語</button><button id="copy">${lab("copy")}</button></div>
+<h1>${bi(m.title)}</h1>${m.purpose.vi ? `<p class="purpose">${bi(m.purpose)}</p>` : ""}
+<h2>${lab("meta")}</h2><dl>${I.date ? `<dt>${lab("date")}</dt><dd>${_mEsc(I.date)}</dd>` : ""}${I.duration ? `<dt>${lab("dur")}</dt><dd>${_mEsc(I.duration)}</dd>` : ""}${I.participants && I.participants.length ? `<dt>${lab("who")}</dt><dd>${_mEsc(I.participants.join(", "))}</dd>` : ""}</dl>
+<h2>${lab("ov")}</h2>${list(m.overview)}
+<h2>${lab("dec")}</h2>${list(m.decisions)}
+<h2>${lab("act")}</h2>${acts}
+<h2>${lab("open")}</h2>${list(m.open_issues)}
+<h2>${lab("tr")}</h2><div class="tr">${tr}</div>
+<footer>${lab("by")} ${_mEsc(I.model || "")} ${lab("check")}</footer>
+</main><script type="application/json" id="data">${data}</script><script>
+(function(){var D=JSON.parse(document.getElementById("data").textContent),b=document.body;
+document.querySelectorAll("[data-l]").forEach(function(x){x.onclick=function(){b.dataset.lang=x.dataset.l;document.documentElement.lang=x.dataset.l;document.querySelectorAll("[data-l]").forEach(function(y){y.classList.toggle("on",y===x)})}});
+function txt(l){var m=D.m,L=D.L[l],o=[m.title[l],""],sec=function(h,a){o.push("■ "+h);if(!a.length)o.push("- "+L.none);a.forEach(function(x){o.push("- "+x.text[l])});o.push("")};
+if(m.purpose[l])o.push(L.purpose+": "+m.purpose[l]);if(D.info.date)o.push(L.date+": "+D.info.date);if(D.info.duration)o.push(L.dur+": "+D.info.duration);if(D.info.participants.length)o.push(L.who+": "+D.info.participants.join(", "));o.push("");
+sec(L.ov,m.overview);sec(L.dec,m.decisions);o.push("■ "+L.act);if(!m.actions.length)o.push("- "+L.none);m.actions.forEach(function(a){o.push("- "+a.task[l]+" ("+L.owner+": "+(a.owner||"—")+" / "+L.due+": "+(a.due||"—")+" / "+L.P[a.priority]+")")});o.push("");sec(L.open,m.open_issues);return o.join("\\n")}
+var c=document.getElementById("copy");c.onclick=function(){var l=b.dataset.lang;navigator.clipboard.writeText(txt(l)).then(function(){var s=c.innerHTML;c.textContent=D.L[l].copied;setTimeout(function(){c.innerHTML=s},1500)})};})();
+</script></body></html>`;
+}
+// </minutes-core>
+
+// ── Biên bản họp: Claude Haiku (nếu có key) → tự rơi về Gemini
+(() => {
+  const $id = (x) => document.getElementById(x);
+  const btn = $id("minutes-btn"), keyIn = $id("claude-key"), modelIn = $id("claude-model"), testBtn = $id("claude-test"), keySt = $id("claude-status");
+  if (!btn || !window.chrome || !chrome.storage) return;
+  const DEFAULT_MODEL = "claude-haiku-5-5", CLAUDE_MAX_OUT = 8000, GEMINI_MAX_OUT = 8192, RESET_MS = 3500;
+  const GEMINI_FALLBACK = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+  const LABEL = btn.textContent;
+  const claudeKey = () => (keyIn ? keyIn.value : "").trim();
+  const claudeModel = () => ((modelIn && modelIn.value) || "").trim() || DEFAULT_MODEL;
+  const geminiKey = () => (($id("apikey") || {}).value || "").trim();
+
+  chrome.storage.local.get(["claudeKey", "claudeModel"]).then((d) => {
+    if (keyIn) keyIn.value = d.claudeKey || "";
+    if (modelIn) modelIn.value = d.claudeModel || DEFAULT_MODEL;
+  });
+  const save = () => chrome.storage.local.set({ claudeKey: claudeKey(), claudeModel: claudeModel() });
+  keyIn && keyIn.addEventListener("change", () => { save(); setKeySt(""); });
+  modelIn && modelIn.addEventListener("change", save);
+  function setKeySt(msg, cls) {
+    if (!keySt) return;
+    keySt.textContent = msg;
+    keySt.className = "key-status" + (cls ? " " + cls : "");
+  }
+
+  async function claudeFetch(body) {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": claudeKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error((j.error && j.error.message) || "HTTP " + res.status), { status: res.status });
+    return j;
+  }
+  async function viaClaude(prompt) {
+    const j = await claudeFetch({
+      model: claudeModel(), max_tokens: CLAUDE_MAX_OUT, temperature: 0.2,
+      messages: [{ role: "user", content: prompt }],
+      tools: [{ name: "write_minutes", description: "Ghi biên bản họp song ngữ VI/JA theo cấu trúc.", input_schema: MINUTES_SCHEMA }],
+      tool_choice: { type: "tool", name: "write_minutes" },
+    });
+    const use = (j.content || []).find((c) => c.type === "tool_use");
+    if (!use) throw new Error("Claude không trả tool_use");
+    return { obj: use.input, model: j.model || claudeModel() };
+  }
+  async function viaGemini(prompt) {
+    let last = "no-gemini-key";
+    for (const id of geminiKey() ? GEMINI_FALLBACK : []) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent`, {
+          method: "POST",
+          headers: { "x-goog-api-key": geminiKey(), "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt + "\n\nTRẢ VỀ DUY NHẤT JSON theo JSON Schema:\n" + JSON.stringify(MINUTES_SCHEMA) }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: GEMINI_MAX_OUT, responseMimeType: "application/json" },
+          }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error((j.error && j.error.message) || "HTTP " + res.status);
+        const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map((x) => x.text || "").join("");
+        const obj = parseMinutesJson(text);
+        if (obj) return { obj, model: id };
+        last = "JSON không hợp lệ";
+      } catch (e) {
+        last = e.message;
+        console.warn(`[minutes] ${id}: ${e.message}`);
+      }
+    }
+    throw new Error(last);
+  }
+
+  function facts(caps) {
+    const who = [...new Set(caps.map((c) => (c.author || "").trim()).filter((a) => a && !/^STT$/i.test(a)))];
+    const t0 = caps[0] && caps[0].tsMs, t1 = caps[caps.length - 1] && caps[caps.length - 1].tsMs;
+    const min = t0 && t1 > t0 ? Math.max(1, Math.round((t1 - t0) / 60000)) : 0;
+    const d = new Date(t0 || Date.now());
+    return { date: d.toLocaleDateString("vi-VN"), duration: min ? (min >= 60 ? `${Math.floor(min / 60)} giờ ${min % 60} phút` : `${min} phút`) : "", participants: who };
+  }
+  function flash(msg) {
+    btn.textContent = msg;
+    setTimeout(() => { btn.textContent = LABEL; btn.disabled = false; }, RESET_MS);
+  }
+  async function makeMinutes() {
+    const caps = window.__ctCaptions ? window.__ctCaptions() : [];
+    if (!caps.length) return flash("Chưa có transcript");
+    if (!claudeKey() && !geminiKey()) return flash("Cần API key");
+    btn.disabled = true;
+    const f = facts(caps), prompt = buildMinutesPrompt(caps, f);
+    let r = null, note = "";
+    if (claudeKey()) {
+      btn.textContent = "Claude đang viết biên bản…";
+      try { r = await viaClaude(prompt); } catch (e) { console.warn("[minutes] Claude: " + e.message); note = " (Claude lỗi → đã dùng Gemini)"; }
+    }
+    if (!r) {
+      btn.textContent = "Gemini đang viết biên bản…";
+      try { r = await viaGemini(prompt); } catch (e) { return flash("Lỗi: " + e.message.slice(0, 60)); }
+    }
+    const m = normalizeMinutes(r.obj, Math.min(caps.length, MINUTES_MAX_LINES));
+    if (!m) return flash("Model trả kết quả không hợp lệ");
+    const html = buildMinutesHtml(m, caps, { ...f, model: r.model });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    a.download = `bien-ban-hop-${new Date().toLocaleDateString("en-CA")}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    flash("Đã tải biên bản" + note);
+  }
+  btn.addEventListener("click", makeMinutes);
+
+  testBtn && testBtn.addEventListener("click", async () => {
+    if (!claudeKey()) return setKeySt("Chưa nhập key", "err");
+    save();
+    setKeySt("Đang kiểm tra…");
+    try {
+      await claudeFetch({ model: claudeModel(), max_tokens: 1, messages: [{ role: "user", content: "hi" }] });
+      setKeySt("✓ Key hợp lệ — " + claudeModel(), "ok");
+    } catch (e) {
+      setKeySt("✗ " + e.message.slice(0, 80), "err");
+    }
+  });
+})();
