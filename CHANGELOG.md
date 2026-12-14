@@ -1,5 +1,10 @@
 # Changelog
 
+## Chưa phát hành
+- **Rà soát transcript theo thuật ngữ** (ngăn Tải transcript → Hậu kỳ bằng AI): Gemini đọc lại transcript theo bộ thuật ngữ đang bật, đề xuất sửa từ bị nghe nhầm (隼 → ハヤブサ) và chỗ dịch lệch thuật ngữ (triển khai → chia sẻ, công số → effort). Hiện từng chỗ sửa (gạch bỏ / tô đậm), bỏ chọn chỗ không đúng rồi Áp dụng; có Hoàn tác. Sửa được cả phiên đang mở lẫn phiên trong Lịch sử. App tự loại các đề xuất viết lại câu, dài bất thường hoặc xoá mất thuật ngữ đã nghe đúng.
+- **Gợi ý thuật ngữ**: tìm tên dự án/sản phẩm, viết tắt, thuật ngữ riêng của buổi họp chưa có trong bộ, kèm cách dịch đề xuất; sửa trực tiếp rồi thêm vào bộ đang dùng hoặc bộ mới. Có thêm nút "Gợi ý từ transcript" trong Cài đặt → Bộ thuật ngữ.
+- Sửa: báo cáo tổng thể luôn bị rơi về model dự phòng vì gemini-3.5-flash-lite từ chối tham số `thinkingBudget: 0`.
+
 ## 0.13.0 — 2026-12-14
 - **Bộ thuật ngữ (glossary)** trong Cài đặt → Dịch: tạo nhiều bộ theo dự án, mỗi dòng `từ gốc = cách dịch | ghi chú` (dán được bảng từ Excel), nhập/xuất CSV; báo dòng sai dạng. Kèm **bộ thuật ngữ họp IT Nhật có sẵn** (37 từ hay bị dịch sai: 展開 = chia sẻ, 工数, 検収, 結合テスト, ブリッジSE, 再来週…), tắt được. Glossary gửi vào phiên dịch live thành hai phần, thuật ngữ dự án được ưu tiên và đặt trước bộ chung (đổi giữa buổi thì tự kết nối lại, chỉ khi nội dung thật sự đổi); dùng chung cho tóm tắt, biên bản, chế độ học. Nhập CSV đọc được cả file Shift_JIS từ Excel tiếng Nhật. Đo trên mẫu họp IT: sửa "triển khai" → "chia sẻ", "Brute SE" → "BrSE", "buổi training" → "nghiệm thu", đồng thời câu gốc nghe đúng hơn (使用書 → 仕様書); độ trễ không đổi.
 - Ô "Ngữ cảnh cuộc họp" giờ dành cho chủ đề và người tham dự.

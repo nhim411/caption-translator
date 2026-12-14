@@ -21567,6 +21567,10 @@
     }
     return null;
   }
+  // gemini-3.5-* trả 400 với thinkingBudget:0 (và SDK chặn thinkingLevel ở Developer API) → không gửi thinkingConfig.
+  function _thinkOff(id) {
+    return /gemini-3[.\-]?5/i.test(id) ? {} : { thinkingConfig: { thinkingBudget: 0 } };
+  }
   function createSummarizer({ getState }) {
     const S2 = () => getState();
     let _chain = null, _detLang = "";
@@ -21728,9 +21732,10 @@ ${lines}`;
       const daily = /per\s*day|perday|daily|RequestsPerDay/i.test(msg);
       _cooldownUntil[id] = Date.now() + (daily ? 4 * 36e5 : 9e4);
     }
-    async function _generate(ai, entry, prompt, { withSys = true, maxOut = ROLL_OUT_TOKENS } = {}) {
-      const config = { temperature: 0.3, maxOutputTokens: maxOut };
-      if (!entry.gemma) config.thinkingConfig = { thinkingBudget: 0 };
+    async function _generate(ai, entry, prompt, { withSys = true, maxOut = ROLL_OUT_TOKENS, json = false } = {}) {
+      const config = { temperature: json ? 0.2 : 0.3, maxOutputTokens: maxOut };
+      if (!entry.gemma) Object.assign(config, _thinkOff(entry.id));
+      if (json && !entry.gemma) config.responseMimeType = "application/json";
       let contents = prompt;
       if (withSys) {
         const sys = _sysSummary();
@@ -21859,7 +21864,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       for (const entry of chain.filter((c) => !c.gemma)) {
         if (_onCooldown(entry.id)) continue;
         try {
-          const config = { temperature: 0.3, maxOutputTokens: FULL_OUT_TOKENS, responseMimeType: "application/json", responseSchema: REPORT_SCHEMA, thinkingConfig: { thinkingBudget: 0 } };
+          const config = { temperature: 0.3, maxOutputTokens: FULL_OUT_TOKENS, responseMimeType: "application/json", responseSchema: REPORT_SCHEMA, ..._thinkOff(entry.id) };
           const res = await ai.models.generateContent({ model: entry.id, contents: prompt, config });
           const text = res && (typeof res.text === "string" ? res.text : res.text && res.text()) || "";
           const obj = _parseJson(text);
@@ -21874,7 +21879,16 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       }
       return { ok: false, error: lastErr };
     }
-    return { summarize, summarizeFull, summarizeReport };
+    // Gọi model văn bản trả JSON (rà soát / gợi ý thuật ngữ) — cùng chuỗi fallback & cooldown với tóm tắt.
+    // noGemma: bỏ Gemma (~2 phút/lượt) cho tác vụ nhiều lượt như rà soát.
+    async function generateJson(prompt, { maxOut = FULL_OUT_TOKENS, noGemma = false } = {}) {
+      if (!S2().apiKey || !String(S2().apiKey).trim()) return { ok: false, error: "no-key" };
+      const ai = _ai();
+      const chain = _fullChain(await _resolveChain(ai)).filter((c) => !(noGemma && c.gemma));
+      const r = await _runChain(ai, chain, prompt, { withSys: false, maxOut, json: true });
+      return r.ok ? { ok: true, text: r.markdown, model: r.model } : r;
+    }
+    return { summarize, summarizeFull, summarizeReport, generateJson };
   }
 
   // extension/lib/voices.js
@@ -21940,6 +21954,35 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.ai": "H\u1eadu k\u1ef3 b\u1eb1ng AI",
+      "export.aiHint": "D\u00f9ng b\u1ed9 thu\u1eadt ng\u1eef \u0111ang b\u1eadt \u0111\u1ec3 s\u1eeda t\u1eeb nghe nh\u1ea7m, d\u1ecbch l\u1ec7ch, ho\u1eb7c t\u00ecm thu\u1eadt ng\u1eef n\u00ean th\u00eam v\u00e0o b\u1ed9. G\u1ecdi Gemini (flash-lite; h\u1ebft l\u01b0\u1ee3t th\u00ec Gemma, ch\u1eadm h\u01a1n).",
+      "export.refine": "R\u00e0 so\u00e1t theo thu\u1eadt ng\u1eef",
+      "export.suggest": "G\u1ee3i \u00fd thu\u1eadt ng\u1eef",
+      "export.stop": "D\u1eebng",
+      "export.stopping": "\u0110ang d\u1eebng sau l\u00f4 hi\u1ec7n t\u1ea1i\u2026",
+      "export.stopped": "\u0110\u00e3 d\u1eebng.",
+      "export.refining": "\u0110ang r\u00e0 so\u00e1t {done}/{total} l\u00f4\u2026",
+      "export.refinePartial": " (m\u1edbi xong {done}/{total} l\u00f4)",
+      "export.refineNone": "Kh\u00f4ng th\u1ea5y ch\u1ed7 n\u00e0o c\u1ea7n s\u1eeda.",
+      "export.refineFound": "{n} ch\u1ed7 \u0111\u1ec1 xu\u1ea5t s\u1eeda \u2014 b\u1ecf ch\u1ecdn ch\u1ed7 kh\u00f4ng \u0111\u00fang",
+      "export.suggesting": "\u0110ang t\u00ecm thu\u1eadt ng\u1eef\u2026",
+      "export.suggestNone": "Kh\u00f4ng t\u00ecm th\u1ea5y thu\u1eadt ng\u1eef m\u1edbi.",
+      "export.suggestFound": "{n} thu\u1eadt ng\u1eef g\u1ee3i \u00fd \u2014 s\u1eeda tr\u1ef1c ti\u1ebfp (g\u1ed1c = d\u1ecbch | ghi ch\u00fa)",
+      "export.suggestUnseen": "Kh\u00f4ng th\u1ea5y nguy\u00ean v\u0103n trong transcript (c\u00f3 th\u1ec3 l\u00e0 t\u1eeb b\u1ecb nghe nh\u1ea7m) \u2014 ki\u1ec3m tra tr\u01b0\u1edbc khi th\u00eam.",
+      "export.selAll": "Ch\u1ecdn t\u1ea5t c\u1ea3",
+      "export.cancel": "B\u1ecf qua",
+      "export.apply": "\u00c1p d\u1ee5ng ({n})",
+      "export.applied": "\u0110\u00e3 s\u1eeda {n} d\u00f2ng trong transcript.",
+      "export.undo": "Ho\u00e0n t\u00e1c",
+      "export.undone": "\u0110\u00e3 ho\u00e0n t\u00e1c.",
+      "export.addTo": "Th\u00eam v\u00e0o",
+      "export.newGlossary": "b\u1ed9 m\u1edbi",
+      "export.add": "Th\u00eam ({n})",
+      "export.added": "\u0110\u00e3 th\u00eam {n} thu\u1eadt ng\u1eef v\u00e0o \"{name}\" v\u00e0 b\u1eadt b\u1ed9 n\u00e0y.",
+      "export.noKey": "C\u1ea7n API key Gemini (C\u00e0i \u0111\u1eb7t).",
+      "export.aiErr": "L\u1ed7i: {err}",
+      "settings.glossarySuggest": "G\u1ee3i \u00fd t\u1eeb transcript",
+      "settings.glossarySuggestEmpty": "Phi\u00ean n\u00e0y ch\u01b0a c\u00f3 transcript. M\u1edf m\u1ed9t phi\u00ean trong L\u1ecbch s\u1eed \u2192 T\u1ea3i v\u1ec1 \u2192 G\u1ee3i \u00fd thu\u1eadt ng\u1eef.",
       "settings.glossary": "B\u1ed9 thu\u1eadt ng\u1eef (glossary)",
       "settings.glossaryHint": "M\u1ed7i d\u00f2ng: t\u1eeb g\u1ed1c = c\u00e1ch d\u1ecbch | ghi ch\u00fa. D\u00e1n \u0111\u01b0\u1ee3c b\u1ea3ng 2\u20133 c\u1ed9t t\u1eeb Excel. Gi\u00fap Gemini nghe \u0111\u00fang v\u00e0 d\u1ecbch th\u1ed1ng nh\u1ea5t; d\u00f9ng cho c\u1ea3 t\u00f3m t\u1eaft, bi\u00ean b\u1ea3n v\u00e0 ch\u1ebf \u0111\u1ed9 h\u1ecdc.",
       "settings.glossaryPh": "\u4f50\u3005\u6728 = Sasaki\n\u30cf\u30e4\u30d6\u30b5 = d\u1ef1 \u00e1n Hayabusa | t\u00ean d\u1ef1 \u00e1n\n\u691c\u53ce = nghi\u1ec7m thu",
@@ -22159,6 +22202,35 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.ai": "AI post-processing",
+      "export.aiHint": "Uses the active glossary to fix misheard words and inconsistent translations, or finds terms worth adding to it. Calls Gemini (flash-lite; Gemma when out of quota, slower).",
+      "export.refine": "Proofread with glossary",
+      "export.suggest": "Suggest terms",
+      "export.stop": "Stop",
+      "export.stopping": "Stopping after the current batch\u2026",
+      "export.stopped": "Stopped.",
+      "export.refining": "Proofreading batch {done}/{total}\u2026",
+      "export.refinePartial": " (finished {done}/{total} batches)",
+      "export.refineNone": "Nothing to fix.",
+      "export.refineFound": "{n} suggested fixes \u2014 untick any that are wrong",
+      "export.suggesting": "Looking for terms\u2026",
+      "export.suggestNone": "No new terms found.",
+      "export.suggestFound": "{n} suggested terms \u2014 edit inline (term = translation | note)",
+      "export.suggestUnseen": "Not found verbatim in the transcript (maybe misheard) \u2014 check before adding.",
+      "export.selAll": "Select all",
+      "export.cancel": "Discard",
+      "export.apply": "Apply ({n})",
+      "export.applied": "Fixed {n} lines in the transcript.",
+      "export.undo": "Undo",
+      "export.undone": "Undone.",
+      "export.addTo": "Add to",
+      "export.newGlossary": "new glossary",
+      "export.add": "Add ({n})",
+      "export.added": "Added {n} terms to \"{name}\" and turned it on.",
+      "export.noKey": "Needs a Gemini API key (Settings).",
+      "export.aiErr": "Error: {err}",
+      "settings.glossarySuggest": "Suggest from transcript",
+      "settings.glossarySuggestEmpty": "No transcript in this session. Open a session in History \u2192 Download \u2192 Suggest terms.",
       "settings.glossary": "Glossary",
       "settings.glossaryHint": "One per line: source = translation | note. You can paste 2\u20133 columns from Excel. Helps Gemini hear terms correctly and translate them consistently; also used for summaries, minutes and study mode.",
       "settings.glossaryPh": "\u4f50\u3005\u6728 = Sasaki\n\u30cf\u30e4\u30d6\u30b5 = Hayabusa project | project name\n\u691c\u53ce = acceptance",
@@ -22378,6 +22450,35 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.ai": "AI \u5f8c\u51e6\u7406",
+      "export.aiHint": "\u6709\u52b9\u306a\u7528\u8a9e\u96c6\u3067\u805e\u304d\u9593\u9055\u3044\u30fb\u8a33\u3076\u308c\u3092\u76f4\u3057\u305f\u308a\u3001\u7528\u8a9e\u96c6\u306b\u8ffd\u52a0\u3059\u3079\u304d\u7528\u8a9e\u3092\u63a2\u3057\u307e\u3059\u3002Gemini \u3092\u4f7f\u3044\u307e\u3059\uff08flash-lite\u3002\u4e0a\u9650\u6642\u306f Gemma \u3067\u4f4e\u901f\uff09\u3002",
+      "export.refine": "\u7528\u8a9e\u96c6\u3067\u6821\u6b63",
+      "export.suggest": "\u7528\u8a9e\u3092\u63d0\u6848",
+      "export.stop": "\u505c\u6b62",
+      "export.stopping": "\u73fe\u5728\u306e\u30d0\u30c3\u30c1\u5f8c\u306b\u505c\u6b62\u3057\u307e\u3059\u2026",
+      "export.stopped": "\u505c\u6b62\u3057\u307e\u3057\u305f\u3002",
+      "export.refining": "\u6821\u6b63\u4e2d {done}/{total}\u2026",
+      "export.refinePartial": "\uff08{done}/{total} \u30d0\u30c3\u30c1\u5b8c\u4e86\uff09",
+      "export.refineNone": "\u4fee\u6b63\u7b87\u6240\u306f\u3042\u308a\u307e\u305b\u3093\u3002",
+      "export.refineFound": "\u4fee\u6b63\u6848 {n} \u4ef6 \u2014 \u4e0d\u8981\u306a\u3082\u306e\u306f\u30c1\u30a7\u30c3\u30af\u3092\u5916\u3059",
+      "export.suggesting": "\u7528\u8a9e\u3092\u62bd\u51fa\u4e2d\u2026",
+      "export.suggestNone": "\u65b0\u3057\u3044\u7528\u8a9e\u306f\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f\u3002",
+      "export.suggestFound": "\u7528\u8a9e\u6848 {n} \u4ef6 \u2014 \u305d\u306e\u5834\u3067\u7de8\u96c6\u53ef\uff08\u539f\u8a9e = \u8a33 | \u30e1\u30e2\uff09",
+      "export.suggestUnseen": "\u6587\u5b57\u8d77\u3053\u3057\u306b\u305d\u306e\u307e\u307e\u306e\u5f62\u304c\u3042\u308a\u307e\u305b\u3093\uff08\u805e\u304d\u9593\u9055\u3044\u306e\u53ef\u80fd\u6027\uff09\u2014 \u78ba\u8a8d\u3057\u3066\u304b\u3089\u8ffd\u52a0\u3002",
+      "export.selAll": "\u3059\u3079\u3066\u9078\u629e",
+      "export.cancel": "\u7834\u68c4",
+      "export.apply": "\u9069\u7528 ({n})",
+      "export.applied": "{n} \u884c\u3092\u4fee\u6b63\u3057\u307e\u3057\u305f\u3002",
+      "export.undo": "\u5143\u306b\u623b\u3059",
+      "export.undone": "\u5143\u306b\u623b\u3057\u307e\u3057\u305f\u3002",
+      "export.addTo": "\u8ffd\u52a0\u5148",
+      "export.newGlossary": "\u65b0\u3057\u3044\u7528\u8a9e\u96c6",
+      "export.add": "\u8ffd\u52a0 ({n})",
+      "export.added": "{n} \u4ef6\u3092\u300c{name}\u300d\u306b\u8ffd\u52a0\u3057\u3001\u6709\u52b9\u306b\u3057\u307e\u3057\u305f\u3002",
+      "export.noKey": "Gemini API \u30ad\u30fc\u304c\u5fc5\u8981\u3067\u3059\uff08\u8a2d\u5b9a\uff09\u3002",
+      "export.aiErr": "\u30a8\u30e9\u30fc: {err}",
+      "settings.glossarySuggest": "\u6587\u5b57\u8d77\u3053\u3057\u304b\u3089\u63d0\u6848",
+      "settings.glossarySuggestEmpty": "\u3053\u306e\u30bb\u30c3\u30b7\u30e7\u30f3\u306b\u306f\u6587\u5b57\u8d77\u3053\u3057\u304c\u3042\u308a\u307e\u305b\u3093\u3002\u5c65\u6b74\u3067\u30bb\u30c3\u30b7\u30e7\u30f3\u3092\u958b\u304d \u2192 \u30c0\u30a6\u30f3\u30ed\u30fc\u30c9 \u2192 \u7528\u8a9e\u3092\u63d0\u6848\u3002",
       "settings.glossary": "\u7528\u8a9e\u96c6",
       "settings.glossaryHint": "1\u884c\u306b1\u8a9e\uff1a\u539f\u8a9e = \u8a33\u8a9e | \u30e1\u30e2\u3002Excel \u306e2\u301c3\u5217\u3092\u305d\u306e\u307e\u307e\u8cbc\u308a\u4ed8\u3051\u3067\u304d\u307e\u3059\u3002\u805e\u304d\u53d6\u308a\u3068\u8a33\u8a9e\u306e\u7d71\u4e00\u306b\u52b9\u304d\u3001\u8981\u7d04\u30fb\u8b70\u4e8b\u9332\u30fb\u5b66\u7fd2\u30e2\u30fc\u30c9\u306b\u3082\u4f7f\u308f\u308c\u307e\u3059\u3002",
       "settings.glossaryPh": "\u4f50\u3005\u6728 = Sasaki\n\u30cf\u30e4\u30d6\u30b5 = Hayabusa | \u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u540d\n\u691c\u53ce = acceptance",
@@ -23503,11 +23604,12 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
   }
   var _sessId = null;
   var _sessStart = 0;
+  function _capPair(e) {
+    const ls = e.lines && e.lines.length ? e.lines : [{ o: e.original || "", t: e.translated || "" }];
+    return { o: ls.map((l) => l.o).filter(Boolean).join("\n"), t: ls.map((l) => l.t).filter(Boolean).join("\n"), ts: e.ts || "" };
+  }
   function _capPairs() {
-    return captions.map((e) => {
-      const ls = e.lines && e.lines.length ? e.lines : [{ o: e.original || "", t: e.translated || "" }];
-      return { o: ls.map((l) => l.o).filter(Boolean).join("\n"), t: ls.map((l) => l.t).filter(Boolean).join("\n"), ts: e.ts || "" };
-    });
+    return captions.map(_capPair);
   }
   function _capSnapshot() {
     return captions.filter((e) => !e.partial).map((e) => ({
@@ -23763,7 +23865,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     if (!s) return;
     const md = s.report ? reportToMd(s.report) : s.summaryMd || s.fullMd || "";
     const start = s.startedAt || s.endedAt || Date.now();
-    openExportSheet({ caps: s.caps || [], title: _sessTitle(start, s.langCode), stamp: _exStamp(start), summaryMd: md });
+    openExportSheet({ caps: s.caps || [], title: _sessTitle(start, s.langCode), stamp: _exStamp(start), summaryMd: md, langCode: s.langCode, persist: _persistHistory(s.id) });
   }
   async function exportAllHistory() {
     let all = [];
@@ -24611,6 +24713,7 @@ html.js .reveal.in{opacity:1;transform:none}
       return;
     }
     closeMenus();
+    _exAiReset();
     _exSrc = src;
     $("export-sheet").classList.remove("hidden");
     renderExportSheet();
@@ -24618,6 +24721,7 @@ html.js .reveal.in{opacity:1;transform:none}
   }
   function closeExportSheet() {
     $("export-sheet").classList.add("hidden");
+    _exAiReset();
     _exSrc = null;
   }
   function _exText() {
@@ -24646,6 +24750,8 @@ html.js .reveal.in{opacity:1;transform:none}
     $("ex-copy").addEventListener("click", exportSheetCopy);
     $("ex-ts").addEventListener("change", (e) => _exSet({ timestamps: e.target.checked }));
     $("ex-sum").addEventListener("change", (e) => _exSet({ summary: e.target.checked }));
+    $("ex-refine").addEventListener("click", exRefine);
+    $("ex-suggest").addEventListener("click", exSuggest);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && _exSrc) closeExportSheet();
     });
@@ -24915,6 +25021,476 @@ html.js .reveal.in{opacity:1;transform:none}
     return out.join(" ") + (omitted ? ` (${omitted} more terms omitted)` : "");
   }
   // </glossary-core>
+  // Hậu kỳ bằng AI bằng AI: rà soát transcript theo thuật ngữ + gợi ý thuật ngữ (thuần, không DOM; tests/refine.mjs)
+  // <refine-core>
+  var REFINE_BATCH_LINES = 40;
+  var REFINE_BATCH_CHARS = 6000;
+  var REFINE_GROWTH = 2;          // bản sửa dài quá 2× (+20 ký tự) → coi là model viết lại, bỏ
+  var REFINE_GROWTH_PAD = 20;
+  var SUGGEST_MAX_TERMS = 30;
+  var SUGGEST_SAMPLE_CHARS = 24000;
+  var SUGGEST_MAX_S = 60, SUGGEST_MAX_T = 80, SUGGEST_MAX_NOTE = 120;
+  function _oneLine(s) {
+    return String(s || "").replace(/\s*[\r\n]+\s*/g, " ").trim();
+  }
+  function _jsonLoose(text) {
+    const s = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+    try {
+      return JSON.parse(s);
+    } catch (_) {
+    }
+    const a = s.indexOf("{"), b = s.lastIndexOf("}");
+    if (a < 0 || b <= a) return null;
+    try {
+      return JSON.parse(s.slice(a, b + 1));
+    } catch (_) {
+      return null;
+    }
+  }
+  // caps [{o,t}] → các lô [{i,o,t}] (i = vị trí trong caps), bỏ dòng trống.
+  function refineBatches(caps, maxLines = REFINE_BATCH_LINES, maxChars = REFINE_BATCH_CHARS) {
+    const out = [];
+    let cur = [], len = 0;
+    (caps || []).forEach((c, i) => {
+      const o = _oneLine(c && c.o), t = _oneLine(c && c.t);
+      if (!o && !t) return;
+      const size = o.length + t.length + 20;
+      if (cur.length && (cur.length >= maxLines || len + size > maxChars)) {
+        out.push(cur);
+        cur = [];
+        len = 0;
+      }
+      cur.push({ i, o, t });
+      len += size;
+    });
+    if (cur.length) out.push(cur);
+    return out;
+  }
+  function buildRefinePrompt(batch, { glossary, context, targetLabel } = {}) {
+    return [
+      `You proofread a meeting transcript. Field "o" is the original speech as heard by live speech recognition; field "t" is its live machine translation into ${targetLabel || "the target language"}.`,
+      "Fix ONLY these errors:",
+      "1. Misheard words in \"o\": speech recognition often writes a similar-sounding word instead of the real one (e.g. 検証 instead of 検収, 隼 instead of the project name ハヤブサ). When a glossary term or meeting-context word sounds like a word in the line and fits the context better, replace it in \"o\" and fix \"t\" accordingly.",
+      "2. Glossary terms translated differently from the glossary in \"t\".",
+      "3. Translations that are clearly wrong in meaning.",
+      "Do NOT change correct lines, synonyms, word choice or style; do NOT rephrase, summarize, merge or split lines, or add missing content. If unsure, leave the line unchanged.",
+      glossary || "",
+      context ? "Meeting context: " + context : "",
+      `Return ONLY JSON: {"fixes":[{"i":<line number>,"o":"<corrected original; omit if unchanged>","t":"<corrected translation; omit if unchanged>","why":"<very short reason in ${targetLabel || "English"}>"}]}. List only changed lines; return {"fixes":[]} if nothing needs fixing.`,
+      "Lines:\n" + JSON.stringify(batch)
+    ].filter(Boolean).join("\n\n");
+  }
+  function _saneEdit(oldS, newS) {
+    if (typeof newS !== "string") return null;
+    const v = _oneLine(newS);
+    if (!v || !oldS || v === oldS) return null;
+    return v.length <= oldS.length * REFINE_GROWTH + REFINE_GROWTH_PAD ? v : null;
+  }
+  // Sửa câu gốc mà làm mất một thuật ngữ vốn có trong câu → ASR đã nghe đúng từ đó, model đang "dịch lại" → bỏ.
+  function _dropsTerm(oldS, newS, keep) {
+    return (keep || []).some((k) => k && oldS.includes(k) && !newS.includes(k));
+  }
+  // Kết quả model → [{i, o?, t?, why}] đã kiểm: thuộc lô, khác bản cũ, độ dài hợp lý, không xoá thuật ngữ đã đúng.
+  function parseRefine(text, batch, keep) {
+    const obj = _jsonLoose(text);
+    const list = obj && Array.isArray(obj.fixes) ? obj.fixes : [];
+    const byI = new Map((batch || []).map((x) => [x.i, x]));
+    const out = new Map();
+    for (const f of list) {
+      if (!f || typeof f !== "object") continue;
+      const i = typeof f.i === "number" ? f.i : /^\d+$/.test(String(f.i)) ? +f.i : -1;
+      const line = byI.get(i);
+      if (!line) continue;
+      let o = _saneEdit(line.o, f.o);
+      if (o && _dropsTerm(line.o, o, keep)) o = null;
+      const t = _saneEdit(line.t, f.t);
+      if (!o && !t) continue;
+      out.set(i, { i, ...o ? { o } : {}, ...t ? { t } : {}, why: typeof f.why === "string" ? _oneLine(f.why).slice(0, 160) : "" });
+    }
+    return Array.from(out.values());
+  }
+  function applyRefine(caps, fixes) {
+    const byI = new Map((fixes || []).map((f) => [f.i, f]));
+    return (caps || []).map((c, i) => {
+      const f = byI.get(i);
+      if (!f) return c;
+      return { ...c, o: f.o != null ? f.o : c.o, t: f.t != null ? f.t : c.t };
+    });
+  }
+  // Đoạn khác nhau giữa 2 chuỗi (phần chung đầu/cuối) để tô đậm chỗ sửa.
+  function diffMid(a, b) {
+    const x = Array.from(String(a || "")), y = Array.from(String(b || ""));
+    let p = 0;
+    while (p < x.length && p < y.length && x[p] === y[p]) p++;
+    let s = 0;
+    while (s < x.length - p && s < y.length - p && x[x.length - 1 - s] === y[y.length - 1 - s]) s++;
+    return { pre: x.slice(0, p).join(""), del: x.slice(p, x.length - s).join(""), ins: y.slice(p, y.length - s).join(""), post: x.slice(x.length - s).join("") };
+  }
+  // Transcript gửi đi để gợi ý: rải đều cả cuộc họp trong giới hạn ký tự.
+  function suggestSample(caps, maxChars = SUGGEST_SAMPLE_CHARS) {
+    const lines = (caps || []).map((c) => {
+      const o = _oneLine(c && c.o), t = _oneLine(c && c.t);
+      return o && t ? `${o} ⟶ ${t}` : o || t;
+    }).filter(Boolean);
+    const total = lines.reduce((n, l) => n + l.length + 1, 0);
+    const stride = Math.max(1, Math.ceil(total / maxChars));
+    const out = [];
+    let len = 0;
+    for (let k = 0; k < lines.length; k += stride) {
+      if (len + lines[k].length + 1 > maxChars + 1) break;
+      out.push(lines[k]);
+      len += lines[k].length + 1;
+    }
+    return out.join("\n");
+  }
+  function buildSuggestPrompt(caps, { existing, targetLabel, context } = {}) {
+    const have = (existing || []).map((x) => x.s).filter(Boolean).slice(0, 400);
+    const L = targetLabel || "the target language";
+    return [
+      "From the meeting transcript below (live speech recognition ⟶ machine translation; may contain mishearings), list up to " + SUGGEST_MAX_TERMS + " terms worth adding to a translation glossary for future meetings of this project:",
+      "project / product / system / screen names, company and person names, abbreviations, business or IT jargon specific to this meeting, and words that were misheard or translated inconsistently. Skip everyday words and common business words (e.g. 確認, 未定, 予定, schedule).",
+      have.length ? "Already in the glossary (do NOT list again): " + have.join(", ") : "",
+      context ? "Meeting context: " + context : "",
+      `For each term: "s" = the term exactly as it should be written in the spoken (source) language (fix an obvious mishearing if context makes the right term clear); "t" = recommended translation in ${L} (keep names / IT terms as commonly used); "note" = optional very short note in ${L}.`,
+      'Return ONLY JSON: {"terms":[{"s":"","t":"","note":""}]}',
+      "Transcript:\n" + suggestSample(caps)
+    ].filter(Boolean).join("\n\n");
+  }
+  function _termKey(s) {
+    return String(s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  }
+  // Kết quả gợi ý → [{s,t,note,seen}]: bỏ trùng với bộ đã có / trong kết quả; seen=false khi không thấy nguyên văn trong transcript.
+  function parseSuggest(text, { existing, source } = {}) {
+    const obj = _jsonLoose(text);
+    const list = obj && Array.isArray(obj.terms) ? obj.terms : [];
+    const seenKeys = new Set((existing || []).map((x) => _termKey(x && x.s)));
+    const src = _termKey(source);
+    const out = [];
+    for (const x of list) {
+      if (out.length >= SUGGEST_MAX_TERMS) break;
+      if (!x || typeof x !== "object") continue;
+      const s = _oneLine(x.s), t = _oneLine(x.t);
+      if (!s || !t || s.length > SUGGEST_MAX_S || t.length > SUGGEST_MAX_T) continue;
+      const k = _termKey(s);
+      if (seenKeys.has(k)) continue;
+      seenKeys.add(k);
+      out.push({ s, t, note: _oneLine(x.note).slice(0, SUGGEST_MAX_NOTE), seen: src.includes(k) });
+    }
+    return out;
+  }
+  // </refine-core>
+  // ── Hậu kỳ trong ngăn "Tải transcript": rà soát theo thuật ngữ, gợi ý thuật ngữ (dùng refine-core) ──
+  var REFINE_GAP_MS = 4500;        // flash-lite miễn phí ~15 lượt/phút
+  var REFINE_OUT_TOKENS = 4096;
+  var SUGGEST_OUT_TOKENS = 4096;
+  var REVIEW_CTX_CHARS = 36;       // số ký tự ngữ cảnh hai bên chỗ sửa
+  var AI_ERR_CHARS = 120;
+  var _ai2 = { job: 0, mode: "", stopReq: false };
+  function _exAiLang(src) {
+    return LANG_LABELS[src && src.langCode || S.langCode] || LANG_LABELS.vi;
+  }
+  function _exAiStatus(text, isErr, action) {
+    const box = $("ex-ai-status");
+    if (!box) return;
+    box.textContent = text || "";
+    box.classList.toggle("err", !!isErr);
+    if (action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "linkish";
+      b.textContent = action.label;
+      b.addEventListener("click", action.run);
+      box.append(" ", b);
+    }
+  }
+  function _exAiBusy(mode) {
+    _ai2.mode = mode;
+    _ai2.stopReq = false;
+    for (const [id, m, key] of [["ex-refine", "refine", "export.refine"], ["ex-suggest", "suggest", "export.suggest"]]) {
+      const b = $(id);
+      if (!b) continue;
+      b.querySelector("span").textContent = t(mode === m ? "export.stop" : key);
+      b.classList.toggle("on", mode === m);
+      b.disabled = !!mode && mode !== m;
+    }
+  }
+  function _exAiReset() {
+    _ai2.job++;
+    _exAiBusy("");
+    _exAiStatus("");
+    _exCloseReview();
+  }
+  function _exAiErr(err) {
+    return t("export.aiErr", { err: String(err || "").slice(0, AI_ERR_CHARS) });
+  }
+  function _exCloseReview() {
+    const box = $("ex-review");
+    if (!box) return;
+    box.innerHTML = "";
+    box.classList.add("hidden");
+    $("ex-prev-wrap").classList.remove("hidden");
+  }
+  // Danh sách duyệt chung: mỗi mục có ô chọn; cfg = {title, items, checked(x), render(x), extra?, applyKey, onApply(selected)}
+  function _exReview(cfg) {
+    const box = $("ex-review");
+    box.innerHTML = "";
+    $("ex-prev-wrap").classList.add("hidden");
+    box.classList.remove("hidden");
+    const head = document.createElement("div");
+    head.className = "ex-rv-head";
+    const title = document.createElement("span");
+    title.textContent = cfg.title;
+    const allLbl = document.createElement("label");
+    allLbl.className = "ex-check";
+    const all = document.createElement("input");
+    all.type = "checkbox";
+    allLbl.append(all, " ", t("export.selAll"));
+    head.append(title, allLbl);
+    const list = document.createElement("div");
+    list.className = "ex-rv-list";
+    const boxes = cfg.items.map((x) => {
+      const row = document.createElement("label");
+      row.className = "ex-rv-item";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = cfg.checked(x);
+      const body = document.createElement("div");
+      body.className = "ex-rv-body";
+      body.append(...cfg.render(x));
+      row.append(cb, body);
+      list.appendChild(row);
+      return cb;
+    });
+    const foot = document.createElement("div");
+    foot.className = "ex-rv-foot";
+    const spacer = document.createElement("span");
+    spacer.className = "spacer";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "mini";
+    cancel.textContent = t("export.cancel");
+    cancel.addEventListener("click", () => { _exCloseReview(); _exAiStatus(""); });
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "mini primary-mini";
+    if (cfg.extra) foot.append(cfg.extra);
+    foot.append(spacer, cancel, apply);
+    const sync = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      apply.textContent = t(cfg.applyKey, { n });
+      apply.disabled = !n;
+      all.checked = n === boxes.length;
+      all.indeterminate = n > 0 && n < boxes.length;
+    };
+    boxes.forEach((b) => b.addEventListener("change", sync));
+    all.addEventListener("change", () => { boxes.forEach((b) => { b.checked = all.checked; }); sync(); });
+    apply.addEventListener("click", () => cfg.onApply(cfg.items.filter((_, k) => boxes[k].checked), cfg.items.map((_, k) => list.children[k])));
+    box.append(head, list, foot);
+    sync();
+  }
+  function _clip(s, fromEnd) {
+    if (s.length <= REVIEW_CTX_CHARS) return s;
+    return fromEnd ? "…" + s.slice(-REVIEW_CTX_CHARS) : s.slice(0, REVIEW_CTX_CHARS) + "…";
+  }
+  function _diffLine(label, oldS, newS) {
+    const d = diffMid(oldS, newS);
+    const row = document.createElement("div");
+    row.className = "ex-rv-diff";
+    const tag = document.createElement("span");
+    tag.className = "ex-rv-tag";
+    tag.textContent = label;
+    const del = document.createElement("del");
+    del.textContent = d.del;
+    const ins = document.createElement("ins");
+    ins.textContent = d.ins;
+    row.append(tag, _clip(d.pre, true), ...d.del ? [del] : [], ...d.ins ? [ins] : [], _clip(d.post, false));
+    return row;
+  }
+  // idx: chỉ số các dòng được sửa — chỉ ghi đúng các dòng đó (dòng khác có thể đã đổi tiếp trong lúc họp).
+  async function _exCommitCaps(next, prev, msg, idx) {
+    const src = _exSrc;
+    if (!src) return;
+    try {
+      if (src.persist) await src.persist(next, idx);
+    } catch (e) {
+      console.warn("[refine] persist", e);
+      _exAiStatus(_exAiErr(e && e.message), true);
+      return;
+    }
+    _exSrc = { ...src, caps: next };
+    _exCloseReview();
+    renderExportSheet();
+    _exAiStatus(msg, false, prev ? { label: t("export.undo"), run: () => _exCommitCaps(prev, null, t("export.undone"), idx) } : null);
+  }
+  async function exRefine() {
+    if (_ai2.mode === "refine") {
+      _ai2.stopReq = true;
+      _exAiStatus(t("export.stopping"));
+      return;
+    }
+    if (!_exSrc || _ai2.mode) return;
+    if (!S.apiKey || !S.apiKey.trim()) return _exAiStatus(t("export.noKey"), true);
+    const src = _exSrc, job = ++_ai2.job;
+    const batches = refineBatches(src.caps);
+    const gt = glossaryTerms();
+    const keep = [...gt.user, ...gt.general].map((x) => x.s);
+    const opts = { glossary: glossaryText(), context: (S.meetingContext || "").trim(), targetLabel: _exAiLang(src) };
+    _exCloseReview();
+    _exAiBusy("refine");
+    const fixes = [];
+    let done = 0, err = "";
+    for (const b of batches) {
+      if (job !== _ai2.job || _ai2.stopReq) break;
+      _exAiStatus(t("export.refining", { done, total: batches.length }));
+      if (done) await new Promise((r) => setTimeout(r, REFINE_GAP_MS));
+      if (job !== _ai2.job || _ai2.stopReq) break;
+      const r = await summarizer.generateJson(buildRefinePrompt(b, opts), { maxOut: REFINE_OUT_TOKENS, noGemma: true });
+      if (job !== _ai2.job) break;
+      if (!r.ok) { err = r.error; break; }
+      fixes.push(...parseRefine(r.text, b, keep));
+      done++;
+    }
+    if (job !== _ai2.job || _exSrc !== src) return;
+    _exAiBusy("");
+    const partial = done < batches.length ? t("export.refinePartial", { done, total: batches.length }) : "";
+    if (!fixes.length) return _exAiStatus(err ? _exAiErr(err) : t("export.refineNone") + partial, !!err);
+    _exAiStatus((err ? _exAiErr(err) + " " : "") + partial.trim(), !!err);
+    _exShowFixes(src, fixes);
+  }
+  function _exShowFixes(src, fixes) {
+    _exReview({
+      title: t("export.refineFound", { n: fixes.length }),
+      items: fixes,
+      checked: () => true,
+      render: (f) => {
+        const c = src.caps[f.i] || {};
+        const num = document.createElement("span");
+        num.className = "ex-rv-num";
+        num.textContent = "#" + (f.i + 1) + (c.ts ? " · " + c.ts : "");
+        const out = [num];
+        if (f.o) out.push(_diffLine(t("export.colOrig"), String(c.o || "").replace(/\s*\n+\s*/g, " "), f.o));
+        if (f.t) out.push(_diffLine(t("export.colTrans"), String(c.t || "").replace(/\s*\n+\s*/g, " "), f.t));
+        if (f.why) {
+          const w = document.createElement("div");
+          w.className = "ex-rv-why";
+          w.textContent = f.why;
+          out.push(w);
+        }
+        return out;
+      },
+      applyKey: "export.apply",
+      onApply: (sel) => {
+        if (!_exSrc) return;
+        const prev = _exSrc.caps;
+        _exCommitCaps(applyRefine(prev, sel), prev, t("export.applied", { n: sel.length }), sel.map((f) => f.i));
+      }
+    });
+  }
+  async function exSuggest() {
+    if (_ai2.mode === "suggest") {
+      _ai2.job++;
+      _exAiBusy("");
+      _exAiStatus(t("export.stopped"));
+      return;
+    }
+    if (!_exSrc || _ai2.mode) return;
+    if (!S.apiKey || !S.apiKey.trim()) return _exAiStatus(t("export.noKey"), true);
+    const src = _exSrc, job = ++_ai2.job;
+    const terms = glossaryTerms();
+    const existing = [...terms.user, ...terms.general];
+    _exCloseReview();
+    _exAiBusy("suggest");
+    _exAiStatus(t("export.suggesting"));
+    const r = await summarizer.generateJson(buildSuggestPrompt(src.caps, { existing, targetLabel: _exAiLang(src), context: (S.meetingContext || "").trim() }), { maxOut: SUGGEST_OUT_TOKENS });
+    if (job !== _ai2.job || _exSrc !== src) return;
+    _exAiBusy("");
+    if (!r.ok) return _exAiStatus(_exAiErr(r.error), true);
+    const list = parseSuggest(r.text, { existing, source: src.caps.map((c) => (c.o || "") + " " + (c.t || "")).join(" ") });
+    if (!list.length) return _exAiStatus(t("export.suggestNone"));
+    _exAiStatus("");
+    _exShowSuggest(list);
+  }
+  function _exGlossaryPick() {
+    const sel = document.createElement("select");
+    sel.className = "ex-rv-target";
+    sel.title = t("export.addTo");
+    for (const g of S.glossaries || []) sel.add(new Option(t("export.addTo") + ": " + g.name, g.id));
+    sel.add(new Option(t("export.addTo") + ": " + t("export.newGlossary"), ""));
+    sel.value = _activeGlossary() ? S.glossaryActive : "";
+    return sel;
+  }
+  // Thêm thuật ngữ vào bộ đã chọn (hoặc bộ mới) và bật bộ đó cho Live/tóm tắt/biên bản.
+  function addTermsToGlossary(terms, targetId) {
+    _glFlushPending();
+    let list = S.glossaries || [];
+    let id = targetId;
+    if (!id || !list.some((g) => g.id === id)) {
+      id = "g" + Date.now().toString(36);
+      list = [...list, { id, name: t("settings.glossaryDefaultName"), text: "" }];
+    }
+    const g = list.find((x) => x.id === id);
+    const base = String(g.text || "").replace(/\s+$/, "");
+    const text = (base ? base + "\n" : "") + glossaryToLines(terms);
+    _glossarySet({ glossaries: list.map((x) => x.id === id ? { ...x, text } : x), glossaryActive: id }, true);
+    return g.name;
+  }
+  function _exShowSuggest(list) {
+    const target = _exGlossaryPick();
+    _exReview({
+      title: t("export.suggestFound", { n: list.length }),
+      items: list,
+      checked: (x) => x.seen,
+      render: (x) => {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "ex-rv-term";
+        inp.spellcheck = false;
+        inp.value = `${x.s} = ${x.t}` + (x.note ? ` | ${x.note}` : "");
+        const out = [inp];
+        if (!x.seen) {
+          const w = document.createElement("div");
+          w.className = "ex-rv-why";
+          w.textContent = t("export.suggestUnseen");
+          out.push(w);
+        }
+        return out;
+      },
+      extra: target,
+      applyKey: "export.add",
+      onApply: (sel, rows) => {
+        const chosen = new Set(sel);
+        const lines = list.map((x, k) => chosen.has(x) ? rows[k].querySelector("input[type=text]").value : "").filter(Boolean);
+        const terms = parseGlossary(lines.join("\n")).terms;
+        if (!terms.length) return _exAiStatus(t("export.suggestNone"));
+        const name = addTermsToGlossary(terms, target.value);
+        _exCloseReview();
+        _exAiStatus(t("export.added", { n: terms.length, name }));
+      }
+    });
+  }
+  // Ghi bản sửa về caption đang hiển thị (phiên hiện tại); ids chụp lúc mở ngăn để không lệch khi có caption mới.
+  function _persistLive(ids) {
+    return async (caps, idx) => {
+      for (const i of idx || []) {
+        const c = caps[i], e = byId.get(ids[i]);
+        if (!c || !e || e.partial) continue;
+        const cur = _capPair(e);
+        if (cur.o === c.o && cur.t === c.t) continue;
+        e.lines = [{ o: c.o, t: c.t }];
+        e.original = c.o;
+        e.translated = c.t;
+      }
+      reRenderAll();
+      await saveSession();
+    };
+  }
+  function _persistHistory(id) {
+    return async (caps) => {
+      const s = await hGet(id);
+      if (!s) throw new Error("session not found");
+      await hSave({ ...s, caps });
+    };
+  }
   // ── Bộ thuật ngữ (glossary): Cài đặt → Dịch. Dùng cho Live, tóm tắt, biên bản, chế độ học ──
   var GLOSSARY_SAVE_MS = 600;
   function _activeGlossary() {
@@ -25086,6 +25662,15 @@ html.js .reveal.in{opacity:1;transform:none}
       e.target.value = "";
     });
     $("gl-builtin").addEventListener("change", (e) => _glossarySet({ glossaryBuiltin: e.target.checked }, true));
+    $("gl-suggest").addEventListener("click", guard(() => {
+      if (!captions.some((e) => !e.partial)) {
+        _gl.status.textContent = t("settings.glossarySuggestEmpty");
+        return;
+      }
+      $("settings-close").click();
+      exportTranscript();
+      exSuggest();
+    }));
     renderGlossary();
   }
   function download(name, text, mime) {
@@ -25099,7 +25684,7 @@ html.js .reveal.in{opacity:1;transform:none}
   function exportTranscript() {
     const start = _sessStart || Date.now();
     const md = fullReport ? reportToMd(fullReport) : summaryMd || "";
-    openExportSheet({ caps: _capPairs(), title: _sessTitle(start, S.langCode), stamp: _exStamp(start), summaryMd: md });
+    openExportSheet({ caps: _capPairs(), title: _sessTitle(start, S.langCode), stamp: _exStamp(start), summaryMd: md, langCode: S.langCode, persist: _persistLive(captions.map((e) => e.id)) });
   }
   function buildVoiceButton() {
     el.voiceBtn.innerHTML = ic(S.geminiAudioOn ? "vol" : "volmute");

@@ -15,7 +15,8 @@
     "test:voices": "node --env-file-if-exists=.env tests/voices.mjs",
     "test:export": "node tests/export.mjs",
     "test:update": "node tests/update.mjs",
-    "test:glossary": "node tests/glossary.mjs"
+    "test:glossary": "node tests/glossary.mjs",
+    "test:refine": "node tests/refine.mjs"
   },
   "keywords": [],
   "author": "",
