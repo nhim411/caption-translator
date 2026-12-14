@@ -12,7 +12,8 @@
     "samples:ja": "node --env-file-if-exists=.env tests/make-samples-ja.mjs",
     "test:learn": "node --env-file-if-exists=.env tests/learn-annotate.mjs",
     "test:minutes": "node --env-file-if-exists=.env tests/minutes.mjs",
-    "test:voices": "node --env-file-if-exists=.env tests/voices.mjs"
+    "test:voices": "node --env-file-if-exists=.env tests/voices.mjs",
+    "test:export": "node tests/export.mjs"
   },
   "keywords": [],
   "author": "",

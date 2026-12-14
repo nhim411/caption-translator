@@ -21935,6 +21935,29 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.title": "T\u1ea3i transcript",
+      "export.content": "N\u1ed9i dung",
+      "export.format": "\u0110\u1ecbnh d\u1ea1ng",
+      "export.both": "G\u1ed1c + d\u1ecbch",
+      "export.trans": "Ch\u1ec9 b\u1ea3n d\u1ecbch",
+      "export.orig": "Ch\u1ec9 c\u00e2u g\u1ed1c",
+      "export.timestamps": "K\u00e8m m\u1ed1c th\u1eddi gian",
+      "export.summary": "K\u00e8m t\u00f3m t\u1eaft",
+      "export.preview": "Xem tr\u01b0\u1edbc",
+      "export.download": "T\u1ea3i v\u1ec1",
+      "export.copy": "Sao ch\u00e9p",
+      "export.copied": "\u0110\u00e3 ch\u00e9p",
+      "export.copyErr": "Kh\u00f4ng ch\u00e9p \u0111\u01b0\u1ee3c",
+      "export.meta": "{n} c\u00e2u \u00b7 {file}",
+      "export.colOrig": "G\u1ed1c",
+      "export.colTrans": "D\u1ecbch",
+      "export.colTime": "Th\u1eddi gian",
+      "export.note.txt": "V\u0103n b\u1ea3n thu\u1ea7n, m\u1edf \u0111\u01b0\u1ee3c \u1edf m\u1ecdi n\u01a1i.",
+      "export.note.md": "D\u00e1n v\u00e0o Notion, Obsidian, GitHub, Backlog\u2026",
+      "export.note.html": "Trang \u0111\u1ecdc \u0111\u1eb9p, in ho\u1eb7c l\u01b0u PDF t\u1eeb tr\u00ecnh duy\u1ec7t.",
+      "export.note.srt": "Ph\u1ee5 \u0111\u1ec1 cho video (VLC, YouTube, Premiere). Th\u1eddi l\u01b0\u1ee3ng m\u1ed7i c\u00e2u l\u00e0 \u01b0\u1edbc t\u00ednh.",
+      "export.note.vtt": "Ph\u1ee5 \u0111\u1ec1 WebVTT cho tr\u00ecnh ph\u00e1t web. Th\u1eddi l\u01b0\u1ee3ng m\u1ed7i c\u00e2u l\u00e0 \u01b0\u1edbc t\u00ednh.",
+      "export.note.csv": "B\u1ea3ng t\u00ednh Excel / Google Sheets, m\u1ed7i c\u00e2u m\u1ed9t d\u00f2ng.",
       "voices.recLegend": "= giọng rõ, đều, hợp đọc bản dịch họp. App tự xếp theo mô tả của Google, không phải điểm đánh giá chính thức.",
       "voice.mirror": "Giữ giọng người nói",
       "voice.mirrorHint": "Đọc bản dịch bằng giọng mô phỏng chính người đang nói (tông, nhịp, cao độ). Chỉ có ở Gemini 4 Live Translate.",
@@ -22001,8 +22024,6 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "history.title": "L\u1ECBch s\u1EED",
       "history.back": "Danh s\xE1ch",
       "history.empty": "Ch\u01B0a c\xF3 phi\xEAn n\xE0o \u0111\u01B0\u1EE3c l\u01B0u.",
-      "history.exportMd": "T\u1EA3i .md",
-      "history.exportHtml": "T\u1EA3i .html",
       "history.del": "Xo\xE1",
       "history.confirmDel": "Xo\xE1 phi\xEAn n\xE0y?",
       "history.lines": "{n} d\xF2ng",
@@ -22103,6 +22124,29 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.title": "Download transcript",
+      "export.content": "Content",
+      "export.format": "Format",
+      "export.both": "Original + translation",
+      "export.trans": "Translation only",
+      "export.orig": "Original only",
+      "export.timestamps": "Include timestamps",
+      "export.summary": "Include summary",
+      "export.preview": "Preview",
+      "export.download": "Download",
+      "export.copy": "Copy",
+      "export.copied": "Copied",
+      "export.copyErr": "Copy failed",
+      "export.meta": "{n} lines \u00b7 {file}",
+      "export.colOrig": "Original",
+      "export.colTrans": "Translation",
+      "export.colTime": "Time",
+      "export.note.txt": "Plain text, opens anywhere.",
+      "export.note.md": "Paste into Notion, Obsidian, GitHub\u2026",
+      "export.note.html": "Readable page; print or save as PDF from the browser.",
+      "export.note.srt": "Video subtitles (VLC, YouTube, Premiere). Cue durations are estimated.",
+      "export.note.vtt": "WebVTT subtitles for web players. Cue durations are estimated.",
+      "export.note.csv": "Spreadsheet for Excel / Google Sheets, one line per row.",
       "voices.recLegend": "= clear, even voices suited to meeting translations. Ranked by the app from Google's descriptions, not an official rating.",
       "voice.mirror": "Keep speaker's voice",
       "voice.mirrorHint": "Speaks the translation in a voice modelled on the current speaker (tone, pace, pitch). Gemini 4 Live Translate only.",
@@ -22169,8 +22213,6 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "history.title": "History",
       "history.back": "Sessions",
       "history.empty": "No saved sessions yet.",
-      "history.exportMd": "Download .md",
-      "history.exportHtml": "Download .html",
       "history.del": "Delete",
       "history.confirmDel": "Delete this session?",
       "history.lines": "{n} lines",
@@ -22271,6 +22313,29 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.title": "\u6587\u5b57\u8d77\u3053\u3057\u3092\u4fdd\u5b58",
+      "export.content": "\u5185\u5bb9",
+      "export.format": "\u5f62\u5f0f",
+      "export.both": "\u539f\u6587\uff0b\u8a33\u6587",
+      "export.trans": "\u8a33\u6587\u306e\u307f",
+      "export.orig": "\u539f\u6587\u306e\u307f",
+      "export.timestamps": "\u30bf\u30a4\u30e0\u30b9\u30bf\u30f3\u30d7\u3092\u4ed8\u3051\u308b",
+      "export.summary": "\u8981\u7d04\u3092\u4ed8\u3051\u308b",
+      "export.preview": "\u30d7\u30ec\u30d3\u30e5\u30fc",
+      "export.download": "\u4fdd\u5b58",
+      "export.copy": "\u30b3\u30d4\u30fc",
+      "export.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f",
+      "export.copyErr": "\u30b3\u30d4\u30fc\u3067\u304d\u307e\u305b\u3093",
+      "export.meta": "{n} \u884c \u00b7 {file}",
+      "export.colOrig": "\u539f\u6587",
+      "export.colTrans": "\u8a33\u6587",
+      "export.colTime": "\u6642\u523b",
+      "export.note.txt": "\u30d7\u30ec\u30fc\u30f3\u30c6\u30ad\u30b9\u30c8\u3002\u3069\u3053\u3067\u3082\u958b\u3051\u307e\u3059\u3002",
+      "export.note.md": "Notion\u3001Obsidian\u3001GitHub\u3001Backlog \u306a\u3069\u306b\u8cbc\u308a\u4ed8\u3051\u3002",
+      "export.note.html": "\u8aad\u307f\u3084\u3059\u3044\u30da\u30fc\u30b8\u3002\u30d6\u30e9\u30a6\u30b6\u304b\u3089\u5370\u5237\u30fbPDF\u4fdd\u5b58\u3067\u304d\u307e\u3059\u3002",
+      "export.note.srt": "\u52d5\u753b\u7528\u5b57\u5e55\uff08VLC\u3001YouTube\u3001Premiere\uff09\u3002\u5404\u884c\u306e\u9577\u3055\u306f\u63a8\u5b9a\u3067\u3059\u3002",
+      "export.note.vtt": "Web\u30d7\u30ec\u30fc\u30e4\u30fc\u7528 WebVTT \u5b57\u5e55\u3002\u5404\u884c\u306e\u9577\u3055\u306f\u63a8\u5b9a\u3067\u3059\u3002",
+      "export.note.csv": "Excel / Google \u30b9\u30d7\u30ec\u30c3\u30c9\u30b7\u30fc\u30c8\u7528\u30021\u884c1\u6587\u3002",
       "voices.recLegend": "= 会議の訳文に向く明瞭で落ち着いた声。Google の説明からアプリが順位付け（公式評価ではありません）。",
       "voice.mirror": "話者の声を保持",
       "voice.mirrorHint": "話している人の声（トーン・テンポ・高さ）に似せて訳文を読み上げます。Gemini 4 Live Translate のみ。",
@@ -22337,8 +22402,6 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "history.title": "\u5C65\u6B74",
       "history.back": "\u4E00\u89A7",
       "history.empty": "\u4FDD\u5B58\u3055\u308C\u305F\u30BB\u30C3\u30B7\u30E7\u30F3\u306F\u3042\u308A\u307E\u305B\u3093\u3002",
-      "history.exportMd": ".md\u4FDD\u5B58",
-      "history.exportHtml": ".html\u4FDD\u5B58",
       "history.del": "\u524A\u9664",
       "history.confirmDel": "\u3053\u306E\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u524A\u9664\u3057\u307E\u3059\u304B?",
       "history.lines": "{n} \u884C",
@@ -22558,6 +22621,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     meetingContext: "",
     theme: "auto",
     voiceByLang: {},
+    exportPrefs: null,
     summaryView: "html"
     // hiển thị rolling: 'html' (landing-page iframe) | 'md' (markdown)
   };
@@ -23437,32 +23501,6 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     const d = new Date(ts), p = (n) => (n < 10 ? "0" : "") + n;
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
-  function sessionToMd(s) {
-    const out = [`# Transcript \u2014 ${_fmtDate(s.startedAt)} (${langName(s.langCode)})`, ""];
-    for (const c of s.caps || []) {
-      const o = (c.o || "").replace(/\n/g, " ").trim(), tt = (c.t || "").replace(/\n/g, " ").trim();
-      if (o) out.push(`**${o}**  `);
-      if (tt) out.push(tt);
-      if (o || tt) out.push("");
-    }
-    const _sum = s.report ? reportToMd(s.report) : s.summaryMd || s.fullMd || "";
-    if (_sum) out.push("---", "", `# ${t("summary.title")}`, "", _sum);
-    return out.join("\n");
-  }
-  function sessionToHtmlDoc(s) {
-    const SESS_CSS = REPORT_CSS + ".tx{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #eef1f5}.tx .o{color:#5a6573;font-size:13px;margin-bottom:2px}.tx .t{color:#1a1a1a;font-weight:500}";
-    const esc = (x) => (x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-    let body = `<div class="report"><h1>Transcript \u2014 ${esc(_fmtDate(s.startedAt))} (${esc(langName(s.langCode))})</h1>`;
-    for (const c of s.caps || []) {
-      const o = (c.o || "").trim(), tt = (c.t || "").trim();
-      if (!o && !tt) continue;
-      body += '<div class="tx">' + (o ? `<div class="o">${esc(o)}</div>` : "") + (tt ? `<div class="t">${esc(tt)}</div>` : "") + "</div>";
-    }
-    const _sum = s.report ? reportToMd(s.report) : s.summaryMd || s.fullMd || "";
-    if (_sum) body += `<hr><h1>${esc(t("summary.title"))}</h1>` + md2html(_sum);
-    body += "</div>";
-    return `<!doctype html><html lang="${currentLocale()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transcript</title><style>${SESS_CSS}</style></head><body>${body}</body></html>`;
-  }
   async function openHistory() {
     el.history.classList.remove("hidden");
     el.histView.classList.add("hidden");
@@ -23483,7 +23521,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     for (const m of items) {
       const div = document.createElement("div");
       div.className = "hist-item";
-      div.innerHTML = `<div class="hist-meta"><div class="hist-date"></div><div class="hist-sub"></div></div><div class="hist-acts"><button class="mini" data-act="md" title="${t("history.exportMd")}">${ic("download")}MD</button><button class="mini" data-act="html" title="${t("history.exportHtml")}">${ic("download")}HTML</button><button class="mini" data-act="del" title="${t("history.del")}" aria-label="${t("history.del")}">${ic("trash")}</button></div>`;
+      div.innerHTML = `<div class="hist-meta"><div class="hist-date"></div><div class="hist-sub"></div></div><div class="hist-acts"><button class="mini" data-act="dl" title="${t("export.title")}" aria-label="${t("export.title")}">${ic("download")}</button><button class="mini" data-act="del" title="${t("history.del")}" aria-label="${t("history.del")}">${ic("trash")}</button></div>`;
       div.querySelector(".hist-date").textContent = _fmtDate(m.startedAt);
       const sub = div.querySelector(".hist-sub");
       sub.textContent = `${langName(m.langCode)}, ${t("history.lines", { n: m.count })}`;
@@ -23491,8 +23529,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       if (m.hasMinutes) sub.insertAdjacentHTML("beforeend", `<span title="${t("history.minutes")}">${ic("minutes")}</span>`);
       if (m.hasStudy) sub.insertAdjacentHTML("beforeend", `<span title="${t("history.study")}">${ic("study")}</span>`);
       div.querySelector(".hist-meta").addEventListener("click", () => viewSession(m.id));
-      div.querySelector('[data-act="md"]').addEventListener("click", () => exportSess(m.id, "md"));
-      div.querySelector('[data-act="html"]').addEventListener("click", () => exportSess(m.id, "html"));
+      div.querySelector('[data-act="dl"]').addEventListener("click", () => exportSess(m.id));
       div.querySelector('[data-act="del"]').addEventListener("click", async () => {
         if (confirm(t("history.confirmDel"))) {
           try {
@@ -23534,6 +23571,13 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       bView.title = t("summary.viewToggleTitle");
       bar.appendChild(bView);
     }
+    const bDl = document.createElement("button");
+    bDl.className = "mini";
+    bDl.innerHTML = ic("download");
+    bDl.title = t("export.title");
+    bDl.setAttribute("aria-label", t("export.title"));
+    bDl.addEventListener("click", () => exportSess(id));
+    bar.appendChild(bDl);
     for (const [key, label, icon] of [["minutesHtml", "history.minutes", "minutes"], ["studyHtml", "history.study", "study"]]) {
       if (!s[key]) continue;
       const b = document.createElement("button");
@@ -23615,12 +23659,12 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     renderSum();
     el.histView.scrollTop = 0;
   }
-  async function exportSess(id, kind) {
+  async function exportSess(id) {
     const s = await hGet(id);
     if (!s) return;
-    const stamp = _fmtDate(s.startedAt).replace(/[: ]/g, "-");
-    if (kind === "md") download(`transcript-${stamp}.md`, sessionToMd(s), "text/markdown");
-    else download(`transcript-${stamp}.html`, sessionToHtmlDoc(s), "text/html");
+    const md = s.report ? reportToMd(s.report) : s.summaryMd || s.fullMd || "";
+    const start = s.startedAt || s.endedAt || Date.now();
+    openExportSheet({ caps: s.caps || [], title: _sessTitle(start, s.langCode), stamp: _exStamp(start), summaryMd: md });
   }
   async function exportAllHistory() {
     let all = [];
@@ -24236,6 +24280,280 @@ html.js .reveal.in{opacity:1;transform:none}
     }
     return out.join("");
   }
+  // <export-core>
+  var EXPORT_FORMATS = {
+    txt: { ext: "txt", mime: "text/plain;charset=utf-8", label: "TXT" },
+    md: { ext: "md", mime: "text/markdown;charset=utf-8", label: "Markdown" },
+    html: { ext: "html", mime: "text/html;charset=utf-8", label: "HTML" },
+    srt: { ext: "srt", mime: "application/x-subrip;charset=utf-8", label: "SRT" },
+    vtt: { ext: "vtt", mime: "text/vtt;charset=utf-8", label: "VTT" },
+    csv: { ext: "csv", mime: "text/csv;charset=utf-8", label: "CSV" }
+  };
+  var EXPORT_CONTENT_SLUG = { both: "song-ngu", trans: "ban-dich", orig: "ban-goc" };
+  var EXPORT_SUMMARY_FORMATS = ["txt", "md", "html"];
+  var CUE_MIN_SEC = 1.5, CUE_MAX_SEC = 7, CUE_SEC_PER_CHAR = 0.06, DAY_SEC = 86400;
+  function clockToSec(ts) {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(ts || "").trim());
+    if (!m) return null;
+    return +m[1] * 3600 + +m[2] * 60 + (m[3] ? +m[3] : 0);
+  }
+  function fmtCueTime(sec, sep) {
+    const ms = Math.max(0, Math.round(sec * 1e3));
+    const p = (n, w) => String(n).padStart(w, "0");
+    const h = Math.floor(ms / 36e5), mi = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+    return `${p(h, 2)}:${p(mi, 2)}:${p(s, 2)}${sep}${p(ms % 1e3, 3)}`;
+  }
+  function _cueDur(c) {
+    const len = Math.max((c.o || "").length, (c.t || "").length);
+    return Math.min(CUE_MAX_SEC, Math.max(CUE_MIN_SEC, CUE_MIN_SEC + len * CUE_SEC_PER_CHAR));
+  }
+  // Mốc tương đối so với câu đầu (giây). Câu thiếu giờ nối tiếp câu trước; qua nửa đêm cộng 1 ngày;
+  // mốc không giảm; nhiều câu cùng một giây (ts chỉ chính xác tới giây) được dàn đều tới mốc kế tiếp.
+  function _rawStarts(caps) {
+    const starts = [];
+    let base = null, prevAbs = null, dayOff = 0;
+    caps.forEach((c, i) => {
+      const prev = i ? starts[i - 1] : 0;
+      const raw = clockToSec(c.ts);
+      if (raw == null) {
+        starts.push(i ? prev + _cueDur(caps[i - 1]) : 0);
+        return;
+      }
+      if (prevAbs != null && raw + dayOff < prevAbs) dayOff += DAY_SEC;
+      const abs = raw + dayOff;
+      if (base == null) base = abs - (i ? prev + _cueDur(caps[i - 1]) : 0);
+      prevAbs = abs;
+      starts.push(Math.max(abs - base, prev));
+    });
+    return starts;
+  }
+  function _spreadTies(starts, caps) {
+    const out = starts.slice();
+    for (let i = 0; i < out.length; ) {
+      let j = i + 1;
+      while (j < out.length && starts[j] === starts[i]) j++;
+      const k = j - i;
+      if (k > 1) {
+        let room = 0;
+        for (let m = i; m < j; m++) room += _cueDur(caps[m]);
+        const span = j < out.length ? Math.min(starts[j] - starts[i], room) : room;
+        for (let m = 1; m < k; m++) out[i + m] = starts[i] + span * m / k;
+      }
+      i = j;
+    }
+    return out;
+  }
+  // keep (tuỳ chọn): chỉ câu được giữ mới chặn thời lượng câu trước.
+  function timeline(caps, keep) {
+    const starts = _spreadTies(_rawStarts(caps), caps);
+    const nextKept = new Array(caps.length).fill(Infinity);
+    for (let i = caps.length - 2, nx = Infinity; i >= 0; i--) {
+      if (!keep || keep[i + 1]) nx = starts[i + 1];
+      nextKept[i] = nx;
+    }
+    return caps.map((c, i) => {
+      const start = starts[i];
+      let end = Math.min(start + _cueDur(c), nextKept[i]);
+      if (end <= start) end = start + 0.5;
+      return { start, end };
+    });
+  }
+  function _pickText(c, content) {
+    const o = (c.o || "").trim(), t = (c.t || "").trim();
+    if (content === "orig") return o ? { o, t: "" } : null;
+    if (content === "trans") return t ? { o: "", t } : null;
+    return o || t ? { o, t } : null;
+  }
+  function _escHtml(x) {
+    return String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function _csvCell(x) {
+    const s = String(x || "");
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function _plainMd(md) {
+    return String(md || "").replace(/^#{1,6}\s*/gm, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1");
+  }
+  function _txt(items, o) {
+    const out = [o.title, ""];
+    for (const { c, x } of items) {
+      const head = o.timestamps && c.ts ? `[${c.ts}] ` : "";
+      const pad = " ".repeat(head.length);
+      if (x.o && x.t) out.push(head + x.o, pad + x.t, "");
+      else out.push(head + (x.o || x.t), "");
+    }
+    if (o.summaryMd) out.push(`==== ${o.labels.summary} ====`, "", _plainMd(o.summaryMd).trim(), "");
+    return out.join("\n");
+  }
+  function _md(items, o) {
+    const out = [`# ${o.title}`, ""];
+    const br = (s) => s.replace(/\n/g, "  \n");
+    for (const { c, x } of items) {
+      const head = o.timestamps && c.ts ? `\`${c.ts}\` ` : "";
+      if (x.o && x.t) out.push(`${head}**${br(x.o)}**  `, br(x.t), "");
+      else out.push(head + br(x.o || x.t), "");
+    }
+    if (o.summaryMd) out.push("---", "", `## ${o.labels.summary}`, "", o.summaryMd.trim(), "");
+    return out.join("\n");
+  }
+  function _html(items, o) {
+    const nl = (s) => _escHtml(s).replace(/\n/g, "<br>");
+    const css = (o.css || "") + ".tx{display:flex;gap:12px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #eef1f5}.tx .ts{flex:0 0 auto;color:#8a96a3;font:12px/1.9 Consolas,monospace}.tx .o{color:#5a6573;font-size:14px}.tx .t{color:#1a1a1a;font-weight:500}";
+    let body = `<div class="report"><h1>${_escHtml(o.title)}</h1>`;
+    for (const { c, x } of items) {
+      const ts = o.timestamps && c.ts ? `<span class="ts">${_escHtml(c.ts)}</span>` : "";
+      body += `<div class="tx">${ts}<div>` + (x.o ? `<div class="o">${nl(x.o)}</div>` : "") + (x.t ? `<div class="t">${nl(x.t)}</div>` : "") + "</div></div>";
+    }
+    if (o.summaryMd) body += `<hr><h2>${_escHtml(o.labels.summary)}</h2>` + (o.summaryHtml || `<pre>${_escHtml(o.summaryMd)}</pre>`);
+    body += "</div>";
+    return `<!doctype html><html lang="${_escHtml(o.lang || "vi")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${_escHtml(o.title)}</title><style>${css}</style></head><body>${body}</body></html>`;
+  }
+  function _cues(items, tl, sep) {
+    return items.map(({ x, i }, n) => {
+      const text = [x.o, x.t].filter(Boolean).join("\n");
+      return { n: n + 1, head: `${fmtCueTime(tl[i].start, sep)} --> ${fmtCueTime(tl[i].end, sep)}`, text };
+    });
+  }
+  function _csv(items, o) {
+    const cols = [];
+    if (o.timestamps) cols.push(["time", (c) => c.ts || ""]);
+    if (o.content !== "trans") cols.push(["orig", (c, x) => x.o]);
+    if (o.content !== "orig") cols.push(["trans", (c, x) => x.t]);
+    const rows = [cols.map(([k]) => _csvCell(o.labels[k])).join(",")];
+    for (const { c, x } of items) rows.push(cols.map(([, f]) => _csvCell(f(c, x))).join(","));
+    return "﻿" + rows.join("\r\n") + "\r\n";
+  }
+  // caps: [{o, t, ts}] · opts: {format, content: both|trans|orig, timestamps, title, labels{orig,trans,time,summary}, summaryMd, summaryHtml, css, lang}
+  function buildTranscript(caps, opts) {
+    const o = Object.assign({ format: "txt", content: "both", timestamps: true, title: "Transcript" }, opts);
+    if (EXPORT_SUMMARY_FORMATS.indexOf(o.format) < 0) o.summaryMd = "";
+    const items = [];
+    caps.forEach((c, i) => {
+      const x = _pickText(c, o.content);
+      if (x) items.push({ c, x, i });
+    });
+    if (o.format === "md") return _md(items, o);
+    if (o.format === "html") return _html(items, o);
+    if (o.format === "csv") return _csv(items, o);
+    const keep = caps.map((c, i) => items.some((it) => it.i === i));
+    if (o.format === "srt") return _cues(items, timeline(caps, keep), ",").map((q) => `${q.n}\n${q.head}\n${q.text}`).join("\n\n") + "\n";
+    if (o.format === "vtt") return "WEBVTT\n\n" + _cues(items, timeline(caps, keep), ".").map((q) => `${q.head}\n${q.text}`).join("\n\n") + "\n";
+    return _txt(items, o);
+  }
+  function exportFileName(stamp, content, format) {
+    return `transcript-${stamp}-${EXPORT_CONTENT_SLUG[content] || "song-ngu"}.${(EXPORT_FORMATS[format] || EXPORT_FORMATS.txt).ext}`;
+  }
+  // </export-core>
+  // ── Ngăn tải transcript: chọn nội dung + định dạng, xem trước, nhớ lựa chọn ──
+  var EXPORT_PREVIEW_CHARS = 1800;
+  var _exSrc = null;
+  function _exPrefs() {
+    const p = S.exportPrefs || {};
+    return { content: EXPORT_CONTENT_SLUG[p.content] ? p.content : "both", format: EXPORT_FORMATS[p.format] ? p.format : "txt", timestamps: p.timestamps !== false, summary: p.summary !== false };
+  }
+  function _exStamp(ts) {
+    return _fmtDate(ts).replace(" ", "-").replace(":", "");
+  }
+  function _exOpts() {
+    const p = _exPrefs(), src = _exSrc;
+    const hasSum = !!src.summaryMd && EXPORT_SUMMARY_FORMATS.indexOf(p.format) >= 0;
+    return {
+      format: p.format,
+      content: p.content,
+      timestamps: p.timestamps,
+      title: src.title,
+      lang: currentLocale(),
+      css: REPORT_CSS,
+      labels: { orig: t("export.colOrig"), trans: t("export.colTrans"), time: t("export.colTime"), summary: t("summary.title") },
+      summaryMd: hasSum && p.summary ? src.summaryMd : "",
+      summaryHtml: hasSum && p.summary ? md2html(src.summaryMd) : ""
+    };
+  }
+  function _exChips(box, items, cur, onPick) {
+    box.innerHTML = "";
+    for (const [val, label] of items) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (val === cur ? " active" : "");
+      b.setAttribute("aria-pressed", String(val === cur));
+      b.textContent = label;
+      b.addEventListener("click", () => onPick(val));
+      box.appendChild(b);
+    }
+  }
+  function _exSet(patch) {
+    save({ exportPrefs: { ..._exPrefs(), ...patch } });
+    renderExportSheet();
+  }
+  function renderExportSheet() {
+    if (!_exSrc) return;
+    const p = _exPrefs();
+    _exChips($("ex-content"), [["both", t("export.both")], ["trans", t("export.trans")], ["orig", t("export.orig")]], p.content, (v) => _exSet({ content: v }));
+    _exChips($("ex-format"), Object.keys(EXPORT_FORMATS).map((k) => [k, EXPORT_FORMATS[k].label]), p.format, (v) => _exSet({ format: v }));
+    $("ex-fmt-note").textContent = t("export.note." + p.format);
+    const isCue = p.format === "srt" || p.format === "vtt";
+    const ts = $("ex-ts");
+    ts.checked = isCue || p.timestamps;
+    ts.disabled = isCue;
+    const canSum = !!_exSrc.summaryMd && EXPORT_SUMMARY_FORMATS.indexOf(p.format) >= 0;
+    $("ex-sum-wrap").classList.toggle("hidden", !canSum);
+    $("ex-sum").checked = p.summary;
+    const opts = _exOpts();
+    const text = buildTranscript(_exSrc.caps, opts);
+    const shown = p.format === "html" ? text.replace(/<style>[\s\S]*?<\/style>/, "<style>…</style>") : text.replace(/^﻿/, "");
+    $("ex-preview").textContent = shown.length > EXPORT_PREVIEW_CHARS ? shown.slice(0, EXPORT_PREVIEW_CHARS) + "\n…" : shown;
+    const n = _exSrc.caps.filter((c) => _pickText(c, p.content)).length;
+    $("ex-meta").textContent = t("export.meta", { n, file: exportFileName(_exSrc.stamp, p.content, p.format) });
+    $("ex-go").disabled = n === 0;
+  }
+  function openExportSheet(src) {
+    if (!src || !src.caps || !src.caps.length) {
+      st("status.noContent");
+      return;
+    }
+    closeMenus();
+    _exSrc = src;
+    $("export-sheet").classList.remove("hidden");
+    renderExportSheet();
+    $("ex-go").focus();
+  }
+  function closeExportSheet() {
+    $("export-sheet").classList.add("hidden");
+    _exSrc = null;
+  }
+  function _exText() {
+    return buildTranscript(_exSrc.caps, _exOpts());
+  }
+  function exportSheetDownload() {
+    if (!_exSrc) return;
+    const p = _exPrefs();
+    download(exportFileName(_exSrc.stamp, p.content, p.format), _exText(), EXPORT_FORMATS[p.format].mime);
+  }
+  async function exportSheetCopy() {
+    if (!_exSrc) return;
+    const btn = $("ex-copy");
+    try {
+      await navigator.clipboard.writeText(_exText().replace(/^﻿/, ""));
+      btn.textContent = t("export.copied");
+    } catch (e) {
+      console.warn("[export] copy", e);
+      btn.textContent = t("export.copyErr");
+    }
+    setTimeout(() => { btn.textContent = t("export.copy"); }, 1500);
+  }
+  function wireExportSheet() {
+    $("ex-close").addEventListener("click", closeExportSheet);
+    $("ex-go").addEventListener("click", exportSheetDownload);
+    $("ex-copy").addEventListener("click", exportSheetCopy);
+    $("ex-ts").addEventListener("change", (e) => _exSet({ timestamps: e.target.checked }));
+    $("ex-sum").addEventListener("change", (e) => _exSet({ summary: e.target.checked }));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && _exSrc) closeExportSheet();
+    });
+  }
+  function _sessTitle(startedAt, langCode) {
+    return `Transcript — ${_fmtDate(startedAt)} (${langName(langCode)})`;
+  }
   function download(name, text, mime) {
     const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -24245,18 +24563,9 @@ html.js .reveal.in{opacity:1;transform:none}
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
   function exportTranscript() {
-    if (!captions.length) {
-      st("status.noContent");
-      return;
-    }
-    const lines = captions.map((c) => {
-      const head = `[${c.ts || ""}] ${c.author || "STT"}:`;
-      if (c.original && c.original.trim()) return `${head}
-  \u2022 ${c.original}
-  \u2192 ${c.translated || ""}`;
-      return `${head} ${c.translated || ""}`;
-    });
-    download(`transcript-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.txt`, lines.join("\n"));
+    const start = _sessStart || Date.now();
+    const md = fullReport ? reportToMd(fullReport) : summaryMd || "";
+    openExportSheet({ caps: _capPairs(), title: _sessTitle(start, S.langCode), stamp: _exStamp(start), summaryMd: md });
   }
   function buildVoiceButton() {
     el.voiceBtn.innerHTML = ic(S.geminiAudioOn ? "vol" : "volmute");
@@ -25306,6 +25615,7 @@ html.js .reveal.in{opacity:1;transform:none}
     applyTheme();
     const vsClose = $("vs-close");
     if (vsClose) vsClose.addEventListener("click", closeVoiceSheet);
+    wireExportSheet();
     loadVoiceCatalog().then(() => {
       const v = voiceForLang(voiceLangKey(S.langCode));
       if (v && !sameVoice(v, S.geminiVoice) && !running) save({ geminiVoice: v });

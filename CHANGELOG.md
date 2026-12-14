@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 — 2026-12-14
+- **Tải transcript nhiều tuỳ chọn**: ngăn mới (nút lưu ở thanh dưới, hoặc nút tải ở Lịch sử) cho chọn nội dung **Gốc + dịch / Chỉ bản dịch / Chỉ câu gốc** và định dạng **TXT, Markdown, HTML, SRT, VTT, CSV**; bật/tắt mốc thời gian, kèm tóm tắt (TXT/MD/HTML); xem trước trước khi tải; sao chép vào clipboard; nhớ lựa chọn lần sau. SRT/VTT dùng mốc thời gian từng câu (thời lượng ước tính) để làm phụ đề video; CSV có BOM để Excel đọc đúng tiếng Nhật/Việt.
+- Sửa: nút chính dạng nhỏ (Biên bản, Tạo tài liệu học) bị mất màu nhấn.
+
 ## 0.10.0 — 2026-12-14
 - **Giọng đọc bản xứ**: dùng thư viện giọng mới của Gemini (40 giọng tiếng Việt, 115 tiếng Nhật, 187 tiếng Anh, 117 tiếng Hàn + 30 giọng đa ngôn ngữ). Ngăn **Chọn giọng đọc** lọc theo ngôn ngữ (ưu tiên Tiếng Việt → Tiếng Nhật) và giới tính; mỗi giọng ghi rõ ngôn ngữ phù hợp, giới tính, cao độ, mô tả; nhãn **Gợi ý** cho 3 giọng hợp đọc bản dịch họp nhất (app tự xếp theo mô tả của Google, luôn có cả nam lẫn nữ). Cảnh báo khi giọng lệch ngôn ngữ bản dịch.
 - **Nghe thử giọng** (nút ▶ cạnh mỗi giọng): đọc 1 câu mẫu bằng Gemini TTS 3.8, lưu cache nên mỗi giọng chỉ tốn 1 lượt; báo rõ khi hết lượt miễn phí.

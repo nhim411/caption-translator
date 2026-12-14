@@ -237,7 +237,8 @@ body:has(#settings:not(.hidden)) #settings-scrim { display: block !important; }
 .sum-edit-box { padding: 10px 14px; border-bottom: 1px solid var(--bd); background: var(--bg3); display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
 .sum-edit-box textarea { width: 100%; }
 .row-end { display: flex; justify-content: flex-end; }
-.primary-mini { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.mini.primary-mini { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.mini.primary-mini:hover { background: var(--primary-hover); color: var(--on-accent); }
 .sum-spin { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 10px; font-size: var(--t-xs); color: var(--muted); border-top: 1px solid var(--bd); flex: 0 0 auto; }
 .spin { width: 12px; height: 12px; border: 2px solid var(--bd); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -314,6 +315,22 @@ button.vm-play.busy .ic { animation: live 1s ease-in-out infinite; }
 .hist-view .entry { padding: 8px 0; border-bottom: 1px solid var(--bd-soft); }
 .hist-empty { color: var(--muted); text-align: center; padding: 32px 16px; font-size: var(--t-sm); }
 .hist-sum { margin-top: 14px; border-top: 2px solid var(--bd); padding-top: 10px; }
+
+/* ── Tải transcript ───────────────────────────────────── */
+.ex-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px; overflow-y: auto; }
+.ex-group { display: flex; flex-direction: column; gap: 6px; }
+.ex-grow { flex: 1; min-height: 160px; }
+.ex-lbl { font-size: var(--t-xs); font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.ex-note { font-size: var(--t-xs); color: var(--faint); line-height: 1.45; }
+.ex-checks { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+.ex-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sm); cursor: pointer; }
+.ex-check.hidden { display: none; }
+.ex-check input { accent-color: var(--accent); margin: 0; }
+.ex-check input:disabled + span { color: var(--faint); }
+.ex-preview { flex: 1; margin: 0; min-height: 140px; overflow: auto; background: var(--bg2); border: 1px solid var(--bd); border-radius: var(--r-md); padding: 10px 12px; font: 12px/1.55 Consolas, "Cascadia Code", ui-monospace, monospace; color: var(--fg); white-space: pre-wrap; word-break: break-word; }
+.ex-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--bg2); border-top: 1px solid var(--bd); }
+.ex-meta { flex: 1; min-width: 0; font-size: var(--t-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-foot .primary-mini:disabled { opacity: .5; cursor: default; }
 
 /* ── Footer ───────────────────────────────────────────── */
 .bottom { display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 14px; background: var(--bg2); border-top: 1px solid var(--bd); }
@@ -626,6 +643,38 @@ button.mini.disabled:hover { background: transparent; }
     <input id="hist-import-file" type="file" accept="application/json,.json" hidden />
     <div id="hist-list" class="hist-list"></div>
     <div id="hist-view" class="hist-view hidden"></div>
+  </section>
+  <!-- Tải transcript -->
+  <section id="export-sheet" class="history hidden" role="dialog" aria-labelledby="ex-title">
+    <div class="hist-bar">
+      <strong id="ex-title" data-i18n="export.title">Tải transcript</strong>
+      <span class="spacer"></span>
+      <button id="ex-close" class="mini" type="button" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="ex-body">
+      <div class="ex-group">
+        <div class="ex-lbl" data-i18n="export.content">Nội dung</div>
+        <div id="ex-content" class="chips" role="group"></div>
+      </div>
+      <div class="ex-group">
+        <div class="ex-lbl" data-i18n="export.format">Định dạng</div>
+        <div id="ex-format" class="chips" role="group"></div>
+        <div id="ex-fmt-note" class="ex-note"></div>
+      </div>
+      <div class="ex-group ex-checks">
+        <label class="ex-check"><input id="ex-ts" type="checkbox" /><span data-i18n="export.timestamps">Kèm mốc thời gian</span></label>
+        <label id="ex-sum-wrap" class="ex-check"><input id="ex-sum" type="checkbox" /><span data-i18n="export.summary">Kèm tóm tắt</span></label>
+      </div>
+      <div class="ex-group ex-grow">
+        <div class="ex-lbl" data-i18n="export.preview">Xem trước</div>
+        <pre id="ex-preview" class="ex-preview" tabindex="0"></pre>
+      </div>
+    </div>
+    <div class="ex-foot">
+      <span id="ex-meta" class="ex-meta"></span>
+      <button id="ex-copy" class="mini" type="button" data-i18n="export.copy">Sao chép</button>
+      <button id="ex-go" class="mini primary-mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="export.download">Tải về</span></button>
+    </div>
   </section>
   <a id="dl" hidden></a>
 
