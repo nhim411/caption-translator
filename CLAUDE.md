@@ -7,16 +7,20 @@ Chrome MV3 extension (side panel) dịch họp live bằng Gemini Live. Chỉ 3 
 - Tìm bằng `grep -n`, đọc vùng nhỏ bằng `sed -n a,bp`. Sửa nhiều chỗ bằng script Python ghi ra file (`cat > /tmp/x.py <<'PYEOF'`) với `assert s.count(old)==1` rồi `s.replace`. Dấu `\` trong heredoc dễ bị nuốt → dùng `chr(92)` khi cần khớp chuỗi `\u....` trong bundle.
 - Chuỗi i18n: 3 dict vi/en/ja; chèn key mới ngay sau dòng `"settings.keepTechTerms":` (lặp đúng 3 lần, theo thứ tự vi, en, ja).
 - Module tự viết nằm cuối file, mỗi cái là một IIFE chỉ dùng DOM theo id: UI shell (ngăn cài đặt, onboarding), chế độ học (`learn-btn`), nút `orig-toggle`.
-- Khối `// <learn-core>` … `// </learn-core>` phải **thuần** (không DOM): `tests/learn-annotate.mjs` trích nó bằng regex để test.
+- Khối `// <learn-core>` … `// </learn-core>` phải **thuần** (không DOM): `tests/learn-annotate.mjs` trích nó bằng regex để test. Tương tự `// <voice-core>` (chấm điểm/xếp hạng giọng) → `tests/voices.mjs`.
+- Giọng đọc: thư viện `GET /v1beta/voices?type=prebuilt` (snake_case, `next_page_token`), cache `voiceCatalog` 1 ngày. Giọng bản xứ (`vi-vn-…`) chỉ chạy TTS 3.8 + Live; 30 giọng cổ điển lưu bằng tên hoa (`Achernar`). `__mirror__` = bỏ `speechConfig` (Live Translate tự nhại giọng người nói). Quota TTS miễn phí rất thấp → nghe thử luôn cache.
 - Luôn `node --check app.js` sau khi sửa.
 
 ## `panel.html`
 - Giữ nguyên mọi `id` mà `app.js` dùng (kiểm: `grep -o '\$("[a-z0-9-]*")' app.js`). Class do JS gắn: `.on`, `.err`, `.run`, `.entry`, `.partial`, `.sel`, `.active`, `.hidden`, `.silent`.
-- PiP chuyển mọi con của `body` sang cửa sổ khác và chép CSS → đừng dựa vào class trên `<html>`/`<body>`; responsive bằng media query (≥900px = 2 cột).
+- PiP chuyển mọi con của `body` sang cửa sổ khác và chép CSS → đừng dựa vào class trên `<html>`/`<body>`; responsive bằng media query (≥900px = 2 cột). Ngoại lệ duy nhất: `data-theme` trên `<html>` (sáng/tối) — `applyTheme()` và `openPip()` tự ghi sang cửa sổ PiP.
+- Màu chỉ dùng token CSS (`--bg…`, `--tint`, `--scrim`, `--sh-*`); token sáng khai báo 2 lần (media `prefers-color-scheme` + `[data-theme="light"]`) — sửa cả hai.
+- Icon: sprite Lucide `<symbol id="i-…">` đầu `<body>`; JS dùng `ic("tên")`. Thêm icon = chép nội dung SVG từ gói `lucide-static`. Không dùng emoji làm icon.
+- Thu tab: `getDisplayMedia` (suppressLocalAudioPlayback) → `chrome.tabCapture` (tab đang mở) → `desktopCapture` (không chỉnh được tiếng gốc). Chỉ khi tab bị tắt tiếng tại chỗ mới phát lại qua `_origGain`.
 
 ## Kiểm thử
 - API key: `.env` (`GEMINI_API_KEY=`, gitignored). Live API phải ghim `apiVersion: 'v1beta'` (SDK ≥3.8 mặc định v1 → 404).
-- `npm run test:live -- vi all ja-` (thêm `TAIL_SILENCE_MS=5000` để không cụt đuôi câu) · `npm run samples:ja` · `npm run test:learn` · `npm run test:minutes` (Claude nếu `.env` có `ANTHROPIC_API_KEY`, không thì Gemini). Khối `// <minutes-core>` cũng phải thuần.
+- `npm run test:live -- vi all ja-` (thêm `TAIL_SILENCE_MS=5000` để không cụt đuôi câu) · `npm run samples:ja` · `npm run test:learn` · `npm run test:voices` · `npm run test:minutes` (Claude nếu `.env` có `ANTHROPIC_API_KEY`, không thì Gemini). Khối `// <minutes-core>` cũng phải thuần.
 - UI không cần Chrome thật: Playwright mở `file:///…/panel.html`, `addInitScript` giả `window.chrome` (storage.local get/set/remove, runtime, tabs, windows). Nạp caption mẫu qua `store.handoff = {caps:[{author,original,translated,lines:null,ts}], ts: Date.now()}` và URL `?popup=1&resume=1`. Đọc key trong trình duyệt bằng cách mở `file:///…/.env` (MCP Playwright không có `require`) — không đưa key vào lệnh.
 - Ảnh README: `docs/screenshots/*.png` chụp theo cách trên.
 

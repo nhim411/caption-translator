@@ -21365,7 +21365,7 @@
         const base = _translateInstruction(LANG_LABELS[st2().langCode] || st2().langCode, !!st2().transcribeMode);
         config.systemInstruction = { parts: [{ text: [base, techTerms ? TECH_TERMS_INSTRUCTION : "", ctxText].filter(Boolean).join(" ") }] };
       }
-      if (!st2().transcribeMode && st2().geminiVoice) {
+      if (!st2().transcribeMode && st2().geminiVoice && st2().geminiVoice !== "__mirror__") {
         config.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: st2().geminiVoice } } };
       }
       return ai.live.connect({
@@ -21935,11 +21935,42 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "voices.recLegend": "= giọng rõ, đều, hợp đọc bản dịch họp. App tự xếp theo mô tả của Google, không phải điểm đánh giá chính thức.",
+      "voice.mirror": "Giữ giọng người nói",
+      "voice.mirrorHint": "Đọc bản dịch bằng giọng mô phỏng chính người đang nói (tông, nhịp, cao độ). Chỉ có ở Gemini 4 Live Translate.",
+      "voice.suggested": "Gợi ý cho {lang}",
+      "voice.all": "Xem tất cả giọng",
+      "voice.loading": "Đang tải danh sách giọng…",
+      "voices.title": "Chọn giọng đọc",
+      "voices.rec": "Gợi ý",
+      "voices.recTitle": "Gợi ý của app: giọng rõ, đều, hợp đọc bản dịch cuộc họp. Xếp theo mô tả giọng của Google, không phải điểm đánh giá chính thức.",
+      "voices.multi": "Đa ngôn ngữ",
+      "voices.multiNote": "30 giọng gốc Mỹ, đọc được nhiều thứ tiếng nhưng tiếng Việt / tiếng Nhật có thể lơ lớ.",
+      "voices.native": "Giọng bản xứ {lang}",
+      "voices.mismatch": "Bản dịch đang là {target} — giọng {voice} đọc sẽ không tự nhiên.",
+      "voices.empty": "Không có giọng phù hợp bộ lọc.",
+      "voices.all": "Tất cả",
+      "gender.female": "Nữ",
+      "gender.male": "Nam",
+      "gender.neutral": "Trung tính",
+      "pitch.low": "giọng trầm",
+      "pitch.medium": "giọng vừa",
+      "pitch.high": "giọng cao",
+      "status.previewQuota": "Hết lượt nghe thử miễn phí hôm nay — các giọng đã nghe vẫn phát lại được, thử giọng mới vào ngày mai.",
+      "voice.preview": "Nghe thử giọng {v}",
+      "status.previewErr": "Không nghe thử được: {err}",
+      "settings.theme": "Giao diện sáng / tối",
+      "theme.auto": "Theo hệ thống",
+      "theme.light": "Sáng",
+      "theme.dark": "Tối",
+      "summary.viewHtml": "Dạng trang",
+      "summary.viewMd": "Dạng văn bản",
+      "status.tabNoAudio": "Tab đã chọn không có âm thanh — bật \"Chia sẻ âm thanh của tab\" trong hộp chọn rồi bấm Bắt đầu lại.",
       "vol.tts": "Âm lượng giọng đọc",
       "vol.orig": "Âm lượng tiếng gốc (tab)",
       "vol.duck": "Tự giảm tiếng gốc khi đang đọc bản dịch",
       "vol.origHint": "Tab đang được tắt tiếng tại chỗ và phát lại qua thanh trượt này.",
-      "vol.origNA": "Chrome chưa cho tắt tiếng tab gốc ở lần thu này — hãy hạ âm lượng ngay trong tab họp.",
+      "vol.origNA": "Lần thu này Chrome không tắt được tiếng tab gốc nên chưa chỉnh được. Thử mở cửa sổ riêng (nút góc trên) rồi Bắt đầu lại, hoặc hạ âm lượng ngay trong tab họp.",
       "vol.origIdle": "Áp dụng khi thu nguồn Tab.",
       "settings.meetingContext": "Ngữ cảnh / thuật ngữ cuộc họp (giúp dịch chuẩn hơn)",
       "settings.meetingContextPh": "VD: Dự án ABC, khách hàng Tanaka (田中) — 稟議=phê duyệt nội bộ, 見積=báo giá",
@@ -21993,7 +22024,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "ttsDevice.default": "Loa m\u1EB7c \u0111\u1ECBnh c\u1EE7a h\u1EC7 th\u1ED1ng",
       "ttsDevice.hint": "Cho ph\xE9p quy\u1EC1n mic \u0111\u1EC3 ch\u1ECDn loa kh\xE1c",
       "hint.source.mic": "Thu t\u1EEB micro c\u1EE7a b\u1EA1n (c\xF3 ch\u1ED1ng v\u1ECDng AEC). Ch\u1ECDn thi\u1EBFt b\u1ECB mic + loa \u0111\u1ECDc TTS \u1EDF d\u01B0\u1EDBi. D\xF9ng khi b\u1EA1n T\u1EF0 N\xD3I / h\u1ECDp tr\u1EF1c ti\u1EBFp.",
-      "hint.source.tab": "Thu ti\u1EBFng \u0110\xDANG 1 tab Chrome (popup ch\u1EC9 hi\u1EC7n tab) \u2014 kh\xF4ng l\u1EABn ti\u1EBFng kh\xE1c, c\xF3 \u0111\u1ECDc TTS. N\xEAn d\xF9ng cho h\u1ECDp trong tr\xECnh duy\u1EC7t: Teams web, Google Meet, YouTube\u2026",
+      "hint.source.tab": "Thu tiếng của 1 tab Chrome — không lẫn tiếng khác, có đọc bản dịch và chỉnh được âm lượng tiếng gốc (menu loa). Hợp cho họp trong trình duyệt: Teams web, Google Meet, YouTube…",
       "hint.source.screen": "Thu LOA M\u1EB6C \u0110\u1ECANH c\u1EE7a Windows (ch\u1EC9 1 thi\u1EBFt b\u1ECB) \u2014 cho app c\xE0i \u0111\u1EB7t (Teams b\u1EA3n desktop). \u0110\xC3 T\u1EAET \u0111\u1ECDc TTS \u1EDF ch\u1EBF \u0111\u1ED9 n\xE0y (thu h\u1EC7 th\u1ED1ng s\u1EBD thu lu\xF4n ti\u1EBFng \u0111\u1ECDc \u2192 v\u1ECDng). \u0110\u1EB7t c\u1EA3 Default + Communication v\u1EC1 C\xD9NG thi\u1EBFt b\u1ECB (kh\xF4ng th\xEC m\u1EA5t ti\u1EBFng call Teams).",
       "hint.tts": "Loa ph\xE1t gi\u1ECDng \u0111\u1ECDc b\u1EA3n d\u1ECBch (TTS). Mic: n\xEAn ch\u1ECDn tai nghe \u0111\u1EC3 mic \u0111\u1EE1 thu l\u1EA1i ti\u1EBFng \u0111\u1ECDc.",
       "lang.transcribe": "Ch\xE9p l\u1EDDi",
@@ -22072,11 +22103,42 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "voices.recLegend": "= clear, even voices suited to meeting translations. Ranked by the app from Google's descriptions, not an official rating.",
+      "voice.mirror": "Keep speaker's voice",
+      "voice.mirrorHint": "Speaks the translation in a voice modelled on the current speaker (tone, pace, pitch). Gemini 4 Live Translate only.",
+      "voice.suggested": "Suggested for {lang}",
+      "voice.all": "All voices",
+      "voice.loading": "Loading voices…",
+      "voices.title": "Choose a voice",
+      "voices.rec": "Suggested",
+      "voices.recTitle": "App suggestion: clear, even voices suited to reading meeting translations. Ranked from Google's voice descriptions, not an official rating.",
+      "voices.multi": "Multilingual",
+      "voices.multiNote": "30 American-accented voices; they speak many languages but may sound foreign in Vietnamese / Japanese.",
+      "voices.native": "Native {lang} voice",
+      "voices.mismatch": "Translation is in {target} — a {voice} voice will not sound natural.",
+      "voices.empty": "No voices match the filter.",
+      "voices.all": "All",
+      "gender.female": "Female",
+      "gender.male": "Male",
+      "gender.neutral": "Neutral",
+      "pitch.low": "low pitch",
+      "pitch.medium": "medium pitch",
+      "pitch.high": "high pitch",
+      "status.previewQuota": "Free preview quota used up for today — voices you already heard still replay; try new ones tomorrow.",
+      "voice.preview": "Preview voice {v}",
+      "status.previewErr": "Could not play the preview: {err}",
+      "settings.theme": "Light / dark",
+      "theme.auto": "System",
+      "theme.light": "Light",
+      "theme.dark": "Dark",
+      "summary.viewHtml": "Page view",
+      "summary.viewMd": "Text view",
+      "status.tabNoAudio": "The chosen tab has no audio — turn on \"Share tab audio\" in the picker, then press Start again.",
       "vol.tts": "Voice volume",
       "vol.orig": "Original audio (tab)",
       "vol.duck": "Lower original audio while the translation is spoken",
       "vol.origHint": "The tab is muted locally and replayed through this slider.",
-      "vol.origNA": "Chrome did not allow muting the tab for this capture — lower the volume inside the meeting tab.",
+      "vol.origNA": "Chrome could not mute the original tab for this capture, so it cannot be adjusted. Open the separate window (top-right button) and start again, or lower the volume inside the meeting tab.",
       "vol.origIdle": "Applies when capturing a Tab.",
       "settings.meetingContext": "Meeting context / glossary (improves translation)",
       "settings.meetingContextPh": "e.g. Project ABC, client Tanaka (田中) — 稟議=internal approval, 見積=quotation",
@@ -22130,7 +22192,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "ttsDevice.default": "System default speaker",
       "ttsDevice.hint": "Allow mic permission to choose a speaker",
       "hint.source.mic": "Captures your microphone (with echo cancellation). Pick the mic device + TTS speaker below. Use when you speak yourself / in-person meetings.",
-      "hint.source.tab": "Captures exactly one Chrome tab (picker shows tabs only) \u2014 no other audio mixed in, with TTS. Best for meetings in the browser: Teams web, Google Meet, YouTube\u2026",
+      "hint.source.tab": "Captures one Chrome tab — no other audio mixed in, with spoken translation and adjustable original volume (speaker menu). Best for meetings in the browser: Teams web, Google Meet, YouTube…",
       "hint.source.screen": "Captures the Windows DEFAULT speaker (one device only) \u2014 for desktop apps (Teams desktop). TTS is DISABLED here (system capture would record the spoken translation \u2192 echo). Make Default + Communication the SAME device (else Teams call audio is missed).",
       "hint.tts": "Speaker for the spoken translation (TTS). Mic: prefer headphones so the mic does not pick the speech back up.",
       "lang.transcribe": "Transcribe",
@@ -22209,11 +22271,42 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "voices.recLegend": "= 会議の訳文に向く明瞭で落ち着いた声。Google の説明からアプリが順位付け（公式評価ではありません）。",
+      "voice.mirror": "話者の声を保持",
+      "voice.mirrorHint": "話している人の声（トーン・テンポ・高さ）に似せて訳文を読み上げます。Gemini 4 Live Translate のみ。",
+      "voice.suggested": "{lang} のおすすめ",
+      "voice.all": "すべての声",
+      "voice.loading": "声の一覧を読み込み中…",
+      "voices.title": "読み上げの声を選択",
+      "voices.rec": "おすすめ",
+      "voices.recTitle": "アプリのおすすめ：会議の訳文読み上げに向く、明瞭で落ち着いた声。Google の声の説明から順位付け（公式評価ではありません）。",
+      "voices.multi": "多言語",
+      "voices.multiNote": "米国発音の30声。多言語を話せますが、ベトナム語・日本語は不自然な場合があります。",
+      "voices.native": "{lang}ネイティブの声",
+      "voices.mismatch": "訳文は{target}です — {voice}の声では不自然になります。",
+      "voices.empty": "条件に合う声がありません。",
+      "voices.all": "すべて",
+      "gender.female": "女性",
+      "gender.male": "男性",
+      "gender.neutral": "中性",
+      "pitch.low": "低め",
+      "pitch.medium": "普通",
+      "pitch.high": "高め",
+      "status.previewQuota": "本日の無料試聴枠を使い切りました — 試聴済みの声は再生できます。新しい声は明日お試しください。",
+      "voice.preview": "{v} を試聴",
+      "status.previewErr": "試聴できませんでした: {err}",
+      "settings.theme": "ライト / ダーク",
+      "theme.auto": "システム",
+      "theme.light": "ライト",
+      "theme.dark": "ダーク",
+      "summary.viewHtml": "ページ表示",
+      "summary.viewMd": "テキスト表示",
+      "status.tabNoAudio": "選択したタブに音声がありません — 選択画面で「タブの音声も共有」をオンにして、もう一度開始してください。",
       "vol.tts": "読み上げ音量",
       "vol.orig": "元の音声（タブ）",
       "vol.duck": "読み上げ中は元の音声を下げる",
       "vol.origHint": "タブはローカルでミュートされ、このスライダー経由で再生されます。",
-      "vol.origNA": "今回の録音ではタブをミュートできませんでした — 会議タブ側で音量を下げてください。",
+      "vol.origNA": "今回の録音では元のタブをミュートできず調整できません。別ウィンドウ（右上のボタン）で開いて再開するか、会議タブ側で音量を下げてください。",
       "vol.origIdle": "タブ録音時に有効。",
       "settings.meetingContext": "会議の文脈・用語集（翻訳精度向上）",
       "settings.meetingContextPh": "例: ABCプロジェクト、田中様 — 稟議=phê duyệt nội bộ",
@@ -22267,7 +22360,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "ttsDevice.default": "\u30B7\u30B9\u30C6\u30E0\u65E2\u5B9A\u306E\u30B9\u30D4\u30FC\u30AB\u30FC",
       "ttsDevice.hint": "\u30DE\u30A4\u30AF\u8A31\u53EF\u3092\u4E0E\u3048\u308B\u3068\u30B9\u30D4\u30FC\u30AB\u30FC\u3092\u9078\u3079\u307E\u3059",
       "hint.source.mic": "\u30DE\u30A4\u30AF\u3092\u9332\u97F3\uFF08\u30A8\u30B3\u30FC\u9664\u53BB\u3042\u308A\uFF09\u3002\u4E0B\u3067\u30DE\u30A4\u30AF\u6A5F\u5668\uFF0BTTS\u30B9\u30D4\u30FC\u30AB\u30FC\u3092\u9078\u629E\u3002\u81EA\u5206\u3067\u8A71\u3059\uFF0F\u5BFE\u9762\u4F1A\u8B70\u306B\u3002",
-      "hint.source.tab": "Chrome\u30BF\u30D61\u3064\u3060\u3051\u9332\u97F3\uFF08\u9078\u629E\u306F\u30BF\u30D6\u306E\u307F\uFF09\u2014 \u4ED6\u306E\u97F3\u306F\u6DF7\u3056\u3089\u306A\u3044\u3001TTS\u3042\u308A\u3002\u30D6\u30E9\u30A6\u30B6\u5185\u4F1A\u8B70\u5411\u3051\uFF1ATeams web, Google Meet, YouTube\u2026",
+      "hint.source.tab": "Chromeのタブ1つだけを録音 — 他の音は混ざらず、読み上げあり・元の音量も調整可（スピーカーメニュー）。ブラウザ内会議向け：Teams web, Google Meet, YouTube…",
       "hint.source.screen": "Windows\u65E2\u5B9A\u30B9\u30D4\u30FC\u30AB\u30FC\uFF081\u53F0\u306E\u307F\uFF09\u3092\u9332\u97F3 \u2014 \u30C7\u30B9\u30AF\u30C8\u30C3\u30D7\u30A2\u30D7\u30EA\uFF08Teams\u30A2\u30D7\u30EA\uFF09\u5411\u3051\u3002\u3053\u306E\u30E2\u30FC\u30C9\u306FTTS\u7121\u52B9\uFF08\u30B7\u30B9\u30C6\u30E0\u9332\u97F3\u306F\u8AAD\u307F\u4E0A\u3052\u3082\u9332\u3063\u3066\u30A8\u30B3\u30FC\u3059\u308B\u305F\u3081\uFF09\u3002\u65E2\u5B9A+\u901A\u4FE1\u30C7\u30D0\u30A4\u30B9\u3092\u540C\u4E00\u306B\uFF08\u3067\u306A\u3044\u3068Teams\u901A\u8A71\u97F3\u58F0\u3092\u53D6\u308A\u9003\u3059\uFF09\u3002",
       "hint.tts": "\u8A33\u6587\u306E\u8AAD\u307F\u4E0A\u3052\uFF08TTS\uFF09\u3092\u51FA\u3059\u30B9\u30D4\u30FC\u30AB\u30FC\u3002\u30DE\u30A4\u30AF\u6642\u306F\u30A4\u30E4\u30DB\u30F3\u63A8\u5968\uFF08\u30DE\u30A4\u30AF\u304C\u8AAD\u307F\u4E0A\u3052\u3092\u62FE\u3044\u76F4\u3055\u306A\u3044\u3088\u3046\u306B\uFF09\u3002",
       "lang.transcribe": "\u6587\u5B57\u8D77\u3053\u3057",
@@ -22463,6 +22556,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     origVolume: 100,
     duckOrig: true,
     meetingContext: "",
+    theme: "auto",
+    voiceByLang: {},
     summaryView: "html"
     // hiển thị rolling: 'html' (landing-page iframe) | 'md' (markdown)
   };
@@ -22721,6 +22816,22 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       b.classList.toggle("active", b.dataset.layout === eff);
     });
   }
+  function applyTheme() {
+    const mode = S.theme === "light" || S.theme === "dark" ? S.theme : "";
+    const docs = [document];
+    const pw = window.documentPictureInPicture && window.documentPictureInPicture.window;
+    if (pw && pw.document !== document) docs.push(pw.document);
+    for (const d of docs) {
+      if (mode) d.documentElement.dataset.theme = mode;
+      else delete d.documentElement.dataset.theme;
+    }
+    const pick = $("theme-pick");
+    if (pick) pick.querySelectorAll("[data-theme-opt]").forEach((b) => {
+      const on = b.dataset.themeOpt === (mode || "auto");
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
   function applyZoom() {
     const z = (S.zoom || 100) / 100;
     el.list.style.zoom = z;
@@ -22880,7 +22991,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     stopOrigReplay();
     const tr = stream.getAudioTracks()[0];
     const st3 = tr && tr.getSettings ? tr.getSettings() : {};
-    if (!st3.suppressLocalAudioPlayback) {
+    const mutedLocally = _captureMethod === "tabcapture" || _captureMethod === "display" && st3.suppressLocalAudioPlayback !== false;
+    if (!mutedLocally) {
       _origState = "na";
       console.log("[orig] Chrome kh\xF4ng t\u1EAFt ti\u1EBFng tab g\u1ED1c \u2192 kh\xF4ng ph\xE1t l\u1EA1i");
       return;
@@ -22907,6 +23019,72 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     }
     _origCtx = _origGain = null;
     _origState = "idle";
+  }
+  var _captureMethod = "";
+  function _isUserCancel(e) {
+    return !!e && (e.name === "AbortError" || e.name === "NotAllowedError" && /by user/i.test(e.message || ""));
+  }
+  // 1) getDisplayMedia: hộp chọn tab + suppressLocalAudioPlayback chuẩn (chạy ở cửa sổ/tab riêng; side panel thường bị chặn)
+  async function captureTabViaDisplay() {
+    if (!navigator.mediaDevices.getDisplayMedia) return null;
+    try {
+      const s = await navigator.mediaDevices.getDisplayMedia({
+        video: { displaySurface: "browser" },
+        audio: { suppressLocalAudioPlayback: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        preferCurrentTab: false,
+        selfBrowserSurface: "exclude",
+        surfaceSwitching: "exclude",
+        systemAudio: "exclude",
+        monitorTypeSurfaces: "exclude"
+      });
+      s.getVideoTracks().forEach((t2) => t2.stop());
+      if (!s.getAudioTracks().length) {
+        const e = new Error(t("status.tabNoAudio"));
+        e.name = "TabNoAudio";
+        throw e;
+      }
+      return s;
+    } catch (e) {
+      if (_isUserCancel(e) || e.name === "TabNoAudio") throw e;
+      console.warn("[capture] getDisplayMedia kh\xF4ng d\xF9ng \u0111\u01B0\u1EE3c, th\u1EED c\xE1ch kh\xE1c:", e && e.name, e && e.message);
+      return null;
+    }
+  }
+  // 2) chrome.tabCapture trên tab đang mở: Chrome tắt tiếng tab tại chỗ (có tài liệu) → app phát lại qua GainNode
+  async function captureTabViaTabCapture() {
+    if (!chrome.tabCapture || !chrome.tabCapture.getMediaStreamId) return null;
+    try {
+      let targetTabId = _isPopup ? _prevTabId : null;
+      if (targetTabId == null && !_isPopup) {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        targetTabId = tab && tab.id;
+      }
+      if (targetTabId == null) return null;
+      const id = await new Promise((res, rej) => {
+        chrome.tabCapture.getMediaStreamId({ targetTabId }, (x) => {
+          if (chrome.runtime.lastError) rej(new Error(chrome.runtime.lastError.message));
+          else res(x);
+        });
+      });
+      return await navigator.mediaDevices.getUserMedia({ audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: id } }, video: false });
+    } catch (e) {
+      console.warn("[capture] tabCapture kh\xF4ng d\xF9ng \u0111\u01B0\u1EE3c:", e && e.message);
+      return null;
+    }
+  }
+  async function captureTab() {
+    let s = await captureTabViaDisplay();
+    if (s) {
+      _captureMethod = "display";
+    } else if (s = await captureTabViaTabCapture()) {
+      _captureMethod = "tabcapture";
+    } else {
+      s = await captureViaDesktop(["tab", "audio"], { surface: "browser" });
+      _captureMethod = "desktop";
+      return s;
+    }
+    _captureSurface = "browser";
+    return s;
   }
   async function captureViaDesktop(sources, { surface }) {
     if (!chrome.desktopCapture || !chrome.desktopCapture.chooseDesktopMedia) throw new Error("Chrome kh\xF4ng h\u1ED7 tr\u1EE3 desktopCapture.");
@@ -22935,17 +23113,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     });
     const video = { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: streamId } };
     const audio = { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: streamId } };
-    let s;
-    if (surface === "browser") {
-      // tab: xin Chrome tắt phát tại chỗ → app tự phát lại qua GainNode (chỉnh âm lượng + giảm khi đang đọc TTS)
-      try {
-        s = await navigator.mediaDevices.getUserMedia({ audio: { mandatory: { ...audio.mandatory, googDisableLocalEcho: true } }, video });
-      } catch (e) {
-        console.warn("[capture] googDisableLocalEcho l\u1ED7i, th\u1EED l\u1EA1i:", e && e.message);
-      }
-    }
     // desktopCapture cần video kèm audio
-    if (!s) s = await navigator.mediaDevices.getUserMedia({ audio, video });
+    const s = await navigator.mediaDevices.getUserMedia({ audio, video });
     s.getVideoTracks().forEach((t2) => t2.stop());
     _captureSurface = surface;
     return s;
@@ -22953,6 +23122,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
   async function startCapture() {
     let stream;
     _captureSurface = "";
+    _captureMethod = "";
     if (S.source === "mic") {
       try {
         const baseAudio = { echoCancellation: true, noiseSuppression: true, autoGainControl: false };
@@ -22987,11 +23157,11 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
         throw e;
       }
     } else if (S.source === "tab") {
-      stream = await captureViaDesktop(["tab", "audio"], { surface: "browser" });
+      stream = await captureTab();
     } else {
       stream = await captureViaDesktop(["screen", "audio"], { surface: "monitor" });
     }
-    console.log("[capture] source =", S.source, "surface =", _captureSurface);
+    console.log("[capture] source =", S.source, "surface =", _captureSurface, "method =", _captureMethod || "-");
     rawStream = stream;
     if (S.source === "tab") startOrigReplay(stream);
     const tracks = stream.getAudioTracks();
@@ -23152,6 +23322,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       live.stop();
       stopCapture();
       if (e && e.name === "MicPermNeeded") st("status.micPermNeeded", null, "err");
+      else if (e && e.name === "TabNoAudio") st("status.tabNoAudio", null, "err");
       else if (e && e.name === "NotAllowedError") st("status.canceled");
       else st("status.captureErr", { err: e.message || e.name || e }, "err");
     }
@@ -23407,7 +23578,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     }
     function renderSum() {
       if (bView) {
-        bView.textContent = sumView === "html" ? "HTML" : "MD";
+        bView.innerHTML = ic(sumView === "html" ? "page" : "text");
+        bView.append(t(sumView === "html" ? "summary.viewHtml" : "summary.viewMd"));
         bView.classList.toggle("active", sumView === "html");
       }
       sm.innerHTML = "";
@@ -23760,7 +23932,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     if (!el.sumView) return;
     el.sumView.hidden = !fullReport;
     const showHtml = !!fullReport && S.summaryView !== "md";
-    el.sumView.textContent = showHtml ? "HTML" : "MD";
+    el.sumView.innerHTML = ic(showHtml ? "page" : "text");
+    el.sumView.insertAdjacentHTML("beforeend", `<span class="opt-lbl">${t(showHtml ? "summary.viewHtml" : "summary.viewMd")}</span>`);
     el.sumView.classList.toggle("active", showHtml);
   }
   var REPORT_CSS = 'body{margin:0;background:#eef1f4;color:#19283a;font:16px/1.65 system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:28px 16px}.report{max-width:840px;margin:0 auto;background:#fff;border:1px solid #e0e5eb;border-radius:10px;box-shadow:0 1px 2px rgba(25,40,58,.04),0 18px 44px -30px rgba(25,40,58,.3);padding:clamp(22px,4vw,46px)}.report>*:first-child{margin-top:0}.report h1{font-family:"Cambria","Georgia",serif;font-size:clamp(24px,4vw,33px);font-weight:700;line-height:1.2;letter-spacing:-.01em;margin:0 0 18px;padding-bottom:14px;border-bottom:3px solid #1b5e7e;color:#19283a}.report h2{font-family:"Cambria","Georgia",serif;font-size:clamp(19px,2.6vw,23px);font-weight:700;color:#154b64;margin:30px 0 12px;padding-left:14px;border-left:4px solid #1b5e7e;line-height:1.25}.report h3{font-size:15.5px;font-weight:700;color:#1b5e7e;margin:20px 0 8px}.report h4{font-size:14px;font-weight:700;color:#33414f;margin:16px 0 6px}.report p{margin:0 0 12px}.report ul,.report ol{margin:8px 0 14px;padding-left:24px}.report li{margin:5px 0;padding-left:3px}.report li::marker{color:#1b5e7e}.report strong{color:#16303f;font-weight:600}.report em{color:#5c6b7e}.report code{background:#eef1f5;color:#154b64;padding:1px 6px;border-radius:4px;font-size:.9em;font-family:Consolas,"Cascadia Code",monospace}.report blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid #b5651d;background:#f7efe4;color:#6a5640;border-radius:0 6px 6px 0;font-style:italic}.report hr{border:0;border-top:1px solid #e0e5eb;margin:24px 0}.report .tbl-wrap{overflow-x:auto;border:1px solid #e0e5eb;border-radius:8px;margin:14px 0}.report table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px;font-variant-numeric:tabular-nums}.report th{background:#1b5e7e;color:#fff;text-align:left;font-weight:600;font-size:12.5px;letter-spacing:.03em;padding:11px 14px;white-space:nowrap}.report td{padding:11px 14px;border-top:1px solid #e6eaef;vertical-align:top;color:#33414f;line-height:1.5}.report tbody tr:nth-child(even) td{background:#fafbfc}.report td:first-child{font-weight:600;color:#19283a}@media print{body{background:#fff;padding:0}.report{border:0;border-radius:0;box-shadow:none;max-width:none}.report h2,.report .tbl-wrap{break-inside:avoid}}';
@@ -24087,6 +24260,7 @@ html.js .reveal.in{opacity:1;transform:none}
   }
   function buildVoiceButton() {
     el.voiceBtn.innerHTML = ic(S.geminiAudioOn ? "vol" : "volmute");
+    el.voiceBtn.title = t("voice.title") + (S.geminiAudioOn ? ": " + voiceLabel(S.geminiVoice) : "");
     el.voiceBtn.style.display = S.source === "screen" ? "none" : "";
   }
   function _volRow(label, key, max, onChange) {
@@ -24153,7 +24327,428 @@ html.js .reveal.in{opacity:1;transform:none}
       m.style.left = (parseFloat(m.style.left) || cur) + (PAD - r2.left) + "px";
     }
   }
+  // ── Giọng đọc: thư viện giọng Gemini (bản xứ theo ngôn ngữ + 30 giọng đa ngôn ngữ), xếp hạng, nghe thử
+  // <voice-core>
+  var VOICE_LANG_ORDER = ["vi", "ja", "en", "ko", "zh-CN"];
+  var VOICE_NATIVE_LANGS = ["vi-VN", "ja-JP", "en-US", "ko-KR", "zh-CN"];
+  var VOICE_REC_TOP = 3;
+  var VOICE_PERSONA_W = [
+    [/News & Podcast|Podcaster|Video Voiceover|Training Voiceover|Educational Tutor|Storyteller|Narrator/i, 3],
+    [/Advisor|Concierge|Executive Assistant/i, 2],
+    [/Customer Support|Call Center/i, 1],
+    [/Companion & Peer/i, -1],
+    [/Advertising|Commercial/i, -2]
+  ];
+  var VOICE_DESC_W = [
+    [/\b(clear|articulate|steady|calm|neutral|professional|measured|crisp|smooth|polished|even)\b/gi, 2],
+    [/\b(confident|warm|friendly|natural|composed|gentle|soothing|relaxed)\b/gi, 1],
+    [/\b(whisper\w*|breathy|excited|enthusiastic|dramatic|raspy|gravelly|fun|playful|energetic|breezy|hyper|fast)\b/gi, -2]
+  ];
+  var VOICE_DESC_CAP = 2;
+  function voiceLangKey(code) {
+    const c = String(code || "");
+    if (/^(zh|cmn)/i.test(c)) return "zh-CN";
+    return c.split("-")[0].toLowerCase();
+  }
+  function slimVoice(r) {
+    const id = String(r.id || "");
+    return { id, name: r.display_name || id, lang: r.language_code || "", gender: r.gender || "", pitch: r.pitch || "", persona: r.persona || "", context: r.context || "", desc: r.description || "", classic: /^[a-z]+$/.test(id) };
+  }
+  function voiceValue(v) {
+    return v.classic ? v.name : v.id;
+  }
+  function cleanDesc(d) {
+    return String(d || "").replace(/\s*Speaks [A-Za-z ]+\.\s*/g, " ").replace(/\s*Currently [^.]*\.\s*/g, " ").replace(/ from [A-Z][A-Za-z ]+?(?=[.,])/g, "").replace(/\s{2,}/g, " ").trim();
+  }
+  function scoreVoice(v) {
+    let score = 0;
+    const persona = (v.persona || "") + " " + (v.context || "");
+    const hit = VOICE_PERSONA_W.find(([re]) => re.test(persona));
+    if (hit) score += hit[1];
+    for (const [re, w] of VOICE_DESC_W) {
+      const m = (v.desc || "").match(re);
+      if (m) score += w * Math.min(m.length, VOICE_DESC_CAP);
+    }
+    if (v.pitch === "medium") score += 1;
+    return score;
+  }
+  function rankVoices(list) {
+    const groups = {};
+    for (const v of list) {
+      const k = v.classic ? "multi" : voiceLangKey(v.lang);
+      groups[k] = [...groups[k] || [], { ...v, score: scoreVoice(v) }];
+    }
+    const out = {};
+    for (const k of Object.keys(groups)) {
+      const sorted = [...groups[k]].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      // gợi ý: giọng tốt nhất mỗi giới trước, rồi lấp theo điểm → luôn có cả nam lẫn nữ nếu nhóm có
+      const recIds = new Set();
+      for (const g of ["female", "male"]) {
+        const best = sorted.find((v) => v.gender === g);
+        if (best && recIds.size < VOICE_REC_TOP) recIds.add(best.id);
+      }
+      for (const v of sorted) if (recIds.size < VOICE_REC_TOP) recIds.add(v.id);
+      out[k] = sorted.map((v) => ({ ...v, rec: recIds.has(v.id) }));
+    }
+    return out;
+  }
+  // </voice-core>
+  var MIRROR_VOICE = "__mirror__";
+  var VOICE_CATALOG_KEY = "voiceCatalog";
+  var VOICE_CATALOG_TTL = 864e5;
+  var VOICE_CATALOG_MAX_PAGES = 10;
+  var VOICE_RETRY_MS = 6e4;
+  var _voiceList = null;
+  var _voiceRanked = {};
+  var _voiceFull = false;
+  var _voiceTried = 0;
+  var _voiceLoading = null;
+  function _setVoiceList(list, full) {
+    _voiceList = list;
+    _voiceRanked = rankVoices(list);
+    _voiceFull = full;
+  }
+  function classicVoices() {
+    return GEM_VOICES.map((n) => ({ id: n.toLowerCase(), name: n, lang: "", gender: "", pitch: "", persona: "", context: "", desc: "", classic: true }));
+  }
+  async function fetchVoiceCatalog() {
+    const all = [];
+    let token = "", pages = 0;
+    do {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/voices?type=prebuilt&pageSize=1000${token ? "&pageToken=" + encodeURIComponent(token) : ""}`, { headers: { "x-goog-api-key": S.apiKey.trim() } });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error && j.error.message || "HTTP " + res.status);
+      for (const r of j.voices || []) {
+        const v = slimVoice(r);
+        if (v.classic || VOICE_NATIVE_LANGS.includes(v.lang)) all.push(v);
+      }
+      token = j.next_page_token || j.nextPageToken || "";
+    } while (token && ++pages < VOICE_CATALOG_MAX_PAGES);
+    if (!all.length) throw new Error("empty voice list");
+    return all;
+  }
+  function loadVoiceCatalog() {
+    if (_voiceList && (_voiceFull || Date.now() - _voiceTried < VOICE_RETRY_MS)) return Promise.resolve(_voiceList);
+    if (_voiceLoading) return _voiceLoading;
+    _voiceTried = Date.now();
+    _voiceLoading = (async () => {
+      let cached = null;
+      try {
+        const got = await chrome.storage.local.get(VOICE_CATALOG_KEY);
+        cached = got && got[VOICE_CATALOG_KEY];
+      } catch (_) {
+      }
+      const hasCache = !!(cached && cached.voices && cached.voices.length);
+      if (hasCache && Date.now() - cached.ts < VOICE_CATALOG_TTL) {
+        _setVoiceList(cached.voices, true);
+        return _voiceList;
+      }
+      if (S.apiKey && S.apiKey.trim()) {
+        try {
+          const all = await fetchVoiceCatalog();
+          _setVoiceList(all, true);
+          chrome.storage.local.set({ [VOICE_CATALOG_KEY]: { ts: Date.now(), voices: all } }).catch(() => {
+          });
+          return _voiceList;
+        } catch (e) {
+          console.warn("[voices] tải danh s\xE1ch giọng lỗi:", e && e.message);
+        }
+      }
+      _setVoiceList(hasCache ? cached.voices : classicVoices(), hasCache);
+      return _voiceList;
+    })().finally(() => {
+      _voiceLoading = null;
+    });
+    return _voiceLoading;
+  }
+  function sameVoice(a, b) {
+    return String(a || "").toLowerCase() === String(b || "").toLowerCase();
+  }
+  function findVoice(val) {
+    return (_voiceList || []).find((v) => sameVoice(voiceValue(v), val)) || null;
+  }
+  function voiceLangLabel(v) {
+    return v.classic ? t("voices.multi") : langName(voiceLangKey(v.lang));
+  }
+  function voiceLabel(val) {
+    if (val === MIRROR_VOICE) return t("voice.mirror");
+    const v = findVoice(val);
+    return v ? `${v.name} (${voiceLangLabel(v)})` : String(val || "");
+  }
+  function nativeTopVoice(lang) {
+    const g = _voiceRanked[lang];
+    return g && g.length ? voiceValue(g[0]) : "";
+  }
+  function voiceForLang(lang) {
+    const mem = (S.voiceByLang || {})[lang];
+    if (mem) return mem;
+    if (S.geminiVoice === MIRROR_VOICE) return MIRROR_VOICE;
+    const cur = findVoice(S.geminiVoice);
+    if (cur && !cur.classic && voiceLangKey(cur.lang) === lang) return S.geminiVoice;
+    return nativeTopVoice(lang) || S.geminiVoice;
+  }
+  function selectVoice(val) {
+    const changed = !S.geminiAudioOn || !sameVoice(val, S.geminiVoice);
+    save({ geminiAudioOn: true, geminiVoice: val, voiceByLang: { ...S.voiceByLang || {}, [S.langCode]: val } });
+    live.setAudioOn(true);
+    if (changed && running) live.onVoiceChanged();
+    buildVoiceButton();
+  }
+  // Nghe thử: 1 câu mẫu đúng ngôn ngữ của giọng (giọng đa ngôn ngữ → ngôn ngữ đích), cache theo giọng+ngôn ngữ
+  var VOICE_PREVIEW_TEXT = {
+    vi: "Xin ch\xE0o, đ\xE2y l\xE0 giọng đọc bản dịch cuộc họp của bạn.",
+    en: "Hello, this is how your meeting translation will sound.",
+    ja: "こんにちは。会議の翻訳はこの声で読み上げます。",
+    ko: "안녕하세요. 회의 번역은 이 목소리로 읽어 드립니다.",
+    "zh-CN": "你好，会议翻译将用这个声音为你朗读。"
+  };
+  // giọng bản xứ chỉ chạy trên TTS 3.8; 2.5 chỉ nhận 30 giọng đa ngôn ngữ
+  var TTS_PREVIEW_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
+  var TTS_PREVIEW_MODELS_CLASSIC = [...TTS_PREVIEW_MODELS, "gemini-2.5-flash-preview-tts"];
+  var PREVIEW_CACHE_PREFIX = "voicePreview:";
+  var _pvNode = null;
+  var _pvBtn = null;
+  var _pvToken = 0;
+  function setPvState(btn, state) {
+    btn.dataset.state = state;
+    btn.innerHTML = ic(state === "playing" ? "stop" : "play", state === "playing" ? "ic-fill" : "");
+    btn.classList.toggle("busy", state === "loading");
+  }
+  function stopVoicePreview() {
+    _pvToken++;
+    if (_pvNode) {
+      try {
+        _pvNode.onended = null;
+        _pvNode.stop();
+      } catch (e) {
+      }
+    }
+    _pvNode = null;
+    if (_pvBtn) setPvState(_pvBtn, "idle");
+    _pvBtn = null;
+  }
+  async function fetchVoicePreview(v) {
+    const val = voiceValue(v);
+    const lang = v.classic ? S.langCode : voiceLangKey(v.lang);
+    const key = PREVIEW_CACHE_PREFIX + val + "|" + lang;
+    const got = await chrome.storage.local.get(key);
+    if (got && got[key] && got[key].data) return got[key];
+    const text = VOICE_PREVIEW_TEXT[lang] || VOICE_PREVIEW_TEXT.en;
+    const models = v.classic ? TTS_PREVIEW_MODELS_CLASSIC : TTS_PREVIEW_MODELS;
+    let last = "", quota = 0;
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: { "x-goog-api-key": S.apiKey.trim(), "content-type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: val } } } }
+          })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 429) quota++;
+          last = j.error && j.error.message || "HTTP " + res.status;
+          console.warn(`[preview] ${model}: ${last}`);
+          continue;
+        }
+        const ps = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [];
+        const d = ps.map((x) => x.inlineData || x.inline_data).find((x) => x && x.data);
+        if (!d) {
+          last = "no audio";
+          continue;
+        }
+        const clip = { mime: d.mimeType || d.mime_type || "", data: d.data };
+        chrome.storage.local.set({ [key]: clip }).catch(() => {
+        });
+        return clip;
+      } catch (e) {
+        last = e.message;
+      }
+    }
+    const err = new Error(last || "TTS");
+    if (quota === models.length) err.name = "Quota";
+    throw err;
+  }
+  async function decodePreviewClip(ctx, clip) {
+    const bin = atob(clip.data);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    if (/wav/i.test(clip.mime)) return await ctx.decodeAudioData(u8.buffer);
+    const rate = +(/rate=(\d+)/.exec(clip.mime) || [])[1] || 24e3;
+    const n = u8.length >> 1;
+    const buf = ctx.createBuffer(1, n, rate);
+    const ch = buf.getChannelData(0);
+    const dv = new DataView(u8.buffer);
+    for (let i = 0; i < n; i++) ch[i] = dv.getInt16(i * 2, true) / 32768;
+    return buf;
+  }
+  async function previewVoice(v, btn) {
+    const same = _pvBtn === btn;
+    stopVoicePreview();
+    if (same) return;
+    if (!S.apiKey || !S.apiKey.trim()) {
+      st("status.noKeyShort", null, "err");
+      return;
+    }
+    const token = _pvToken;
+    _pvBtn = btn;
+    setPvState(btn, "loading");
+    const ctx = ensureGemCtx();
+    try {
+      const clip = await fetchVoicePreview(v);
+      if (token !== _pvToken) return;
+      const buf = await decodePreviewClip(ctx, clip);
+      if (token !== _pvToken) return;
+      const node = ctx.createBufferSource();
+      node.buffer = buf;
+      node.connect(_gemGain || ctx.destination);
+      node.onended = () => {
+        if (_pvNode !== node) return;
+        _pvNode = null;
+        if (_pvBtn) setPvState(_pvBtn, "idle");
+        _pvBtn = null;
+      };
+      node.start();
+      _pvNode = node;
+      setPvState(btn, "playing");
+    } catch (e) {
+      if (token !== _pvToken) return;
+      setPvState(btn, "idle");
+      _pvBtn = null;
+      if (e && e.name === "Quota") st("status.previewQuota", null, "err");
+      else st("status.previewErr", { err: String(e && e.message || e).slice(0, 120) }, "err");
+    }
+  }
+  function _h(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function voicePlayBtn(v) {
+    const pv = _h("button", "vm-play");
+    pv.type = "button";
+    pv.title = t("voice.preview", { v: v.name });
+    pv.setAttribute("aria-label", pv.title);
+    setPvState(pv, "idle");
+    pv.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      previewVoice(v, pv);
+    });
+    return pv;
+  }
+  function recBadge() {
+    const b = _h("span", "vs-rec", t("voices.rec"));
+    b.title = t("voices.recTitle");
+    return b;
+  }
+  // dòng gọn trong menu loa
+  function voiceMenuRow(v) {
+    const val = voiceValue(v);
+    const b = _h("button");
+    b.type = "button";
+    b.append(_h("span", "", v.name), _h("span", "vm-tag", [voiceLangLabel(v), v.gender && t("gender." + v.gender)].filter(Boolean).join(", ")));
+    if (S.geminiAudioOn && sameVoice(S.geminiVoice, val)) {
+      b.classList.add("sel");
+      b.insertAdjacentHTML("beforeend", ic("check", "ic-sel"));
+    }
+    if (v.desc) b.title = cleanDesc(v.desc);
+    b.addEventListener("click", () => {
+      selectVoice(val);
+      closeMenus();
+    });
+    const row = _h("div", "vm-row");
+    row.append(b, voicePlayBtn(v));
+    return row;
+  }
+  // dòng đầy đủ trong ngăn chọn giọng
+  function voiceSheetRow(v) {
+    const val = voiceValue(v);
+    const item = _h("div", "vs-item");
+    const pick = _h("button", "vs-pick");
+    pick.type = "button";
+    const name = _h("span", "vs-name", v.name);
+    if (v.rec) name.append(recBadge());
+    const meta = _h("span", "vs-meta");
+    meta.append(_h("span", "", v.classic ? t("voices.multi") : t("voices.native", { lang: voiceLangLabel(v) })));
+    if (v.gender) meta.append(_h("span", "", t("gender." + v.gender)));
+    if (v.pitch) meta.append(_h("span", "", t("pitch." + v.pitch)));
+    pick.append(name, meta);
+    if (v.desc) pick.append(_h("span", "vs-desc", cleanDesc(v.desc)));
+    pick.addEventListener("click", () => {
+      selectVoice(val);
+      closeVoiceSheet();
+    });
+    item.append(voicePlayBtn(v), pick);
+    if (S.geminiAudioOn && sameVoice(S.geminiVoice, val)) {
+      item.classList.add("sel");
+      item.insertAdjacentHTML("beforeend", ic("check"));
+    }
+    return item;
+  }
+  var _vsLang = "";
+  var _vsGender = "all";
+  function closeVoiceSheet() {
+    stopVoicePreview();
+    const sh = $("voice-sheet");
+    if (sh) sh.classList.add("hidden");
+  }
+  function openVoiceSheet() {
+    closeMenus();
+    const sh = $("voice-sheet");
+    if (!sh) return;
+    const target = voiceLangKey(S.langCode);
+    const cur = findVoice(S.geminiVoice);
+    _vsLang = cur ? cur.classic ? "multi" : voiceLangKey(cur.lang) : target;
+    _vsGender = "all";
+    sh.classList.remove("hidden");
+    renderVoiceSheet();
+    loadVoiceCatalog().then(() => {
+      if (!sh.classList.contains("hidden")) renderVoiceSheet();
+    });
+  }
+  function _chip(label, n, active, onClick) {
+    const c = _h("button", "chip" + (active ? " active" : ""), label);
+    c.type = "button";
+    c.setAttribute("aria-pressed", String(active));
+    if (n != null) c.append(_h("span", "n", String(n)));
+    c.addEventListener("click", onClick);
+    return c;
+  }
+  function renderVoiceSheet() {
+    stopVoicePreview();
+    const langs = $("vs-langs"), genders = $("vs-genders"), note = $("vs-note"), list = $("vs-list");
+    if (!langs) return;
+    const keys = [...VOICE_LANG_ORDER.filter((k) => _voiceRanked[k]), ...(_voiceRanked.multi ? ["multi"] : [])];
+    if (keys.length && !keys.includes(_vsLang)) _vsLang = keys[0];
+    langs.innerHTML = "";
+    for (const k of keys) langs.append(_chip(k === "multi" ? t("voices.multi") : langName(k), _voiceRanked[k].length, k === _vsLang, () => {
+      _vsLang = k;
+      renderVoiceSheet();
+    }));
+    genders.innerHTML = "";
+    for (const g of ["all", "female", "male"]) genders.append(_chip(t(g === "all" ? "voices.all" : "gender." + g), null, g === _vsGender, () => {
+      _vsGender = g;
+      renderVoiceSheet();
+    }));
+    note.innerHTML = "";
+    const target = voiceLangKey(S.langCode);
+    if (_vsLang === "multi") note.append(_h("span", "warn", t("voices.multiNote")));
+    else if (_vsLang && _vsLang !== target) note.append(_h("span", "warn", t("voices.mismatch", { target: langName(target), voice: langName(_vsLang) })));
+    note.append(recBadge(), " ", t("voices.recLegend"));
+    list.innerHTML = "";
+    if (!_voiceList) {
+      list.append(_h("div", "vs-empty", t("voice.loading")));
+      return;
+    }
+    const rows = (_voiceRanked[_vsLang] || []).filter((v) => _vsGender === "all" || v.gender === _vsGender);
+    if (!rows.length) list.append(_h("div", "vs-empty", t("voices.empty")));
+    for (const v of rows) list.append(voiceSheetRow(v));
+  }
   function buildVoiceMenu() {
+    stopVoicePreview();
     el.voiceMenu.innerHTML = "";
     el.voiceMenu.appendChild(buildVolumeSection());
     const off = document.createElement("button");
@@ -24169,24 +24764,44 @@ html.js .reveal.in{opacity:1;transform:none}
       closeMenus();
     });
     el.voiceMenu.appendChild(off);
-    for (const v of GEM_VOICES) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = v;
-      if (S.geminiAudioOn && S.geminiVoice === v) {
-        b.classList.add("sel");
-        b.insertAdjacentHTML("beforeend", ic("check", "ic-sel"));
-      }
-      b.addEventListener("click", () => {
-        const changed = v !== S.geminiVoice;
-        save({ geminiAudioOn: true, geminiVoice: v });
-        live.setAudioOn(true);
-        if (changed && running) live.onVoiceChanged();
-        buildVoiceButton();
-        closeMenus();
-      });
-      el.voiceMenu.appendChild(b);
+    const mirror = document.createElement("button");
+    mirror.type = "button";
+    mirror.title = t("voice.mirrorHint");
+    mirror.innerHTML = ic("mirror");
+    mirror.append(t("voice.mirror"));
+    if (S.geminiAudioOn && S.geminiVoice === MIRROR_VOICE) {
+      mirror.classList.add("sel");
+      mirror.insertAdjacentHTML("beforeend", ic("check", "ic-sel"));
     }
+    mirror.addEventListener("click", () => {
+      selectVoice(MIRROR_VOICE);
+      closeMenus();
+    });
+    el.voiceMenu.appendChild(mirror);
+    const target = voiceLangKey(S.langCode);
+    el.voiceMenu.appendChild(_h("div", "vm-head", t("voice.suggested", { lang: langName(target) })));
+    if (!_voiceList) {
+      el.voiceMenu.appendChild(_h("div", "vm-head", t("voice.loading")));
+      loadVoiceCatalog().then(() => {
+        if (!el.voiceMenu.classList.contains("hidden")) buildVoiceMenu();
+      });
+    } else {
+      const group = _voiceRanked[target] || _voiceRanked.multi || [];
+      const quick = group.filter((v) => v.rec);
+      const cur = findVoice(S.geminiVoice);
+      if (cur && !quick.some((v) => sameVoice(voiceValue(v), voiceValue(cur)))) quick.unshift(cur);
+      for (const v of quick) el.voiceMenu.appendChild(voiceMenuRow(v));
+    }
+    const all = document.createElement("button");
+    all.type = "button";
+    all.innerHTML = ic("list");
+    all.append(t("voice.all"));
+    if (_voiceList) all.insertAdjacentHTML("beforeend", `<span class="vm-tag">${_voiceList.length}</span>`);
+    all.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openVoiceSheet();
+    });
+    el.voiceMenu.appendChild(all);
   }
   function buildTargetButton() {
     el.targetBtn.innerHTML = `<span class="flag">${flag(S.langCode)}</span>`;
@@ -24221,10 +24836,14 @@ html.js .reveal.in{opacity:1;transform:none}
   }
   function pickTarget(code) {
     save({ langCode: code });
+    const v = voiceForLang(voiceLangKey(code));
+    if (v && !sameVoice(v, S.geminiVoice)) save({ geminiVoice: v });
+    buildVoiceButton();
     live.onTargetLangChanged();
     buildTargetButton();
   }
   function closeMenus() {
+    stopVoicePreview();
     el.langMenu.classList.add("hidden");
     el.targetMenu.classList.add("hidden");
     el.voiceMenu.classList.add("hidden");
@@ -24324,6 +24943,7 @@ html.js .reveal.in{opacity:1;transform:none}
         return;
       }
       const pip = await window.documentPictureInPicture.requestWindow({ width: 460, height: 820 });
+      if (document.documentElement.dataset.theme) pip.document.documentElement.dataset.theme = document.documentElement.dataset.theme;
       for (const sheet of Array.from(document.styleSheets)) {
         try {
           const css = Array.from(sheet.cssRules).map((r) => r.cssText).join("");
@@ -24540,6 +25160,13 @@ html.js .reveal.in{opacity:1;transform:none}
       save({ keepTechTerms: el.keepTechTerms.checked });
       live.onModelChanged();
     });
+    const themePick = $("theme-pick");
+    if (themePick) themePick.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-theme-opt]");
+      if (!b) return;
+      save({ theme: b.dataset.themeOpt });
+      applyTheme();
+    });
     el.layoutPick.addEventListener("click", (ev) => {
       const b = ev.target.closest(".lay-opt");
       if (!b || b.disabled) return;
@@ -24676,6 +25303,14 @@ html.js .reveal.in{opacity:1;transform:none}
     el.zoom.value = S.zoom;
     applyZoom();
     el.saveHistory.checked = S.saveHistory !== false;
+    applyTheme();
+    const vsClose = $("vs-close");
+    if (vsClose) vsClose.addEventListener("click", closeVoiceSheet);
+    loadVoiceCatalog().then(() => {
+      const v = voiceForLang(voiceLangKey(S.langCode));
+      if (v && !sameVoice(v, S.geminiVoice) && !running) save({ geminiVoice: v });
+      buildVoiceButton();
+    });
     if (el.keepTechTerms) el.keepTechTerms.checked = S.keepTechTerms !== false;
     buildVoiceButton();
     buildTargetButton();

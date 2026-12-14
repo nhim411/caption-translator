@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0 — 2026-12-14
+- **Giọng đọc bản xứ**: dùng thư viện giọng mới của Gemini (40 giọng tiếng Việt, 115 tiếng Nhật, 187 tiếng Anh, 117 tiếng Hàn + 30 giọng đa ngôn ngữ). Ngăn **Chọn giọng đọc** lọc theo ngôn ngữ (ưu tiên Tiếng Việt → Tiếng Nhật) và giới tính; mỗi giọng ghi rõ ngôn ngữ phù hợp, giới tính, cao độ, mô tả; nhãn **Gợi ý** cho 3 giọng hợp đọc bản dịch họp nhất (app tự xếp theo mô tả của Google, luôn có cả nam lẫn nữ). Cảnh báo khi giọng lệch ngôn ngữ bản dịch.
+- **Nghe thử giọng** (nút ▶ cạnh mỗi giọng): đọc 1 câu mẫu bằng Gemini TTS 3.8, lưu cache nên mỗi giọng chỉ tốn 1 lượt; báo rõ khi hết lượt miễn phí.
+- **Giữ giọng người nói**: Gemini 4 Live Translate đọc bản dịch bằng giọng mô phỏng chính người đang nói.
+- Nhớ giọng theo từng ngôn ngữ đích; đổi ngôn ngữ tự chọn giọng bản xứ được gợi ý. Giọng mặc định cũ (Achernar) chuyển sang giọng bản xứ của ngôn ngữ đích.
+- **Âm lượng**: thanh âm lượng giọng đọc và âm lượng tiếng gốc của tab, tự giảm tiếng gốc khi đang đọc bản dịch (không ảnh hưởng tiếng gửi đi dịch). Thu tab thử lần lượt `getDisplayMedia` → `chrome.tabCapture` → `desktopCapture`; thêm quyền `tabCapture`.
+- **Giao diện sáng / tối** (Cài đặt → Hiển thị): theo hệ thống, sáng hoặc tối; áp dụng cả cửa sổ PiP.
+- **Bộ icon Lucide** đồng bộ thay cho emoji; ô chọn nguồn có icon và nhãn ngắn; thanh tóm tắt luôn một dòng; nút xem tóm tắt đổi thành "Dạng trang / Dạng văn bản"; thông báo thiếu API key dễ hiểu hơn.
+- **Ngữ cảnh / thuật ngữ cuộc họp** (Cài đặt → Dịch): đưa tên người, dự án, thuật ngữ vào chỉ dẫn dịch.
+- **Lịch sử**: tự lưu mỗi 30 giây và khi đóng panel; lưu cả biên bản họp và tài liệu học để mở lại; thêm quyền `unlimitedStorage`.
+- Sửa: auto-scroll tự tắt khi nội dung dài thêm; menu giọng đọc tràn ra ngoài khung.
+- `npm run test:voices`.
+
 ## 0.9.1 — 2026-12-10
 - Biên bản theo mẫu **議事録** chuẩn Nhật: ô dấu 承認/確認/作成, bảng 会議名・日時・場所・出席者（敬称略）・作成者 (ô 場所/作成者 gõ trực tiếp), mục đánh số 議題 → 決定事項 → 討議内容 (kèm 結論) → 宿題事項 → 課題・保留事項 → 次回予定 → 備考, kết thúc 「以上」, transcript ở 別紙; khổ A4, nút In/PDF.
 - Email sao chép theo văn phong công việc Nhật (関係者各位…以上、よろしくお願いいたします).
