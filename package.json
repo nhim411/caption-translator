@@ -6,6 +6,9 @@
     "test": "tests"
   },
   "scripts": {
+    "check": "node --check app.js",
+    "test": "npm run -s check && node tests/export.mjs && node tests/update.mjs && node tests/glossary.mjs && node tests/refine.mjs && node tests/voices.mjs && node tests/minutes.mjs",
+    "release": "bash scripts/release.sh",
     "samples": "powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1",
     "test:live": "node --env-file-if-exists=.env tests/live-quality.mjs",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1",
