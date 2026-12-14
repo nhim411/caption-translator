@@ -1,6 +1,6 @@
 # Changelog
 
-## Chưa phát hành
+## 0.13.0 — 2026-12-14
 - **Bộ thuật ngữ (glossary)** trong Cài đặt → Dịch: tạo nhiều bộ theo dự án, mỗi dòng `từ gốc = cách dịch | ghi chú` (dán được bảng từ Excel), nhập/xuất CSV; báo dòng sai dạng. Kèm **bộ thuật ngữ họp IT Nhật có sẵn** (37 từ hay bị dịch sai: 展開 = chia sẻ, 工数, 検収, 結合テスト, ブリッジSE, 再来週…), tắt được. Glossary gửi vào phiên dịch live thành hai phần, thuật ngữ dự án được ưu tiên và đặt trước bộ chung (đổi giữa buổi thì tự kết nối lại, chỉ khi nội dung thật sự đổi); dùng chung cho tóm tắt, biên bản, chế độ học. Nhập CSV đọc được cả file Shift_JIS từ Excel tiếng Nhật. Đo trên mẫu họp IT: sửa "triển khai" → "chia sẻ", "Brute SE" → "BrSE", "buổi training" → "nghiệm thu", đồng thời câu gốc nghe đúng hơn (使用書 → 仕様書); độ trễ không đổi.
 - Ô "Ngữ cảnh cuộc họp" giờ dành cho chủ đề và người tham dự.
 
