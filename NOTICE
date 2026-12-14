@@ -12,3 +12,7 @@ onward (see CHANGELOG.md and the git history).
 app.js bundles the Google Gen AI SDK for JavaScript (@google/genai),
 Copyright Google LLC, licensed under the Apache License 2.0:
 https://github.com/googleapis/js-genai/blob/main/LICENSE
+
+panel.html embeds icons from Lucide (https://lucide.dev), lucide-static v1.91.0,
+Copyright (c) Lucide Icons and Contributors, licensed under the ISC License:
+https://github.com/lucide-icons/lucide/blob/main/LICENSE
