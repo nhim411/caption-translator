@@ -21357,13 +21357,14 @@
       };
       const techTerms = st2().keepTechTerms !== false && !st2().transcribeMode;
       const ctxText = _contextInstruction(st2().meetingContext);
+      const glossText = st2().transcribeMode ? "" : st2().glossary || "";
       if (native) {
         config.translationConfig = { targetLanguageCode: bcp47(st2().langCode), echoTargetLanguage: false };
-        const extra = [techTerms ? TECH_TERMS_INSTRUCTION : "", ctxText].filter(Boolean).join(" ");
+        const extra = [techTerms ? TECH_TERMS_INSTRUCTION : "", ctxText, glossText].filter(Boolean).join(" ");
         if (extra) config.systemInstruction = { parts: [{ text: extra }] };
       } else {
         const base = _translateInstruction(LANG_LABELS[st2().langCode] || st2().langCode, !!st2().transcribeMode);
-        config.systemInstruction = { parts: [{ text: [base, techTerms ? TECH_TERMS_INSTRUCTION : "", ctxText].filter(Boolean).join(" ") }] };
+        config.systemInstruction = { parts: [{ text: [base, techTerms ? TECH_TERMS_INSTRUCTION : "", ctxText, glossText].filter(Boolean).join(" ") }] };
       }
       if (!st2().transcribeMode && st2().geminiVoice && st2().geminiVoice !== "__mirror__") {
         config.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: st2().geminiVoice } } };
@@ -21570,13 +21571,17 @@
     const S2 = () => getState();
     let _chain = null, _detLang = "";
     const _cooldownUntil = {};
+    function _glossarySuffix() {
+      const g = window.__ctGlossaryText ? window.__ctGlossaryText() : "";
+      return g ? " " + g : "";
+    }
     function _sysSummary() {
       if (!S2().transcribeMode) {
-        return `You output ONLY the meeting summary in ${S2().targetLangLabel}, formatted as Markdown. No preface, no commentary, no code fences. Keep IT/technical terms and proper nouns in their original form. Never invent content not in the transcript.`;
+        return `You output ONLY the meeting summary in ${S2().targetLangLabel}, formatted as Markdown. No preface, no commentary, no code fences. Keep IT/technical terms and proper nouns in their original form. Never invent content not in the transcript.` + _glossarySuffix();
       }
       const L = _detLang || "the dominant language of the transcript";
       const ex = (S2().summaryExtra || "").trim();
-      return `You output ONLY the meeting summary as Markdown. No preface, no commentary, no code fences. By DEFAULT, write the ENTIRE summary (including ALL section headings) in ${L}. ` + (ex ? `BUT the user's custom instructions below have the HIGHEST priority and OVERRIDE this default \u2014 if they ask for a specific output language or format, obey them. ` : "") + `Keep IT/technical terms and proper nouns in their original form. Never invent content not in the transcript.`;
+      return `You output ONLY the meeting summary as Markdown. No preface, no commentary, no code fences. By DEFAULT, write the ENTIRE summary (including ALL section headings) in ${L}. ` + (ex ? `BUT the user's custom instructions below have the HIGHEST priority and OVERRIDE this default \u2014 if they ask for a specific output language or format, obey them. ` : "") + `Keep IT/technical terms and proper nouns in their original form. Never invent content not in the transcript.` + _glossarySuffix();
     }
     function _outLang() {
       return S2().transcribeMode ? _detLang || "ng\xF4n ng\u1EEF chi\u1EBFm \u0111a s\u1ED1 trong transcript" : S2().targetLangLabel;
@@ -21935,6 +21940,25 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "settings.glossary": "B\u1ed9 thu\u1eadt ng\u1eef (glossary)",
+      "settings.glossaryHint": "M\u1ed7i d\u00f2ng: t\u1eeb g\u1ed1c = c\u00e1ch d\u1ecbch | ghi ch\u00fa. D\u00e1n \u0111\u01b0\u1ee3c b\u1ea3ng 2\u20133 c\u1ed9t t\u1eeb Excel. Gi\u00fap Gemini nghe \u0111\u00fang v\u00e0 d\u1ecbch th\u1ed1ng nh\u1ea5t; d\u00f9ng cho c\u1ea3 t\u00f3m t\u1eaft, bi\u00ean b\u1ea3n v\u00e0 ch\u1ebf \u0111\u1ed9 h\u1ecdc.",
+      "settings.glossaryPh": "\u4f50\u3005\u6728 = Sasaki\n\u30cf\u30e4\u30d6\u30b5 = d\u1ef1 \u00e1n Hayabusa | t\u00ean d\u1ef1 \u00e1n\n\u691c\u53ce = nghi\u1ec7m thu",
+      "settings.glossaryNone": "Kh\u00f4ng d\u00f9ng b\u1ed9 ri\u00eang",
+      "settings.glossaryNew": "B\u1ed9 m\u1edbi",
+      "settings.glossaryRename": "\u0110\u1ed5i t\u00ean b\u1ed9",
+      "settings.glossaryDel": "Xo\u00e1 b\u1ed9",
+      "settings.glossaryNamePrompt": "T\u00ean b\u1ed9 thu\u1eadt ng\u1eef (vd t\u00ean d\u1ef1 \u00e1n):",
+      "settings.glossaryDefaultName": "B\u1ed9 c\u1ee7a t\u00f4i",
+      "settings.glossaryConfirmDel": "Xo\u00e1 b\u1ed9 thu\u1eadt ng\u1eef \"{name}\"?",
+      "settings.glossaryCount": "{n} thu\u1eadt ng\u1eef",
+      "settings.glossaryBad": "d\u00f2ng {lines} ch\u01b0a \u0111\u00fang d\u1ea1ng \"g\u1ed1c = d\u1ecbch\"",
+      "settings.glossaryLimit": "qu\u00e1 d\u00e0i, {n} t\u1eeb cu\u1ed1i kh\u00f4ng \u0111\u01b0\u1ee3c g\u1eedi",
+      "settings.glossaryImport": "Nh\u1eadp CSV",
+      "settings.glossaryExport": "Xu\u1ea5t CSV",
+      "settings.glossaryImportErr": "Kh\u00f4ng \u0111\u1ecdc \u0111\u01b0\u1ee3c thu\u1eadt ng\u1eef n\u00e0o trong file (c\u1ea7n 2\u20133 c\u1ed9t: g\u1ed1c, d\u1ecbch, ghi ch\u00fa).",
+      "settings.glossaryCols": "T\u1eeb g\u1ed1c,C\u00e1ch d\u1ecbch,Ghi ch\u00fa",
+      "settings.glossaryBuiltin": "D\u00f9ng b\u1ed9 thu\u1eadt ng\u1eef h\u1ecdp IT Nh\u1eadt c\u00f3 s\u1eb5n ({n} t\u1eeb)",
+      "settings.glossaryBuiltinView": "Xem danh s\u00e1ch",
       "update.available": "C\u00f3 b\u1ea3n m\u1edbi {v}",
       "update.ready": "\u0110\u00e3 t\u1ea3i b\u1ea3n {v}, t\u1ea3i l\u1ea1i \u0111\u1ec3 d\u00f9ng",
       "update.how": "C\u1eadp nh\u1eadt",
@@ -22006,8 +22030,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "vol.origHint": "Tab đang được tắt tiếng tại chỗ và phát lại qua thanh trượt này.",
       "vol.origNA": "Lần thu này Chrome không tắt được tiếng tab gốc nên chưa chỉnh được. Thử mở cửa sổ riêng (nút góc trên) rồi Bắt đầu lại, hoặc hạ âm lượng ngay trong tab họp.",
       "vol.origIdle": "Áp dụng khi thu nguồn Tab.",
-      "settings.meetingContext": "Ngữ cảnh / thuật ngữ cuộc họp (giúp dịch chuẩn hơn)",
-      "settings.meetingContextPh": "VD: Dự án ABC, khách hàng Tanaka (田中) — 稟議=phê duyệt nội bộ, 見積=báo giá",
+      "settings.meetingContext": "Ng\u1eef c\u1ea3nh cu\u1ed9c h\u1ecdp (ch\u1ee7 \u0111\u1ec1, ng\u01b0\u1eddi tham d\u1ef1)",
+      "settings.meetingContextPh": "VD: H\u1ecdp review sprint d\u1ef1 \u00e1n ABC v\u1edbi kh\u00e1ch h\u00e0ng, c\u00f3 anh Tanaka (\u7530\u4e2d) v\u00e0 ch\u1ecb Suzuki (\u9234\u6728)",
       "history.minutes": "Biên bản",
       "history.study": "Tài liệu học",
       "history.notFoundArt": "Chưa có",
@@ -22135,6 +22159,25 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "settings.glossary": "Glossary",
+      "settings.glossaryHint": "One per line: source = translation | note. You can paste 2\u20133 columns from Excel. Helps Gemini hear terms correctly and translate them consistently; also used for summaries, minutes and study mode.",
+      "settings.glossaryPh": "\u4f50\u3005\u6728 = Sasaki\n\u30cf\u30e4\u30d6\u30b5 = Hayabusa project | project name\n\u691c\u53ce = acceptance",
+      "settings.glossaryNone": "No custom glossary",
+      "settings.glossaryNew": "New",
+      "settings.glossaryRename": "Rename glossary",
+      "settings.glossaryDel": "Delete glossary",
+      "settings.glossaryNamePrompt": "Glossary name (e.g. project name):",
+      "settings.glossaryDefaultName": "My glossary",
+      "settings.glossaryConfirmDel": "Delete glossary \"{name}\"?",
+      "settings.glossaryCount": "{n} terms",
+      "settings.glossaryBad": "line {lines} is not \"source = translation\"",
+      "settings.glossaryLimit": "too long, last {n} terms not sent",
+      "settings.glossaryImport": "Import CSV",
+      "settings.glossaryExport": "Export CSV",
+      "settings.glossaryImportErr": "No terms found in the file (need 2\u20133 columns: source, translation, note).",
+      "settings.glossaryCols": "Source,Translation,Note",
+      "settings.glossaryBuiltin": "Use the built-in Japanese IT meeting glossary ({n} terms)",
+      "settings.glossaryBuiltinView": "Show list",
       "update.available": "New version {v} available",
       "update.ready": "Version {v} downloaded, reload to use it",
       "update.how": "Update",
@@ -22206,8 +22249,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "vol.origHint": "The tab is muted locally and replayed through this slider.",
       "vol.origNA": "Chrome could not mute the original tab for this capture, so it cannot be adjusted. Open the separate window (top-right button) and start again, or lower the volume inside the meeting tab.",
       "vol.origIdle": "Applies when capturing a Tab.",
-      "settings.meetingContext": "Meeting context / glossary (improves translation)",
-      "settings.meetingContextPh": "e.g. Project ABC, client Tanaka (田中) — 稟議=internal approval, 見積=quotation",
+      "settings.meetingContext": "Meeting context (topic, attendees)",
+      "settings.meetingContextPh": "e.g. Sprint review for project ABC with the client; attendees Tanaka (\u7530\u4e2d), Suzuki (\u9234\u6728)",
       "history.minutes": "Minutes",
       "history.study": "Study doc",
       "history.notFoundArt": "None",
@@ -22335,6 +22378,25 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "settings.glossary": "\u7528\u8a9e\u96c6",
+      "settings.glossaryHint": "1\u884c\u306b1\u8a9e\uff1a\u539f\u8a9e = \u8a33\u8a9e | \u30e1\u30e2\u3002Excel \u306e2\u301c3\u5217\u3092\u305d\u306e\u307e\u307e\u8cbc\u308a\u4ed8\u3051\u3067\u304d\u307e\u3059\u3002\u805e\u304d\u53d6\u308a\u3068\u8a33\u8a9e\u306e\u7d71\u4e00\u306b\u52b9\u304d\u3001\u8981\u7d04\u30fb\u8b70\u4e8b\u9332\u30fb\u5b66\u7fd2\u30e2\u30fc\u30c9\u306b\u3082\u4f7f\u308f\u308c\u307e\u3059\u3002",
+      "settings.glossaryPh": "\u4f50\u3005\u6728 = Sasaki\n\u30cf\u30e4\u30d6\u30b5 = Hayabusa | \u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u540d\n\u691c\u53ce = acceptance",
+      "settings.glossaryNone": "\u72ec\u81ea\u306e\u7528\u8a9e\u96c6\u3092\u4f7f\u308f\u306a\u3044",
+      "settings.glossaryNew": "\u65b0\u898f",
+      "settings.glossaryRename": "\u540d\u524d\u3092\u5909\u66f4",
+      "settings.glossaryDel": "\u7528\u8a9e\u96c6\u3092\u524a\u9664",
+      "settings.glossaryNamePrompt": "\u7528\u8a9e\u96c6\u306e\u540d\u524d\uff08\u4f8b\uff1a\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u540d\uff09\uff1a",
+      "settings.glossaryDefaultName": "\u30de\u30a4\u7528\u8a9e\u96c6",
+      "settings.glossaryConfirmDel": "\u7528\u8a9e\u96c6\u300c{name}\u300d\u3092\u524a\u9664\u3057\u307e\u3059\u304b\uff1f",
+      "settings.glossaryCount": "{n} \u8a9e",
+      "settings.glossaryBad": "{lines} \u884c\u76ee\u304c\u300c\u539f\u8a9e = \u8a33\u8a9e\u300d\u306e\u5f62\u5f0f\u3067\u306f\u3042\u308a\u307e\u305b\u3093",
+      "settings.glossaryLimit": "\u9577\u3059\u304e\u308b\u305f\u3081\u672b\u5c3e {n} \u8a9e\u306f\u9001\u4fe1\u3055\u308c\u307e\u305b\u3093",
+      "settings.glossaryImport": "CSV \u8aad\u8fbc",
+      "settings.glossaryExport": "CSV \u66f8\u51fa",
+      "settings.glossaryImportErr": "\u30d5\u30a1\u30a4\u30eb\u304b\u3089\u7528\u8a9e\u3092\u8aad\u307f\u53d6\u308c\u307e\u305b\u3093\uff08\u539f\u8a9e\u30fb\u8a33\u8a9e\u30fb\u30e1\u30e2\u306e2\u301c3\u5217\u304c\u5fc5\u8981\uff09\u3002",
+      "settings.glossaryCols": "\u539f\u8a9e,\u8a33\u8a9e,\u30e1\u30e2",
+      "settings.glossaryBuiltin": "\u5185\u8535\u306e IT \u4f1a\u8b70\u7528\u8a9e\u96c6\u3092\u4f7f\u3046\uff08{n} \u8a9e\uff09",
+      "settings.glossaryBuiltinView": "\u4e00\u89a7\u3092\u898b\u308b",
       "update.available": "\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3 {v} \u304c\u3042\u308a\u307e\u3059",
       "update.ready": "{v} \u3092\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u6e08\u307f\u3002\u518d\u8aad\u307f\u8fbc\u307f\u3067\u53cd\u6620",
       "update.how": "\u66f4\u65b0",
@@ -22406,8 +22468,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "vol.origHint": "タブはローカルでミュートされ、このスライダー経由で再生されます。",
       "vol.origNA": "今回の録音では元のタブをミュートできず調整できません。別ウィンドウ（右上のボタン）で開いて再開するか、会議タブ側で音量を下げてください。",
       "vol.origIdle": "タブ録音時に有効。",
-      "settings.meetingContext": "会議の文脈・用語集（翻訳精度向上）",
-      "settings.meetingContextPh": "例: ABCプロジェクト、田中様 — 稟議=phê duyệt nội bộ",
+      "settings.meetingContext": "\u4f1a\u8b70\u306e\u6587\u8108\uff08\u8b70\u984c\u30fb\u53c2\u52a0\u8005\uff09",
+      "settings.meetingContextPh": "\u4f8b: ABC \u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u306e\u30b9\u30d7\u30ea\u30f3\u30c8\u30ec\u30d3\u30e5\u30fc\u3001\u53c2\u52a0\u8005 \u7530\u4e2d\u69d8\u30fb\u9234\u6728\u69d8",
       "history.minutes": "議事録",
       "history.study": "学習資料",
       "history.notFoundArt": "なし",
@@ -22655,6 +22717,9 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     theme: "auto",
     voiceByLang: {},
     exportPrefs: null,
+    glossaries: [],
+    glossaryActive: "",
+    glossaryBuiltin: true,
     updateDismissed: "",
     summaryView: "html"
     // hiển thị rolling: 'html' (landing-page iframe) | 'md' (markdown)
@@ -22744,7 +22809,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     el.status.className = "status" + (cls ? " " + cls : "");
   }
   var live = createLiveTranslator({
-    getState: () => ({ apiKey: S.apiKey, langCode: S.langCode, geminiAudioOn: S.geminiAudioOn && S.source !== "screen", geminiVoice: S.geminiVoice, liveModel: S.liveModel, keepTechTerms: S.keepTechTerms, meetingContext: S.meetingContext }),
+    getState: () => ({ apiKey: S.apiKey, langCode: S.langCode, geminiAudioOn: S.geminiAudioOn && S.source !== "screen", geminiVoice: S.geminiVoice, liveModel: S.liveModel, keepTechTerms: S.keepTechTerms, meetingContext: S.meetingContext, glossary: glossaryText() }),
     // nguồn Toàn hệ thống → TẮT TTS (thu hệ thống sẽ thu lại tiếng đọc = vọng)
     onCaption: addCaption,
     onAudio: playAudio,
@@ -24720,6 +24785,309 @@ html.js .reveal.in{opacity:1;transform:none}
     run();
     setInterval(run, UPDATE_DISK_POLL_MS);
   }
+  // <glossary-core>
+  var GLOSSARY_MAX_CHARS = 4000;   // đo: ~6300 ký tự làm câu dịch đầu chậm thêm ~0,6s; ~1600 không đổi
+  var GLOSSARY_HEADER_RE = /^(term|source|từ gốc|gốc|thuật ngữ|原語|用語|元)$/i;
+  // Bộ thuật ngữ họp IT Nhật có sẵn: [gốc, vi, en, ghi chú vi]. Chọn các từ máy hay dịch sai/khác cách gọi trong dự án offshore.
+  var BUILTIN_GLOSSARY_JA = [
+    ["展開", "chia sẻ (thông tin, tài liệu)", "share / circulate (information)", "không phải triển khai; triển khai hệ thống là デプロイ/リリース"],
+    ["共有", "chia sẻ", "share", ""],
+    ["工数", "effort (man-hour)", "effort (man-hours)", ""],
+    ["人月", "man-month", "man-month", ""],
+    ["見積", "ước lượng / báo giá", "estimate / quotation", "見積もり, 見積書 = bản báo giá"],
+    ["検収", "nghiệm thu", "acceptance (inspection)", ""],
+    ["納品", "bàn giao sản phẩm", "delivery", ""],
+    ["仕様書", "tài liệu đặc tả (spec)", "specification", ""],
+    ["要件定義", "định nghĩa yêu cầu", "requirements definition", ""],
+    ["基本設計", "thiết kế cơ bản (basic design)", "basic design", ""],
+    ["詳細設計", "thiết kế chi tiết (detail design)", "detailed design", ""],
+    ["単体テスト", "unit test", "unit test", ""],
+    ["結合テスト", "integration test", "integration test", ""],
+    ["総合テスト", "system test", "system test", ""],
+    ["受入テスト", "UAT (kiểm thử nghiệm thu)", "user acceptance test (UAT)", ""],
+    ["不具合", "lỗi (bug)", "defect / bug", ""],
+    ["障害", "sự cố", "incident / outage", ""],
+    ["課題", "vấn đề tồn đọng (issue)", "issue", ""],
+    ["対応", "xử lý", "handle / address", "dịch theo ngữ cảnh: 対応済み = đã xử lý"],
+    ["切り分け", "khoanh vùng nguyên nhân", "isolate the cause", ""],
+    ["暫定対応", "xử lý tạm thời (workaround)", "temporary fix (workaround)", ""],
+    ["恒久対応", "xử lý triệt để", "permanent fix", ""],
+    ["手戻り", "làm lại (rework)", "rework", ""],
+    ["差分", "phần thay đổi (diff)", "diff / changes", ""],
+    ["エビデンス", "evidence (bằng chứng kết quả test)", "evidence (test records)", ""],
+    ["本番環境", "môi trường production", "production environment", "本番 = production"],
+    ["検証環境", "môi trường kiểm thử (staging)", "staging / verification environment", ""],
+    ["案件", "dự án", "project", ""],
+    ["ブリッジSE", "BrSE", "BrSE (bridge SE)", ""],
+    ["オフショア", "offshore", "offshore", ""],
+    ["前倒し", "đẩy sớm lịch", "move up the schedule", ""],
+    ["後ろ倒し", "lùi lịch", "push back the schedule", ""],
+    ["リスケ", "đổi lịch (reschedule)", "reschedule", ""],
+    ["再来週", "tuần sau nữa", "the week after next", "không phải tuần sau (来週)"],
+    ["持ち帰って検討", "xin mang về xem xét rồi trả lời sau", "take it back and get back to you", ""],
+    ["承知しました", "tôi đã rõ", "understood", ""],
+    ["お手すきの際に", "khi anh/chị có thời gian", "when you have a moment", ""]
+  ];
+  function _csvCells(line, sep) {
+    const out = [];
+    let cur = "", q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (q) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') q = false;
+        else cur += ch;
+      } else if (ch === '"' && !cur.trim()) { cur = ""; q = true; }
+      else if (ch === sep) { out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map((x) => x.trim());
+  }
+  // mode "csv": dòng từ file (chỉ CSV/TSV, "=" "→" "|" trong ô là chữ thường). Mặc định: ô soạn thảo.
+  function _glossaryLine(line, mode) {
+    if (line.includes("\t")) return { cells: _csvCells(line, "\t"), table: true };
+    if (mode === "csv" || line.startsWith('"')) return { cells: _csvCells(line, ","), table: true };
+    const eq = line.search(/=|→/);
+    if (eq >= 0) {
+      const rest = line.slice(eq + 1), bar = rest.indexOf("|");
+      return { cells: [line.slice(0, eq), bar >= 0 ? rest.slice(0, bar) : rest, bar >= 0 ? rest.slice(bar + 1) : ""].map((x) => x.trim()), table: false };
+    }
+    if (line.includes(",")) return { cells: _csvCells(line, ","), table: true };
+    return null;
+  }
+  // Văn bản bộ thuật ngữ → {terms:[{s,t,note}], bad:[số dòng lỗi, đếm từ 1]}. Gốc trùng: dòng sau thắng.
+  function parseGlossary(text, mode) {
+    const map = new Map(), bad = [];
+    let first = true;
+    String(text || "").split(/\r\n|\r|\n/).forEach((raw, i) => {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) return;
+      const row = _glossaryLine(line, mode);
+      const wasFirst = first;
+      first = false;
+      if (row && row.table && wasFirst && GLOSSARY_HEADER_RE.test(row.cells[0])) return;
+      if (!row || !row.cells[0] || !row.cells[1]) { bad.push(i + 1); return; }
+      map.delete(row.cells[0]);
+      map.set(row.cells[0], { s: row.cells[0], t: row.cells[1], note: row.cells[2] || "" });
+    });
+    return { terms: Array.from(map.values()), bad };
+  }
+  function _glossaryCell(x) {
+    const s = String(x || "");
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function glossaryToCsv(terms, header) {
+    const rows = [header.map(_glossaryCell).join(",")].concat(terms.map((x) => [x.s, x.t, x.note].map(_glossaryCell).join(",")));
+    return "﻿" + rows.join("\r\n") + "\r\n";
+  }
+  // Thuật ngữ → dòng TSV cho ô soạn thảo (không nhập nhằng khi ô có "=", "→", "|").
+  function glossaryToLines(terms) {
+    const clean = (x) => String(x || "").replace(/[\t\r\n]+/g, " ").trim();
+    return terms.map((x) => [x.s, x.t, x.note].map(clean).join("\t").replace(/\t+$/, "")).join("\n");
+  }
+  function builtinGlossary(lang) {
+    const col = lang === "vi" ? 1 : lang === "en" ? 2 : 0;
+    if (!col) return [];
+    return BUILTIN_GLOSSARY_JA.map((r) => ({ s: r[0], t: r[col], note: col === 1 ? r[3] : "" }));
+  }
+  // Chỉ dẫn gửi kèm model (Live + tóm tắt/biên bản/học), hai phần: thuật ngữ dự án (ưu tiên, đặt trước) và bộ chung.
+  // Đo trên mẫu họp: tách riêng giúp Live NGHE đúng từ của dự án (検収 không còn thành 検証); trộn chung thì từ dự án bị chìm.
+  // Cắt theo từ khi quá GLOSSARY_MAX_CHARS (dự án được ưu tiên giữ).
+  var GLOSSARY_USER_HEAD = "Project glossary (HIGHEST priority; these words are likely in this meeting, listen for them and translate exactly as given): ";
+  var GLOSSARY_GENERAL_HEAD = "General IT meeting glossary (use when these words are spoken): ";
+  function glossaryInstruction(user, general) {
+    const seen = new Set((user || []).map((x) => x.s));
+    const sections = [[GLOSSARY_USER_HEAD, user || []], [GLOSSARY_GENERAL_HEAD, (general || []).filter((x) => !seen.has(x.s))]];
+    let len = 0, omitted = 0;
+    const out = [];
+    for (const [head, terms] of sections) {
+      if (!terms.length) continue;
+      const parts = [];
+      for (const x of terms) {
+        const item = `${x.s} \u2192 ${x.t}` + (x.note ? ` (${x.note})` : "");
+        if (len + head.length + item.length + 2 > GLOSSARY_MAX_CHARS) { omitted++; continue; }
+        parts.push(item);
+        len += item.length + 2;
+      }
+      if (parts.length) { out.push(head + parts.join("; ") + "."); len += head.length; }
+    }
+    return out.join(" ") + (omitted ? ` (${omitted} more terms omitted)` : "");
+  }
+  // </glossary-core>
+  // ── Bộ thuật ngữ (glossary): Cài đặt → Dịch. Dùng cho Live, tóm tắt, biên bản, chế độ học ──
+  var GLOSSARY_SAVE_MS = 600;
+  function _activeGlossary() {
+    return (S.glossaries || []).find((g) => g.id === S.glossaryActive) || null;
+  }
+  function glossaryTerms() {
+    const g = _activeGlossary();
+    return { user: g ? parseGlossary(g.text).terms : [], general: S.glossaryBuiltin !== false ? builtinGlossary(S.langCode) : [] };
+  }
+  // getState() gọi mỗi tin nhắn Live → nhớ kết quả theo đúng các giá trị đầu vào.
+  var _glMemo = { key: null, text: "" };
+  function glossaryText() {
+    const key = [S.glossaries, S.glossaryActive, S.glossaryBuiltin, S.langCode];
+    const m = _glMemo.key;
+    if (m && m.every((v, i) => v === key[i])) return _glMemo.text;
+    const terms = glossaryTerms();
+    _glMemo = { key, text: glossaryInstruction(terms.user, terms.general) };
+    return _glMemo.text;
+  }
+  window.__ctGlossaryText = () => glossaryText();
+  var _glApplied = null;
+  // Chỉ kết nối lại khi chỉ dẫn gửi đi thực sự đổi (kết nối lại làm mất handle resume của phiên).
+  function _glossaryApply() {
+    const text = glossaryText();
+    if (text === _glApplied) return;
+    _glApplied = text;
+    if (running) live.onModelChanged();
+  }
+  function _glossarySet(patch, apply) {
+    save(patch);
+    renderGlossary();
+    if (apply) _glossaryApply();
+  }
+  // keepText: đang gõ → không ghi đè ô soạn thảo; mọi thao tác khác (nhập, tạo, chọn bộ) ghi lại nội dung.
+  var _glFlushPending = () => {
+  };
+  // Giữ tham chiếu phần tử: PiP chuyển DOM sang cửa sổ khác nên $() không còn tìm thấy.
+  var _gl = null;
+  function renderGlossary(keepText) {
+    if (!_gl) return;
+    const pick = _gl.pick;
+    if (!keepText) _glFlushPending();
+    const list = S.glossaries || [];
+    const g = _activeGlossary();
+    pick.innerHTML = "";
+    for (const it of list) pick.add(new Option(it.name, it.id));
+    pick.add(new Option(t("settings.glossaryNone"), ""));
+    pick.value = g ? g.id : "";
+    const txt = _gl.text;
+    if (!keepText) txt.value = g ? g.text : "";
+    for (const x of [_gl.text, _gl.rename, _gl.del, _gl.exp]) x.classList.toggle("hidden", !g);
+    const parsed = g ? parseGlossary(g.text) : { terms: [], bad: [] };
+    let status = g ? t("settings.glossaryCount", { n: parsed.terms.length }) : "";
+    if (parsed.bad.length) status += " · " + t("settings.glossaryBad", { lines: parsed.bad.slice(0, 5).join(", ") + (parsed.bad.length > 5 ? "…" : "") });
+    const omitted = /\((\d+) more terms omitted\)/.exec(glossaryText());
+    if (omitted) status += " · " + t("settings.glossaryLimit", { n: omitted[1] });
+    _gl.status.textContent = status;
+    _gl.status.classList.toggle("warn", !!(parsed.bad.length || omitted));
+    const builtin = builtinGlossary(S.langCode);
+    _gl.builtin.checked = S.glossaryBuiltin !== false;
+    _gl.builtinWrap.classList.toggle("hidden", !builtin.length);
+    _gl.builtinLbl.textContent = t("settings.glossaryBuiltin", { n: builtin.length });
+    _gl.builtinPre.textContent = builtin.map((x) => `${x.s} = ${x.t}` + (x.note ? ` | ${x.note}` : "")).join("\n");
+  }
+  function _glossaryNew() {
+    const name = (prompt(t("settings.glossaryNamePrompt"), t("settings.glossaryDefaultName")) || "").trim();
+    if (!name) return;
+    const id = "g" + Date.now().toString(36);
+    _glossarySet({ glossaries: [...S.glossaries || [], { id, name, text: "" }], glossaryActive: id }, false);
+    if (_gl) _gl.text.focus();
+  }
+  function _glossaryUpdate(id, patch) {
+    return (S.glossaries || []).map((g) => g.id === id ? { ...g, ...patch } : g);
+  }
+  function _glossaryRename() {
+    const g = _activeGlossary();
+    if (!g) return;
+    const name = (prompt(t("settings.glossaryNamePrompt"), g.name) || "").trim();
+    if (name) _glossarySet({ glossaries: _glossaryUpdate(g.id, { name }) }, false);
+  }
+  function _glossaryDelete() {
+    const g = _activeGlossary();
+    if (!g || !confirm(t("settings.glossaryConfirmDel", { name: g.name }))) return;
+    const rest = (S.glossaries || []).filter((x) => x.id !== g.id);
+    _glossarySet({ glossaries: rest, glossaryActive: rest.length ? rest[0].id : "" }, true);
+  }
+  function _glossaryExport() {
+    const g = _activeGlossary();
+    if (!g) return;
+    const csv = glossaryToCsv(parseGlossary(g.text).terms, t("settings.glossaryCols").split(","));
+    download(`glossary-${g.name.replace(/[\\/:*?"<>|\s]+/g, "-")}.csv`, csv, "text/csv;charset=utf-8");
+  }
+  async function _glossaryImport(file) {
+    if (!file) return;
+    let text = "";
+    try {
+      const buf = await file.arrayBuffer();
+      try {
+        text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+      } catch (_) {
+        text = new TextDecoder("shift_jis").decode(buf);   // CSV từ Excel trên Windows tiếng Nhật
+      }
+      text = text.replace(/^\uFEFF/, "");
+    } catch (e) {
+      console.warn("[glossary] import", e);
+      st("settings.glossaryImportErr", null, "err");
+      return;
+    }
+    const parsed = parseGlossary(text, "csv");
+    if (!parsed.terms.length) {
+      st("settings.glossaryImportErr", null, "err");
+      return;
+    }
+    const lines = glossaryToLines(parsed.terms);
+    _glFlushPending();   // phần gõ trong lúc đọc file
+    const g = _activeGlossary();
+    if (g) {
+      const merged = (g.text.trim() ? g.text.trim() + "\n" : "") + lines;
+      _glossarySet({ glossaries: _glossaryUpdate(g.id, { text: merged }) }, true);
+    } else {
+      const id = "g" + Date.now().toString(36);
+      const name = file.name.replace(/\.(csv|tsv|txt)$/i, "") || t("settings.glossaryDefaultName");
+      _glossarySet({ glossaries: [...S.glossaries || [], { id, name, text: lines }], glossaryActive: id }, true);
+    }
+  }
+  function wireGlossary() {
+    if (!$("gl-pick")) return;
+    _gl = { pick: $("gl-pick"), text: $("gl-text"), status: $("gl-status"), rename: $("gl-rename"), del: $("gl-del"), exp: $("gl-export"), builtin: $("gl-builtin"), builtinWrap: $("gl-builtin-wrap"), builtinLbl: $("gl-builtin-lbl"), builtinPre: $("gl-builtin-pre") };
+    _glApplied = glossaryText();
+    let timer = 0, dirty = false, pending = false;
+    const txt = _gl.text;
+    const flush = () => {
+      clearTimeout(timer);
+      pending = false;
+      const g = _activeGlossary();
+      if (!g || g.text === txt.value) return;
+      save({ glossaries: _glossaryUpdate(g.id, { text: txt.value }) });
+      renderGlossary(true);
+    };
+    // Lưu phần đang gõ dở trước mọi thao tác đổi dữ liệu (nhập, tạo, xoá, đổi bộ).
+    _glFlushPending = () => {
+      if (pending) flush();
+    };
+    const guard = (fn) => (...a) => {
+      if (pending) flush();
+      return fn(...a);
+    };
+    txt.addEventListener("input", () => {
+      dirty = true;
+      pending = true;
+      clearTimeout(timer);
+      timer = setTimeout(flush, GLOSSARY_SAVE_MS);
+    });
+    txt.addEventListener("change", () => {
+      flush();
+      if (dirty) _glossaryApply();
+      dirty = false;
+    });
+    $("gl-pick").addEventListener("change", guard((e) => _glossarySet({ glossaryActive: e.target.value }, true)));
+    $("gl-new").addEventListener("click", guard(_glossaryNew));
+    $("gl-rename").addEventListener("click", guard(_glossaryRename));
+    $("gl-del").addEventListener("click", guard(_glossaryDelete));
+    $("gl-export").addEventListener("click", guard(_glossaryExport));
+    const fileIn = $("gl-file");
+    $("gl-import").addEventListener("click", guard(() => fileIn.click()));
+    fileIn.addEventListener("change", (e) => {
+      if (pending) flush();
+      _glossaryImport(e.target.files && e.target.files[0]);
+      e.target.value = "";
+    });
+    $("gl-builtin").addEventListener("change", (e) => _glossarySet({ glossaryBuiltin: e.target.checked }, true));
+    renderGlossary();
+  }
   function download(name, text, mime) {
     const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -25316,6 +25684,7 @@ html.js .reveal.in{opacity:1;transform:none}
     buildVoiceButton();
     live.onTargetLangChanged();
     buildTargetButton();
+    renderGlossary();
   }
   function closeMenus() {
     stopVoicePreview();
@@ -25326,6 +25695,7 @@ html.js .reveal.in{opacity:1;transform:none}
   function applyLocale(code) {
     setLocale(code);
     save({ uiLang: code });
+    renderGlossary();
     applyI18n(document);
     buildVoiceButton();
     buildTargetButton();
@@ -25783,6 +26153,7 @@ html.js .reveal.in{opacity:1;transform:none}
     if (vsClose) vsClose.addEventListener("click", closeVoiceSheet);
     wireExportSheet();
     wireUpdateBar();
+    wireGlossary();
     loadVoiceCatalog().then(() => {
       const v = voiceForLang(voiceLangKey(S.langCode));
       if (v && !sameVoice(v, S.geminiVoice) && !running) save({ geminiVoice: v });
@@ -26053,6 +26424,10 @@ rt{font-size:.55em;color:var(--acc)}
   }
 
   // ── Gọi model (dùng chung cho chú thích theo lô và tài liệu học)
+  const learnPrompt = (items) => {
+    const g = window.__ctGlossaryText ? window.__ctGlossaryText() : "";
+    return buildLearnPrompt(items) + (g ? "\n" + g + " Use these translations for the meaning field." : "");
+  };
   async function callModel(model, prompt) {
     if (quota.day !== today()) quota = { day: today(), used: {} };
     quota.used[model.id] = (quota.used[model.id] || 0) + 1;
@@ -26085,7 +26460,7 @@ rt{font-size:.55em;color:var(--acc)}
     btn.classList.add("busy");
     try {
       const items = batch.map(([ja, vi], i) => ({ id: String(i + 1), ja, vi }));
-      const parsed = parseLearnResponse(await callModel(model, buildLearnPrompt(items))) || [];
+      const parsed = parseLearnResponse(await callModel(model, learnPrompt(items))) || [];
       for (const it of parsed) {
         const src = items.find((x) => x.id === it.id);
         if (src) cache.set(src.ja, { tokens: it.tokens, vocab: it.vocab });
@@ -26213,7 +26588,7 @@ rt{font-size:.55em;color:var(--acc)}
       const items = missing.slice(i, i + STUDY_BATCH).map((x, k) => ({ id: String(k + 1), ja: x.ja, vi: x.vi }));
       try {
         calls++;
-        for (const it of parseLearnResponse(await callModel(model, buildLearnPrompt(items))) || []) {
+        for (const it of parseLearnResponse(await callModel(model, learnPrompt(items))) || []) {
           const src = items.find((x) => x.id === it.id);
           if (src) cache.set(src.ja, { tokens: it.tokens, vocab: it.vocab });
         }
@@ -26608,7 +26983,8 @@ var c=document.getElementById("copy");c.onclick=function(){var l=b.dataset.lang;
     if (!caps.length) return flash("Chưa có transcript");
     if (!claudeKey() && !geminiKey()) return flash("Cần API key");
     btn.disabled = true;
-    const f = facts(caps), prompt = buildMinutesPrompt(caps, f);
+    const gloss = window.__ctGlossaryText ? window.__ctGlossaryText() : "";
+    const f = facts(caps), prompt = buildMinutesPrompt(caps, f) + (gloss ? "\n\n" + gloss : "");
     let r = null, note = "";
     if (claudeKey()) {
       lbl.textContent = "Claude đang viết biên bản…";

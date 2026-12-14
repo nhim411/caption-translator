@@ -14,7 +14,8 @@
     "test:minutes": "node --env-file-if-exists=.env tests/minutes.mjs",
     "test:voices": "node --env-file-if-exists=.env tests/voices.mjs",
     "test:export": "node tests/export.mjs",
-    "test:update": "node tests/update.mjs"
+    "test:update": "node tests/update.mjs",
+    "test:glossary": "node tests/glossary.mjs"
   },
   "keywords": [],
   "author": "",

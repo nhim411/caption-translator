@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'samples');
-const TTS_MODEL = 'gemini-3.8-flash-tts';
+const TTS_MODEL = process.env.TTS_MODEL || 'gemini-3.8-flash-tts';
 const TTS_RATE = 24000;   // Gemini TTS output
 const OUT_RATE = 16000;   // Live API input
 const VOICE = 'Kore';
@@ -16,6 +16,8 @@ const SAMPLES = {
   'ja-katakana': 'ええと、ログインのときにタイムアウトエラーが発生しています。キャッシュの設定を見直して、データベースのコネクションプールを増やしたほうがいいと思います。',
   'ja-keigo': '田中部長、恐れ入りますが、見積書のご確認をお願いできますでしょうか。来月の十五日までにお客様へご回答する必要がございます。',
   'ja-filler': 'はい、はい。なるほど。そうですね、その件については、えー、来週の定例会議で改めて相談させてください。',
+  // Thuật ngữ dễ dịch sai (đo hiệu quả glossary): 展開=chia sẻ (không phải triển khai), 工数, 検収, ブリッジSE, tên dự án.
+  'ja-glossary': '佐々木さん、ハヤブサ案件の結合テストですが、工数が足りないので、検収は再来週にずらしてもよろしいでしょうか。あと、仕様書の差分は、オフショア側のブリッジSEに展開済みです。',
 };
 
 function pcm24kTo16k(buf) {
@@ -43,7 +45,9 @@ if (!apiKey) { console.error('Missing GEMINI_API_KEY (.env)'); process.exit(1); 
 const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion: 'v1beta' } });
 mkdirSync(OUT_DIR, { recursive: true });
 
-for (const [name, text] of Object.entries(SAMPLES)) {
+// ONLY=ja-glossary,ja-keigo → chỉ tạo các mẫu này (quota TTS miễn phí rất thấp)
+const only = (process.env.ONLY || '').split(',').filter(Boolean);
+for (const [name, text] of Object.entries(SAMPLES).filter(([n]) => !only.length || only.includes(n))) {
   const res = await ai.models.generateContent({
     model: TTS_MODEL,
     contents: [{ parts: [{ text }] }],

@@ -14,7 +14,8 @@ Dùng Google Gemini Live (Gemini 4 Live Translate). Tối ưu cho người Việ
 
 - **Dịch live trong ~2 giây**: nghe từ micro, một tab (Teams/Meet/Zoom trên web) hoặc âm thanh hệ thống.
 - **Hiện câu gốc + bản dịch**: bật/tắt bằng nút **原 Gốc** bất cứ lúc nào, không tốn thêm lượt API.
-- **Giữ thuật ngữ IT bằng tiếng Anh**: タイムアウト → *timeout*, デプロイ → *deploy* thay vì dịch gượng. Thêm tên người, dự án, thuật ngữ riêng trong **Cài đặt → Ngữ cảnh cuộc họp**.
+- **Giữ thuật ngữ IT bằng tiếng Anh**: タイムアウト → *timeout*, デプロイ → *deploy* thay vì dịch gượng.
+- **Bộ thuật ngữ (glossary)**: bộ họp IT Nhật có sẵn (展開 → *chia sẻ* chứ không phải "triển khai", 工数 → *effort*, 検収 → *nghiệm thu*, ブリッジSE → *BrSE*…) cộng các bộ riêng theo dự án (`gốc = dịch | ghi chú`, nhập/xuất CSV từ Excel). Gemini vừa dịch đúng vừa **nghe đúng** các từ này hơn; dùng chung cho tóm tắt, biên bản và chế độ học.
 - **Đọc to bản dịch** bằng giọng bản xứ của Gemini (40 giọng tiếng Việt, 115 giọng tiếng Nhật…): lọc theo ngôn ngữ và giới tính, **nghe thử** từng giọng, nhãn **Gợi ý** cho giọng hợp đọc họp; hoặc chế độ **giữ giọng người nói**. Chọn được loa riêng.
 - **Âm lượng riêng** cho giọng đọc và tiếng gốc của tab; tự hạ tiếng gốc khi đang đọc bản dịch (không ảnh hưởng chất lượng dịch).
 - **Tóm tắt cuộc họp** tự cập nhật, xuất Markdown/HTML, tạo báo cáo tổng thể.

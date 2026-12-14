@@ -316,6 +316,20 @@ button.vm-play.busy .ic { animation: live 1s ease-in-out infinite; }
 .hist-empty { color: var(--muted); text-align: center; padding: 32px 16px; font-size: var(--t-sm); }
 .hist-sum { margin-top: 14px; border-top: 2px solid var(--bd); padding-top: 10px; }
 
+/* ── Bộ thuật ngữ ─────────────────────────────────────── */
+.gl { gap: 6px; }
+.gl-bar { display: flex; align-items: center; gap: 4px; }
+.gl-pick { flex: 1; min-width: 0; }
+.gl-text { font: 12.5px/1.6 Consolas, "Cascadia Code", ui-monospace, monospace; white-space: pre; overflow-x: auto; }
+.gl-text.hidden, .gl .mini.hidden { display: none; }
+.gl-foot { display: flex; align-items: center; gap: 4px; }
+.gl-status { flex: 1; min-width: 0; font-size: var(--t-xs); color: var(--muted); }
+.gl-status.warn { color: var(--warn); }
+.gl-hint { color: var(--faint); font-size: var(--t-xs); line-height: 1.45; }
+.gl-builtin.hidden { display: none; }
+.gl-details summary { cursor: pointer; font-size: var(--t-xs); color: var(--accent); margin: 2px 0 0 26px; }
+.gl-pre { margin: 6px 0 0; max-height: 180px; overflow: auto; padding: 8px 10px; background: var(--bg2); border: 1px solid var(--bd); border-radius: var(--r-sm); font: 11.5px/1.55 Consolas, "Cascadia Code", ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; }
+
 /* ── Thông báo cập nhật ───────────────────────────────── */
 .update-bar { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 8px 14px; background: var(--tint); border-bottom: 1px solid var(--tint-bd); font-size: var(--t-xs); }
 .update-bar.hidden { display: none; }
@@ -380,6 +394,7 @@ button.mini.disabled:hover { background: transparent; }
     <symbol id="i-pip" viewBox="0 0 24 24"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4" /> <rect width="10" height="7" x="12" y="13" rx="2" /></symbol>
     <symbol id="i-popout" viewBox="0 0 24 24"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /> <path d="m21 3-9 9" /> <path d="M15 3h6v6" /></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></symbol>
     <symbol id="i-tab" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M14 4v4" /> <path d="M18 4v4" /> <path d="M2 8h20" /></symbol>
@@ -594,9 +609,30 @@ button.mini.disabled:hover { background: transparent; }
       <div class="set-group">
         <h3 data-i18n="grp.translate">Dịch</h3>
         <label class="chk"><input id="keep-tech-terms" type="checkbox" checked /> <span data-i18n="settings.keepTechTerms">Giữ thuật ngữ IT bằng tiếng Anh (タイムアウト → timeout)</span></label>
+        <div class="fld gl">
+          <span data-i18n="settings.glossary">Bộ thuật ngữ (glossary)</span>
+          <div class="gl-bar">
+            <select id="gl-pick" class="gl-pick" data-i18n-title="settings.glossary"></select>
+            <button id="gl-new" class="mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="settings.glossaryNew">Bộ mới</span></button>
+            <button id="gl-rename" class="mini" type="button" data-i18n-title="settings.glossaryRename" aria-label="Đổi tên"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+            <button id="gl-del" class="mini" type="button" data-i18n-title="settings.glossaryDel" aria-label="Xoá bộ"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+          </div>
+          <textarea id="gl-text" class="gl-text" rows="6" spellcheck="false" data-i18n-ph="settings.glossaryPh"></textarea>
+          <div class="gl-foot">
+            <span id="gl-status" class="gl-status"></span>
+            <button id="gl-import" class="mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="settings.glossaryImport">Nhập CSV</span></button>
+            <button id="gl-export" class="mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="settings.glossaryExport">Xuất CSV</span></button>
+            <input id="gl-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden />
+          </div>
+          <small class="gl-hint" data-i18n="settings.glossaryHint">Mỗi dòng: từ gốc = cách dịch | ghi chú. Dán được từ Excel. Giúp Gemini nghe đúng và dịch thống nhất; dùng cả cho tóm tắt, biên bản, chế độ học.</small>
+          <div id="gl-builtin-wrap" class="gl-builtin">
+            <label class="chk"><input id="gl-builtin" type="checkbox" checked /> <span id="gl-builtin-lbl">Dùng bộ thuật ngữ họp IT Nhật có sẵn</span></label>
+            <details class="gl-details"><summary data-i18n="settings.glossaryBuiltinView">Xem danh sách</summary><pre id="gl-builtin-pre" class="gl-pre"></pre></details>
+          </div>
+        </div>
         <div class="fld">
-          <span data-i18n="settings.meetingContext">Ngữ cảnh / thuật ngữ cuộc họp (giúp dịch chuẩn hơn)</span>
-          <textarea id="meeting-context" rows="3" maxlength="1500" data-i18n-ph="settings.meetingContextPh"></textarea>
+          <span data-i18n="settings.meetingContext">Ngữ cảnh cuộc họp</span>
+          <textarea id="meeting-context" rows="2" maxlength="1500" data-i18n-ph="settings.meetingContextPh"></textarea>
         </div>
         <label class="chk"><input id="save-history" type="checkbox" /> <span data-i18n="settings.saveHistory">Tự lưu lịch sử phiên (xem lại / export)</span></label>
       </div>
