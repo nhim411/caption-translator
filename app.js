@@ -21935,6 +21935,17 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "update.available": "C\u00f3 b\u1ea3n m\u1edbi {v}",
+      "update.ready": "\u0110\u00e3 t\u1ea3i b\u1ea3n {v}, t\u1ea3i l\u1ea1i \u0111\u1ec3 d\u00f9ng",
+      "update.how": "C\u1eadp nh\u1eadt",
+      "update.reload": "T\u1ea3i l\u1ea1i",
+      "update.copied": "\u0110\u00e3 ch\u00e9p l\u1ec7nh c\u1eadp nh\u1eadt. M\u1edf PowerShell, d\u00e1n (Ctrl+V) r\u1ed3i Enter, sau \u0111\u00f3 b\u1ea5m T\u1ea3i l\u1ea1i \u1edf \u0111\u00e2y.",
+      "update.auto": "B\u1ea3n n\u00e0y c\u00e0i b\u1eb1ng script n\u00ean m\u00e1y c\u0169ng t\u1ef1 c\u1eadp nh\u1eadt m\u1ed7i ng\u00e0y l\u00fac 9:30.",
+      "update.migrate": "B\u1ea3n n\u00e0y \u0111ang c\u00e0i tay. Script c\u00e0i v\u00e0o th\u01b0 m\u1ee5c ri\u00eang n\u00ean Chrome coi l\u00e0 extension m\u1edbi: tr\u01b0\u1edbc khi chuy\u1ec3n, m\u1edf L\u1ecbch s\u1eed, b\u1ea5m n\u00fat Xu\u1ea5t to\u00e0n b\u1ed9; c\u00e0i xong d\u00f9ng n\u00fat Nh\u1eadp, d\u00e1n l\u1ea1i API key v\u00e0 g\u1ee1 b\u1ea3n c\u0169.",
+      "update.copyFail": "M\u1edf PowerShell, ch\u1ea1y l\u1ec7nh d\u01b0\u1edbi \u0111\u00e2y r\u1ed3i b\u1ea5m T\u1ea3i l\u1ea1i \u1edf \u0111\u00e2y:",
+      "update.notes": "Xem thay \u0111\u1ed5i",
+      "update.dismiss": "\u1ea8n th\u00f4ng b\u00e1o",
+      "update.reloadRunning": "\u0110ang d\u1ecbch. T\u1ea3i l\u1ea1i s\u1ebd d\u1eebng phi\u00ean hi\u1ec7n t\u1ea1i (transcript \u0111\u01b0\u1ee3c l\u01b0u v\u00e0o L\u1ecbch s\u1eed). Ti\u1ebfp t\u1ee5c?",
       "export.title": "T\u1ea3i transcript",
       "export.content": "N\u1ed9i dung",
       "export.format": "\u0110\u1ecbnh d\u1ea1ng",
@@ -22124,6 +22135,17 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "update.available": "New version {v} available",
+      "update.ready": "Version {v} downloaded, reload to use it",
+      "update.how": "Update",
+      "update.reload": "Reload",
+      "update.copied": "Update command copied. Open PowerShell, paste (Ctrl+V) and press Enter, then click Reload here.",
+      "update.auto": "This copy was installed with the script, so it also updates itself daily at 9:30.",
+      "update.migrate": "This copy was installed by hand. The script installs into its own folder, which Chrome treats as a new extension: first open History \u2192 Export all; after installing, Import it, paste your API key again and remove the old copy.",
+      "update.copyFail": "Open PowerShell, run the command below, then click Reload here:",
+      "update.notes": "What's new",
+      "update.dismiss": "Dismiss",
+      "update.reloadRunning": "Translation is running. Reloading stops this session (the transcript is saved to History). Continue?",
       "export.title": "Download transcript",
       "export.content": "Content",
       "export.format": "Format",
@@ -22313,6 +22335,17 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "update.available": "\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3 {v} \u304c\u3042\u308a\u307e\u3059",
+      "update.ready": "{v} \u3092\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u6e08\u307f\u3002\u518d\u8aad\u307f\u8fbc\u307f\u3067\u53cd\u6620",
+      "update.how": "\u66f4\u65b0",
+      "update.reload": "\u518d\u8aad\u307f\u8fbc\u307f",
+      "update.copied": "\u66f4\u65b0\u30b3\u30de\u30f3\u30c9\u3092\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f\u3002PowerShell \u306b\u8cbc\u308a\u4ed8\u3051\uff08Ctrl+V\uff09\u3066 Enter\u3001\u305d\u306e\u5f8c\u3053\u3053\u3067\u300c\u518d\u8aad\u307f\u8fbc\u307f\u300d\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+      "update.auto": "\u30b9\u30af\u30ea\u30d7\u30c8\u3067\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u3055\u308c\u3066\u3044\u308b\u305f\u3081\u3001\u6bce\u65e5 9:30 \u306b\u3082\u81ea\u52d5\u66f4\u65b0\u3055\u308c\u307e\u3059\u3002",
+      "update.migrate": "\u624b\u52d5\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u7248\u3067\u3059\u3002\u30b9\u30af\u30ea\u30d7\u30c8\u306f\u5c02\u7528\u30d5\u30a9\u30eb\u30c0\u30fc\u306b\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u3059\u308b\u305f\u3081\u3001Chrome \u3067\u306f\u5225\u306e\u62e1\u5f35\u6a5f\u80fd\u306b\u306a\u308a\u307e\u3059\u3002\u79fb\u884c\u524d\u306b\u300c\u5c65\u6b74 \u2192 \u3059\u3079\u3066\u66f8\u304d\u51fa\u3057\u300d\u3001\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u5f8c\u306b\u8aad\u307f\u8fbc\u307f\u3001API \u30ad\u30fc\u3092\u518d\u5165\u529b\u3057\u3066\u65e7\u7248\u3092\u524a\u9664\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+      "update.copyFail": "PowerShell \u3067\u6b21\u306e\u30b3\u30de\u30f3\u30c9\u3092\u5b9f\u884c\u3057\u3001\u3053\u3053\u3067\u300c\u518d\u8aad\u307f\u8fbc\u307f\u300d\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\uff1a",
+      "update.notes": "\u5909\u66f4\u70b9",
+      "update.dismiss": "\u9589\u3058\u308b",
+      "update.reloadRunning": "\u7ffb\u8a33\u4e2d\u3067\u3059\u3002\u518d\u8aad\u307f\u8fbc\u307f\u3059\u308b\u3068\u73fe\u5728\u306e\u30bb\u30c3\u30b7\u30e7\u30f3\u306f\u505c\u6b62\u3057\u307e\u3059\uff08\u6587\u5b57\u8d77\u3053\u3057\u306f\u5c65\u6b74\u306b\u4fdd\u5b58\u3055\u308c\u307e\u3059\uff09\u3002\u7d9a\u3051\u307e\u3059\u304b\uff1f",
       "export.title": "\u6587\u5b57\u8d77\u3053\u3057\u3092\u4fdd\u5b58",
       "export.content": "\u5185\u5bb9",
       "export.format": "\u5f62\u5f0f",
@@ -22622,6 +22655,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     theme: "auto",
     voiceByLang: {},
     exportPrefs: null,
+    updateDismissed: "",
     summaryView: "html"
     // hiển thị rolling: 'html' (landing-page iframe) | 'md' (markdown)
   };
@@ -24554,6 +24588,138 @@ html.js .reveal.in{opacity:1;transform:none}
   function _sessTitle(startedAt, langCode) {
     return `Transcript — ${_fmtDate(startedAt)} (${langName(langCode)})`;
   }
+  // <update-core>
+  var UPDATE_REPO = "nhim411/caption-translator";
+  var UPDATE_API = "https://api.github.com/repos/" + UPDATE_REPO + "/releases/latest";
+  var UPDATE_INSTALL_CMD = "irm https://raw.githubusercontent.com/" + UPDATE_REPO + "/main/scripts/install.ps1 | iex";
+  var UPDATE_CHECK_MS = 12 * 36e5;
+  var UPDATE_DISK_POLL_MS = 30 * 6e4;
+  function _verParts(v) {
+    return String(v || "").replace(/^v/i, "").split(".").map((x) => parseInt(x, 10) || 0);
+  }
+  function cmpVersion(a, b) {
+    const x = _verParts(a), y = _verParts(b);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      const d = (x[i] || 0) - (y[i] || 0);
+      if (d) return d > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+  // Release JSON của GitHub → {version, url}; bỏ draft/prerelease và tag không phải vX.Y.Z.
+  function parseRelease(rel) {
+    if (!rel || rel.draft || rel.prerelease) return null;
+    const m = /^v?(\d+\.\d+(?:\.\d+)?)$/.exec(String(rel.tag_name || ""));
+    if (!m) return null;
+    const url = /^https:\/\/github\.com\//.test(rel.html_url || "") ? rel.html_url : "";
+    return { version: m[1], url };
+  }
+  // running: bản đang chạy · disk: manifest trên đĩa (script đã chép bản mới) · latest: bản mới nhất trên GitHub.
+  function updateState({ running, disk, latest, dismissed }) {
+    if (disk && cmpVersion(disk, running) > 0) return "ready";
+    if (latest && cmpVersion(latest, running) > 0 && !(dismissed && cmpVersion(dismissed, latest) >= 0)) return "available";
+    return null;
+  }
+  // </update-core>
+  // ── Thông báo cập nhật (bản cài unpacked bằng scripts/install.ps1) ──
+  var _upd = { state: null, version: "", url: "" };
+  async function _diskVersion() {
+    try {
+      const r = await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" });
+      if (!r.ok) return null;
+      return (await r.json()).version || null;
+    } catch (_) {
+      return null;
+    }
+  }
+  async function _latestRelease() {
+    let cached = null;
+    try {
+      cached = (await chrome.storage.local.get("updateCheck")).updateCheck || null;
+    } catch (_) {
+    }
+    if (cached && Date.now() - cached.ts < UPDATE_CHECK_MS) return cached.rel;
+    try {
+      const r = await fetch(UPDATE_API, { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const rel = parseRelease(await r.json());
+      chrome.storage.local.set({ updateCheck: { ts: Date.now(), rel } });
+      return rel;
+    } catch (e) {
+      console.warn("[update] check failed", e);
+      return cached ? cached.rel : null;
+    }
+  }
+  async function _installedByScript() {
+    try {
+      const r = await fetch(chrome.runtime.getURL("install.json"), { cache: "no-store" });
+      return r.ok && (await r.json()).installer === "install.ps1";
+    } catch (_) {
+      return false;
+    }
+  }
+  async function _isUnpacked() {
+    try {
+      if (chrome.management && chrome.management.getSelf) return (await chrome.management.getSelf()).installType === "development";
+    } catch (_) {
+    }
+    return true;
+  }
+  function renderUpdateBar() {
+    const bar = $("update-bar");
+    if (!bar) return;
+    const { state, version } = _upd;
+    bar.classList.toggle("hidden", !state);
+    if (!state) return;
+    $("upd-text").textContent = t(state === "ready" ? "update.ready" : "update.available", { v: "v" + version });
+    $("upd-act").textContent = t(state === "ready" ? "update.reload" : "update.how");
+    $("upd-help").classList.add("hidden");
+  }
+  async function checkForUpdate() {
+    if (!(await _isUnpacked())) return;
+    const running = chrome.runtime.getManifest().version;
+    const [disk, rel] = await Promise.all([_diskVersion(), _latestRelease()]);
+    const state = updateState({ running, disk, latest: rel && rel.version, dismissed: S.updateDismissed });
+    _upd = { state, version: state === "ready" ? disk : rel ? rel.version : "", url: rel ? rel.url : "" };
+    renderUpdateBar();
+  }
+  async function _applyUpdate() {
+    if (running && !confirm(t("update.reloadRunning"))) return;
+    try {
+      await saveSession();
+    } catch (e) {
+      console.warn("[update] save before reload", e);
+    }
+    chrome.runtime.reload();
+  }
+  async function _showUpdateHelp() {
+    const help = $("upd-help");
+    $("upd-cmd").textContent = UPDATE_INSTALL_CMD;
+    const notes = $("upd-notes");
+    notes.classList.toggle("hidden", !_upd.url);
+    if (_upd.url) notes.href = _upd.url;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(UPDATE_INSTALL_CMD);
+      copied = true;
+    } catch (e) {
+      console.warn("[update] copy", e);
+    }
+    const scripted = await _installedByScript();
+    $("upd-msg").textContent = t(copied ? "update.copied" : "update.copyFail") + " " + t(scripted ? "update.auto" : "update.migrate");
+    help.classList.remove("hidden");
+  }
+  function wireUpdateBar() {
+    if (!$("update-bar")) return;
+    $("upd-act").addEventListener("click", () => _upd.state === "ready" ? _applyUpdate() : _showUpdateHelp());
+    $("upd-close").addEventListener("click", () => {
+      if (_upd.state === "available") save({ updateDismissed: _upd.version });
+      _upd = { ..._upd, state: null };
+      renderUpdateBar();
+    });
+    const run = () => checkForUpdate().catch((e) => console.warn("[update]", e));
+    run();
+    setInterval(run, UPDATE_DISK_POLL_MS);
+  }
   function download(name, text, mime) {
     const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -25616,6 +25782,7 @@ html.js .reveal.in{opacity:1;transform:none}
     const vsClose = $("vs-close");
     if (vsClose) vsClose.addEventListener("click", closeVoiceSheet);
     wireExportSheet();
+    wireUpdateBar();
     loadVoiceCatalog().then(() => {
       const v = voiceForLang(voiceLangKey(S.langCode));
       if (v && !sameVoice(v, S.geminiVoice) && !running) save({ geminiVoice: v });

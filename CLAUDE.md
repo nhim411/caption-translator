@@ -20,7 +20,7 @@ Chrome MV3 extension (side panel) dịch họp live bằng Gemini Live. Chỉ 3 
 
 ## Kiểm thử
 - API key: `.env` (`GEMINI_API_KEY=`, gitignored). Live API phải ghim `apiVersion: 'v1beta'` (SDK ≥3.8 mặc định v1 → 404).
-- `npm run test:live -- vi all ja-` (thêm `TAIL_SILENCE_MS=5000` để không cụt đuôi câu) · `npm run samples:ja` · `npm run test:learn` · `npm run test:voices` · `npm run test:export` · `npm run test:minutes` (Claude nếu `.env` có `ANTHROPIC_API_KEY`, không thì Gemini). Khối `// <minutes-core>` cũng phải thuần.
+- `npm run test:live -- vi all ja-` (thêm `TAIL_SILENCE_MS=5000` để không cụt đuôi câu) · `npm run samples:ja` · `npm run test:learn` · `npm run test:voices` · `npm run test:export` · `npm run test:update` · `npm run test:minutes` (Claude nếu `.env` có `ANTHROPIC_API_KEY`, không thì Gemini). Khối `// <minutes-core>` cũng phải thuần.
 - UI không cần Chrome thật: Playwright mở `file:///…/panel.html`, `addInitScript` giả `window.chrome` (storage.local get/set/remove, runtime, tabs, windows). Nạp caption mẫu qua `store.handoff = {caps:[{author,original,translated,lines:null,ts}], ts: Date.now()}` và URL `?popup=1&resume=1`. Đọc key trong trình duyệt bằng cách mở `file:///…/.env` (MCP Playwright không có `require`) — không đưa key vào lệnh.
 - Ảnh README: `docs/screenshots/*.png` chụp theo cách trên.
 
@@ -29,6 +29,8 @@ Chrome MV3 extension (side panel) dịch họp live bằng Gemini Live. Chỉ 3 
 - Hiện câu gốc không tốn thêm: Live trả cả input + output transcription.
 
 ## Git / phát hành
+- Cài cho người dùng: `scripts/install.ps1` (`irm …/main/scripts/install.ps1 | iex`) tải release mới nhất, kiểm `digest` SHA-256 **và chữ ký ECDSA** (`<zip>.sig`, khoá công khai nhúng trong script), zip phải đúng 5 file, giải nén vào `%LOCALAPPDATA%\CaptionTranslator\extension` (+ `install.json`, sao lưu `extension.bak`), lưu `update.ps1` (không bao giờ tự thay khi chạy `-Update`) và task `CaptionTranslatorUpdate` 9:30. Thông báo trong app: khối thuần `// <update-core>` (`tests/update.mjs`); "ready" = `manifest.json` trên đĩa mới hơn bản đang chạy → `chrome.runtime.reload()`.
+- **Ký release** (bắt buộc, không ký thì script từ chối cài): khoá riêng nằm trong kho khoá Windows của máy phát hành (`CaptionTranslatorRelease`, không xuất được). `git archive --format=zip -o caption-translator-vX.Y.Z.zip vX.Y.Z manifest.json panel.html app.js LICENSE NOTICE` → `powershell -File scripts/sign-release.ps1 -Zip <zip>` → `gh release create vX.Y.Z <zip> <zip>.sig`. Mất khoá: `-Init` tạo khoá mới, thay `$ReleasePublicKey` trong install.ps1, người dùng phải chạy lại lệnh cài.
 - Repo public `nhim411/caption-translator`. Commit bằng `nhim411 <27017970+nhim411@users.noreply.github.com>` (đã set local); trước khi push kiểm `gh auth status` active = nhim411. Không đưa email/thông tin công ty vào repo.
-- Mỗi phiên bản: bump `manifest.json` version, ghi `CHANGELOG.md`, tag `vX.Y.Z`, release kèm zip 5 file (manifest, panel.html, app.js, LICENSE, NOTICE).
+- Mỗi phiên bản: bump `manifest.json` version, ghi `CHANGELOG.md`, tag `vX.Y.Z`, release kèm zip 5 file (manifest, panel.html, app.js, LICENSE, NOTICE) **và file `.sig`** (xem dòng ký release).
 - `npm run backup` trước thay đổi lớn; rollback `git reset --hard <tag>` rồi Reload extension.

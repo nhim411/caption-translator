@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 — 2026-12-14
+- **Cài bằng một lệnh, tự cập nhật** (Windows): `irm https://raw.githubusercontent.com/nhim411/caption-translator/main/scripts/install.ps1 | iex` tải bản release mới nhất (kiểm mã SHA-256 và chữ ký ECDSA của tác giả, khoá ký không nằm trên GitHub), cài vào `%LOCALAPPDATA%\CaptionTranslator\extension` và đặt lịch tự cập nhật mỗi ngày (không cần quyền admin). Vẫn cần bật Developer mode và Load unpacked một lần.
+- **Thông báo phiên bản mới** trong app: "Có bản mới" (bấm Cập nhật để chép lệnh, xem thay đổi) hoặc "Đã tải bản …" (bấm Tải lại, lưu phiên trước khi tải lại). Bản cài tay được nhắc xuất Lịch sử trước khi chuyển sang bản cài bằng script.
+
 ## 0.11.0 — 2026-12-14
 - **Tải transcript nhiều tuỳ chọn**: ngăn mới (nút lưu ở thanh dưới, hoặc nút tải ở Lịch sử) cho chọn nội dung **Gốc + dịch / Chỉ bản dịch / Chỉ câu gốc** và định dạng **TXT, Markdown, HTML, SRT, VTT, CSV**; bật/tắt mốc thời gian, kèm tóm tắt (TXT/MD/HTML); xem trước trước khi tải; sao chép vào clipboard; nhớ lựa chọn lần sau. SRT/VTT dùng mốc thời gian từng câu (thời lượng ước tính) để làm phụ đề video; CSV có BOM để Excel đọc đúng tiếng Nhật/Việt.
 - Sửa: nút chính dạng nhỏ (Biên bản, Tạo tài liệu học) bị mất màu nhấn.

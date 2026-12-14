@@ -12,27 +12,56 @@ Dùng Google Gemini Live (Gemini 4 Live Translate). Tối ưu cho người Việ
 
 ## Làm được gì
 
-- **Dịch live trong ~2 giây** — nghe từ micro, một tab (Teams/Meet/Zoom trên web) hoặc toàn màn hình.
-- **Hiện câu gốc + bản dịch** — bật/tắt bằng nút **原 Gốc** bất cứ lúc nào, không tốn thêm lượt API.
-- **Giữ thuật ngữ IT bằng tiếng Anh** — タイムアウト → *timeout*, デプロイ → *deploy* thay vì dịch gượng.
-- **Đọc to bản dịch** bằng giọng Gemini, chọn được loa riêng.
+- **Dịch live trong ~2 giây**: nghe từ micro, một tab (Teams/Meet/Zoom trên web) hoặc âm thanh hệ thống.
+- **Hiện câu gốc + bản dịch**: bật/tắt bằng nút **原 Gốc** bất cứ lúc nào, không tốn thêm lượt API.
+- **Giữ thuật ngữ IT bằng tiếng Anh**: タイムアウト → *timeout*, デプロイ → *deploy* thay vì dịch gượng. Thêm tên người, dự án, thuật ngữ riêng trong **Cài đặt → Ngữ cảnh cuộc họp**.
+- **Đọc to bản dịch** bằng giọng bản xứ của Gemini (40 giọng tiếng Việt, 115 giọng tiếng Nhật…): lọc theo ngôn ngữ và giới tính, **nghe thử** từng giọng, nhãn **Gợi ý** cho giọng hợp đọc họp; hoặc chế độ **giữ giọng người nói**. Chọn được loa riêng.
+- **Âm lượng riêng** cho giọng đọc và tiếng gốc của tab; tự hạ tiếng gốc khi đang đọc bản dịch (không ảnh hưởng chất lượng dịch).
 - **Tóm tắt cuộc họp** tự cập nhật, xuất Markdown/HTML, tạo báo cáo tổng thể.
-- **📝 Biên bản họp song ngữ VI/JA** — quyết định, việc cần làm, vấn đề còn mở; mỗi ý dẫn về câu gốc; sao chép dạng email. Dùng Claude Haiku nếu bạn nhập Claude API key (tuỳ chọn, tính phí), không thì Gemini.
-- **Chế độ học tiếng Nhật 学** — furigana trên chữ Hán, bấm từ xem nghĩa và cấp JLPT, gợi ý từ vựng đáng học, lưu sổ từ và xuất sang Anki.
-- **Lịch sử phiên** — xem lại, xuất `.txt`/`.md`.
+- **Biên bản họp song ngữ VI/JA** theo mẫu 議事録: quyết định, việc cần làm, vấn đề còn mở; mỗi ý dẫn về câu gốc; sao chép dạng email. Dùng Claude Haiku nếu bạn nhập Claude API key (tuỳ chọn, tính phí), không thì Gemini.
+- **Chế độ học tiếng Nhật 学**: furigana trên chữ Hán, bấm từ xem nghĩa và cấp JLPT, gợi ý từ vựng đáng học, lưu sổ từ, xuất sang Anki và tạo tài liệu học HTML.
+- **Tải transcript**: chọn **Gốc + dịch / Chỉ bản dịch / Chỉ câu gốc**, định dạng **TXT, Markdown, HTML, SRT, VTT** (phụ đề video) hoặc **CSV** (Excel); kèm mốc thời gian và tóm tắt; xem trước rồi tải hoặc sao chép.
+- **Lịch sử phiên**: tự lưu mỗi 30 giây; xem lại transcript, tóm tắt, biên bản, tài liệu học; xuất/nhập toàn bộ để chuyển máy.
+- **Giao diện sáng / tối** (theo hệ thống hoặc chọn tay), áp dụng cả cửa sổ nổi.
+- **Báo phiên bản mới** và tự cập nhật khi cài bằng script (xem [Cài đặt](#cài-đặt)).
 
 <p align="center">
   <img src="docs/screenshots/04-wide-summary.png" width="760" alt="Mở trong tab riêng: caption bên trái, tóm tắt bên phải" />
   <br /><sub>Mở trong tab riêng: caption bên trái, tóm tắt bên phải.</sub>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/05-voices.png" width="300" alt="Chọn giọng đọc bản xứ, nghe thử, giao diện sáng" />
+  &nbsp;
+  <img src="docs/screenshots/06-export.png" width="300" alt="Tải transcript: chọn nội dung, định dạng, xem trước" />
+  <br /><sub>Chọn giọng đọc bản xứ và nghe thử (giao diện sáng) · Tải transcript nhiều định dạng.</sub>
+</p>
+
 ## Cài đặt
 
 Bạn cần Chrome 116 trở lên và một **Gemini API key** (miễn phí tại [aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 
-1. Tải repo về: **Code → Download ZIP** rồi giải nén (hoặc `git clone`).
+### Cách 1 — script, tự cập nhật (Windows, khuyên dùng)
+
+1. Mở **PowerShell** (không cần quyền admin) và chạy:
+   ```powershell
+   irm https://raw.githubusercontent.com/nhim411/caption-translator/main/scripts/install.ps1 | iex
+   ```
+   Script tải bản release mới nhất, kiểm tra mã SHA-256 do GitHub công bố và **chữ ký số của tác giả** (khoá ký không nằm trên GitHub; sai chữ ký là không cài), giải nén vào `%LOCALAPPDATA%\CaptionTranslator\extension` và đặt lịch tự cập nhật mỗi ngày lúc 9:30 (Task Scheduler, tài khoản hiện tại). Đường dẫn thư mục được chép sẵn vào clipboard.
+2. Mở `chrome://extensions`, bật **Developer mode** (góc phải).
+3. Bấm **Load unpacked**, dán đường dẫn vừa chép và chọn thư mục đó. Chỉ làm một lần.
+
+Khi có bản mới, máy tự tải về; extension hiện thông báo **Đã tải bản …** → bấm **Tải lại**. Muốn cập nhật ngay thì chạy lại lệnh trên. Gỡ: `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nhim411/caption-translator/main/scripts/install.ps1))) -Uninstall` (xoá thư mục và tác vụ `CaptionTranslatorUpdate`), rồi Remove extension trong Chrome.
+
+> Đang dùng bản cài tay ở thư mục khác? Chrome đặt ID extension theo thư mục, nên bản cài bằng script là một extension mới. Trước khi chuyển: **Lịch sử → Xuất toàn bộ**; cài xong thì **Nhập**, dán lại API key và gỡ bản cũ.
+
+### Cách 2 — cài tay
+
+1. Tải `caption-translator-vX.Y.Z.zip` ở [Releases](https://github.com/nhim411/caption-translator/releases/latest) rồi giải nén (hoặc `git clone`).
 2. Mở `chrome://extensions`, bật **Developer mode** (góc phải).
 3. Bấm **Load unpacked** và chọn thư mục vừa giải nén.
+
+Bản cài tay cũng được báo khi có phiên bản mới, nhưng phải tự tải và giải nén đè lên rồi bấm Reload.
 
 Ghim biểu tượng extension lên thanh công cụ để mở nhanh.
 
@@ -43,15 +72,16 @@ Ghim biểu tượng extension lên thanh công cụ để mở nhanh.
 1. **Chuột phải** biểu tượng extension → **Open side panel**.
 2. Bấm **Mở cài đặt**, dán API key. Chỉ làm một lần.
 3. Chọn **ngôn ngữ đích** (lá cờ) và **nơi nghe tiếng**:
-   - **Micro** — họp trực tiếp trong phòng.
-   - **Tab** hoặc **Toàn màn hình** — họp online; khi Chrome hỏi, tick **"Chia sẻ âm thanh"**.
+   - **Micro**: họp trực tiếp trong phòng.
+   - **Tab trình duyệt** hoặc **Âm thanh hệ thống**: họp online; khi Chrome hỏi, tick **"Chia sẻ âm thanh"**.
 4. Bấm **Bắt đầu**. Thanh xanh dưới nút cho biết đang thu được tiếng.
 
 **Mẹo**
 
-- Nút ⧉ ở góc trên mở tab riêng rộng hơn; nút 📌 mở cửa sổ nổi luôn hiện trên các app khác.
+- Nút **mở tab riêng** ở góc trên cho màn hình rộng hơn; nút **cửa sổ nổi** (PiP) luôn hiện trên các app khác.
+- Bấm biểu tượng **loa** để bật đọc bản dịch, chỉnh âm lượng và chọn giọng.
 - Bật **学 Học** khi muốn học từ vựng; tắt đi khi chỉ cần dịch.
-- Trong ⚙️ Cài đặt có thể đổi kiểu hiển thị (xếp chồng, 2 cột, 2 luồng) và cỡ chữ.
+- Trong **Cài đặt** có thể đổi kiểu hiển thị (xếp chồng, 2 cột, 2 luồng), cỡ chữ và giao diện sáng/tối.
 
 <br clear="right" />
 
@@ -64,7 +94,7 @@ Bấm **学 Học**, mỗi câu tiếng Nhật đã nói xong sẽ có:
 | **Furigana** | Cách đọc hiện nhỏ trên chữ Hán: ご<ruby>報告<rt>ほうこく</rt></ruby>します |
 | **Bấm vào từ** | Thẻ nghĩa: cách đọc, nghĩa tiếng Việt theo ngữ cảnh, cấp JLPT, nút *Lưu vào sổ từ* |
 | **Từ đáng học** | 1–3 từ hoặc mẫu câu mỗi câu, ưu tiên N3 trở lên và kính ngữ |
-| **📒 Sổ từ** | Xem lại sau buổi họp, xuất CSV để nhập vào Anki (kèm câu ví dụ gốc); bấm **Tạo tài liệu học** để tải file HTML gồm từ vựng theo JLPT, ngữ pháp và transcript có furigana |
+| **Sổ từ** | Xem lại sau buổi họp, xuất CSV để nhập vào Anki (kèm câu ví dụ gốc); bấm **Tạo tài liệu học** để tải file HTML gồm từ vựng theo JLPT, ngữ pháp và transcript có furigana |
 
 ## Chi phí và giới hạn miễn phí
 
@@ -84,12 +114,13 @@ Hiện câu gốc **không** tốn thêm: Gemini Live trả cả câu gốc lẫ
 - API key chỉ lưu trong bộ nhớ của extension trên máy bạn.
 - Âm thanh được gửi thẳng tới Google Gemini để dịch; extension không có máy chủ riêng.
 - Lịch sử phiên và sổ từ lưu cục bộ, chỉ rời máy khi bạn tự xuất file.
+- Bản cài unpacked hỏi `api.github.com` tối đa 2 lần/ngày để biết có phiên bản mới không (không gửi dữ liệu nào của bạn).
 
 ## Giới hạn đã biết
 
 - Phải mở side panel thủ công (chuột phải biểu tượng) vì bản này không có service worker.
 - Lần đầu dùng micro có thể cần cấp quyền trong cài đặt trang của Chrome.
-- Chọn "cửa sổ một ứng dụng" khi chia sẻ có thể không kèm âm thanh — hãy chọn Tab hoặc Toàn màn hình.
+- Chọn "cửa sổ một ứng dụng" khi chia sẻ có thể không kèm âm thanh — hãy chọn Tab trình duyệt hoặc Âm thanh hệ thống.
 - Đóng side panel là dừng dịch.
 
 ## Dành cho nhà phát triển
@@ -108,6 +139,9 @@ cp .env.example .env              # điền GEMINI_API_KEY (file .env không đ�
 npm run samples:ja                # tạo audio họp tiếng Nhật mẫu bằng Gemini TTS
 npm run test:live -- vi all ja-   # so sánh các model dịch: độ trễ + bản dịch
 npm run test:learn                # kiểm tra furigana / nghĩa từ của chế độ học
+npm run test:voices               # xếp hạng giọng đọc (khối voice-core)
+npm run test:export               # dựng transcript TXT/MD/HTML/SRT/VTT/CSV
+npm run test:update               # so phiên bản / thông báo cập nhật
 npm run backup                    # commit + tag + zip trước khi sửa lớn
 ```
 

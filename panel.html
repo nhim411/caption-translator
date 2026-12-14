@@ -316,6 +316,18 @@ button.vm-play.busy .ic { animation: live 1s ease-in-out infinite; }
 .hist-empty { color: var(--muted); text-align: center; padding: 32px 16px; font-size: var(--t-sm); }
 .hist-sum { margin-top: 14px; border-top: 2px solid var(--bd); padding-top: 10px; }
 
+/* ── Thông báo cập nhật ───────────────────────────────── */
+.update-bar { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 8px 14px; background: var(--tint); border-bottom: 1px solid var(--tint-bd); font-size: var(--t-xs); }
+.update-bar.hidden { display: none; }
+.upd-row { display: flex; align-items: center; gap: 8px; }
+.upd-row > .ic { color: var(--accent); flex: 0 0 auto; }
+.upd-text { flex: 1; min-width: 0; color: var(--fg); font-weight: 600; }
+.upd-help { display: flex; flex-direction: column; gap: 6px; color: var(--muted); line-height: 1.5; }
+.upd-help.hidden { display: none; }
+.upd-cmd { display: block; padding: 6px 8px; border-radius: var(--r-sm); background: var(--bg2); border: 1px solid var(--bd); color: var(--fg); font: 11px/1.5 Consolas, "Cascadia Code", ui-monospace, monospace; word-break: break-all; user-select: all; }
+.upd-notes { color: var(--accent); align-self: flex-start; }
+.upd-notes.hidden { display: none; }
+
 /* ── Tải transcript ───────────────────────────────────── */
 .ex-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px; overflow-y: auto; }
 .ex-group { display: flex; flex-direction: column; gap: 6px; }
@@ -420,6 +432,19 @@ button.mini.disabled:hover { background: transparent; }
       <svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>
     </button>
   </header>
+  <div id="update-bar" class="update-bar hidden" role="status">
+    <div class="upd-row">
+      <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+      <span id="upd-text" class="upd-text"></span>
+      <button id="upd-act" class="mini primary-mini" type="button"></button>
+      <button id="upd-close" class="mini" type="button" data-i18n-title="update.dismiss" aria-label="Ẩn thông báo"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="upd-help" class="upd-help hidden">
+      <span id="upd-msg"></span>
+      <code id="upd-cmd" class="upd-cmd"></code>
+      <a id="upd-notes" class="upd-notes hidden" target="_blank" rel="noopener noreferrer" data-i18n="update.notes">Xem thay đổi</a>
+    </div>
+  </div>
 
   <!-- Màn hình chính: dịch sang đâu, nghe từ đâu, bắt đầu -->
   <section class="controls">
