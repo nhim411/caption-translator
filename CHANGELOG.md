@@ -1,6 +1,6 @@
 # Changelog
 
-## Chưa phát hành
+## 0.14.1 — 2026-12-16
 - Sửa: biên bản mở từ Lịch sử — các nút trên thanh đầu trang (日本語 / Tiếng Việt / Sao chép / In) không hoạt động vì trang mở bằng blob URL của extension bị chặn script. Biên bản và tài liệu học giờ mở trong trang xem riêng của extension, mọi nút chạy bình thường; file biên bản tải về vẫn như cũ.
 
 ## 0.14.0 — 2026-12-14
