@@ -347,6 +347,7 @@ button.vm-play.busy .ic { animation: live 1s ease-in-out infinite; }
 .ex-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px; overflow-y: auto; }
 .ex-group { display: flex; flex-direction: column; gap: 6px; }
 .ex-grow { flex: 1; min-height: 160px; }
+.ex-preview.ex-preview-page { width: 100%; padding: 0; background: #fff; min-height: 260px; }
 .ex-lbl { font-size: var(--t-xs); font-weight: 600; color: var(--muted); letter-spacing: .02em; }
 .ex-note { font-size: var(--t-xs); color: var(--faint); line-height: 1.45; }
 .ex-checks { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
@@ -792,6 +793,7 @@ button.mini.disabled:hover { background: transparent; }
       <div id="ex-prev-wrap" class="ex-group ex-grow">
         <div class="ex-lbl" data-i18n="export.preview">Xem trước</div>
         <pre id="ex-preview" class="ex-preview" tabindex="0"></pre>
+        <iframe id="ex-preview-page" class="ex-preview ex-preview-page hidden" sandbox="allow-same-origin" data-i18n-title="export.preview" title="Xem trước"></iframe>
       </div>
     </div>
     <div class="ex-foot">

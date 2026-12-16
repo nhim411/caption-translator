@@ -21985,6 +21985,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.metaShots": "{n} c\u00e2u \u00b7 {m} \u1ea3nh \u00b7 {file}",
+      "export.note.zip": "C\u00f3 \u1ea3nh n\u00ean t\u1ea3i v\u1ec1 file .zip: transcript + th\u01b0 m\u1ee5c images. Mu\u1ed1n m\u1ed9t file duy nh\u1ea5t c\u00f3 s\u1eb5n \u1ea3nh, ch\u1ecdn HTML.",
       "settings.shotDescribe": "T\u1ef1 \u0111\u1ecdc n\u1ed9i dung \u1ea3nh ch\u1ee5p m\u00e0n h\u00ecnh b\u1eb1ng Gemini (m\u1ed7i \u1ea3nh 1 l\u01b0\u1ee3t g\u1ecdi API)",
       "shot.btn": "Ch\u1ee5p m\u00e0n h\u00ecnh (Alt+S)",
       "shot.label": "\u1ea2nh",
@@ -22246,6 +22248,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.metaShots": "{n} lines \u00b7 {m} images \u00b7 {file}",
+      "export.note.zip": "With images this downloads a .zip: transcript + images folder. For a single file with images inside, choose HTML.",
       "settings.shotDescribe": "Read screenshots with Gemini automatically (1 API call per image)",
       "shot.btn": "Screenshot (Alt+S)",
       "shot.label": "Image",
@@ -22507,6 +22511,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "export.metaShots": "{n} \u884c \u00b7 \u753b\u50cf {m} \u679a \u00b7 {file}",
+      "export.note.zip": "\u753b\u50cf\u304c\u3042\u308b\u305f\u3081 .zip\uff08\u6587\u5b57\u8d77\u3053\u3057\uff0bimages \u30d5\u30a9\u30eb\u30c0\u30fc\uff09\u3067\u4fdd\u5b58\u3057\u307e\u3059\u3002\u753b\u50cf\u5165\u308a\u306e1\u30d5\u30a1\u30a4\u30eb\u306b\u3059\u308b\u306b\u306f HTML \u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002",
       "settings.shotDescribe": "\u30b9\u30af\u30ea\u30fc\u30f3\u30b7\u30e7\u30c3\u30c8\u306e\u5185\u5bb9\u3092 Gemini \u3067\u81ea\u52d5\u8aad\u307f\u53d6\u308a\uff081\u679a\u306b\u3064\u304d API 1\u56de\uff09",
       "shot.btn": "\u30b9\u30af\u30ea\u30fc\u30f3\u30b7\u30e7\u30c3\u30c8 (Alt+S)",
       "shot.label": "\u753b\u50cf",
@@ -24880,6 +24886,62 @@ html.js .reveal.in{opacity:1;transform:none}
   function _shotLabel(o, s) {
     return `${o.labels && o.labels.shot || "Image"} ${s.ts || ""}`.trim();
   }
+  function _okShots(c) {
+    return (c.shots || []).filter((s) => s && shotUrlOk(s.url));
+  }
+  function _shotFile(n, s) {
+    const ext = /^data:image\/(\w+)/.exec(s.url)[1].replace("jpeg", "jpg");
+    const ts = String(s.ts || "").replace(/\D/g, "");
+    return `images/${String(n).padStart(2, "0")}${ts ? "-" + ts : ""}.${ext}`;
+  }
+  // Ảnh đi kèm TXT/MD trong file .zip — cùng thứ tự, cùng tên với buildTranscript({shotFiles: true}).
+  function exportShotFiles(caps) {
+    return caps.flatMap(_okShots).map((s, i) => ({ name: _shotFile(i + 1, s), url: s.url }));
+  }
+  function crc32(data) {
+    let c = -1;
+    for (let i = 0; i < data.length; i++) {
+      c ^= data[i];
+      for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0);
+    }
+    return (c ^ -1) >>> 0;
+  }
+  // ZIP không nén (JPEG đã nén sẵn). files: [{name, data: Uint8Array}] → Uint8Array
+  function zipStore(files, date = new Date()) {
+    const time = date.getHours() << 11 | date.getMinutes() << 5 | date.getSeconds() >> 1;
+    const day = date.getFullYear() - 1980 << 9 | date.getMonth() + 1 << 5 | date.getDate();
+    const list = files.map((f) => ({ name: new TextEncoder().encode(f.name), data: f.data, crc: crc32(f.data) }));
+    const out = new Uint8Array(list.reduce((n, f) => n + 76 + 2 * f.name.length + f.data.length, 22));
+    const dv = new DataView(out.buffer);
+    let p = 0;
+    const put = (...fields) => {
+      for (const [size, v] of fields) {
+        if (size === 2) dv.setUint16(p, v, true);
+        else dv.setUint32(p, v, true);
+        p += size;
+      }
+    };
+    const raw = (bytes) => {
+      out.set(bytes, p);
+      p += bytes.length;
+    };
+    // phần chung của local/central header; cờ 0x800 = tên file UTF-8
+    const meta = (f) => [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, f.crc], [4, f.data.length], [4, f.data.length], [2, f.name.length], [2, 0]];
+    const offs = list.map((f) => {
+      const at = p;
+      put([4, 0x04034b50], ...meta(f));
+      raw(f.name);
+      raw(f.data);
+      return at;
+    });
+    const start = p;
+    list.forEach((f, i) => {
+      put([4, 0x02014b50], [2, 20], ...meta(f), [2, 0], [2, 0], [2, 0], [4, 0], [4, offs[i]]);
+      raw(f.name);
+    });
+    put([4, 0x06054b50], [2, 0], [2, 0], [2, list.length], [2, list.length], [4, p - start], [4, start], [2, 0]);
+    return out;
+  }
   function _csvCell(x) {
     const s = String(x || "");
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -24894,7 +24956,7 @@ html.js .reveal.in{opacity:1;transform:none}
       const pad = " ".repeat(head.length);
       if (x.o && x.t) out.push(head + x.o, pad + x.t);
       else if (x.o || x.t) out.push(head + (x.o || x.t));
-      for (const s of sh) out.push(head + `[${_shotLabel(o, s)}]` + (s.note ? " " + s.note : ""));
+      for (const s of sh) out.push(head + `[${_shotLabel(o, s)}${s.file ? ": " + s.file : ""}]` + (s.note ? " " + s.note : ""));
       out.push("");
     }
     if (o.summaryMd) out.push(`==== ${o.labels.summary} ====`, "", _plainMd(o.summaryMd).trim(), "");
@@ -24907,7 +24969,11 @@ html.js .reveal.in{opacity:1;transform:none}
       const head = o.timestamps && c.ts ? `\`${c.ts}\` ` : "";
       if (x.o && x.t) out.push(`${head}**${br(x.o)}**  `, br(x.t), "");
       else if (x.o || x.t) out.push(head + br(x.o || x.t), "");
-      for (const s of sh) out.push(`![${_shotLabel(o, s)}](${s.url})`, ...s.note ? [`*${s.note.replace(/\*/g, "\\*")}*`] : [], "");
+      for (const s of sh) {
+        const note = s.note ? `*${s.note.replace(/\*/g, "\\*")}*` : "";
+        if (s.file) out.push(`![${_shotLabel(o, s)}](${s.file})`, ...note ? ["", note] : [], "");
+        else out.push(`[${_shotLabel(o, s)}]${note ? " " + note : ""}`, "");
+      }
     }
     if (o.summaryMd) out.push("---", "", `## ${o.labels.summary}`, "", o.summaryMd.trim(), "");
     return out.join("\n");
@@ -24946,9 +25012,10 @@ html.js .reveal.in{opacity:1;transform:none}
     if (EXPORT_SUMMARY_FORMATS.indexOf(o.format) < 0) o.summaryMd = "";
     const withShots = o.shots !== false && EXPORT_SHOT_FORMATS.indexOf(o.format) >= 0;
     const items = [];
+    let nShot = 0;
     caps.forEach((c, i) => {
       const x = _pickText(c, o.content);
-      const sh = withShots ? (c.shots || []).filter((s) => s && shotUrlOk(s.url)) : [];
+      const sh = withShots ? _okShots(c).map((s) => o.shotFiles ? { ...s, file: _shotFile(++nShot, s) } : s) : [];
       if (x || sh.length) items.push({ c, x: x || { o: "", t: "" }, i, sh });
     });
     if (o.format === "md") return _md(items, o);
@@ -24959,8 +25026,8 @@ html.js .reveal.in{opacity:1;transform:none}
     if (o.format === "vtt") return "WEBVTT\n\n" + _cues(items, timeline(caps, keep), ".").map((q) => `${q.head}\n${q.text}`).join("\n\n") + "\n";
     return _txt(items, o);
   }
-  function exportFileName(stamp, content, format) {
-    return `transcript-${stamp}-${EXPORT_CONTENT_SLUG[content] || "song-ngu"}.${(EXPORT_FORMATS[format] || EXPORT_FORMATS.txt).ext}`;
+  function exportFileName(stamp, content, format, zip) {
+    return `transcript-${stamp}-${EXPORT_CONTENT_SLUG[content] || "song-ngu"}.${zip ? "zip" : (EXPORT_FORMATS[format] || EXPORT_FORMATS.txt).ext}`;
   }
   // </export-core>
   // ── Ngăn tải transcript: chọn nội dung + định dạng, xem trước, nhớ lựa chọn ──
@@ -25018,16 +25085,31 @@ html.js .reveal.in{opacity:1;transform:none}
     const canSum = !!_exSrc.summaryMd && EXPORT_SUMMARY_FORMATS.indexOf(p.format) >= 0;
     $("ex-sum-wrap").classList.toggle("hidden", !canSum);
     $("ex-sum").checked = p.summary;
-    const canShots = _exSrc.caps.some((c) => c.shots && c.shots.length) && EXPORT_SHOT_FORMATS.indexOf(p.format) >= 0;
+    const canShots = EXPORT_SHOT_FORMATS.indexOf(p.format) >= 0 && _exSrc.caps.some((c) => _okShots(c).length);
     $("ex-shots-wrap").classList.toggle("hidden", !canShots);
     $("ex-shots").checked = p.shots;
-    const opts = _exOpts();
-    const text = buildTranscript(_exSrc.caps, opts);
-    const shown = p.format === "html" ? text.replace(/<style>[\s\S]*?<\/style>/, "<style>…</style>") : text.replace(/^﻿/, "");
+    const m = canShots && p.shots ? exportShotFiles(_exSrc.caps).length : 0;
+    const zip = _exZip();
+    if (zip) $("ex-fmt-note").textContent = t("export.note.zip");
+    const isHtml = p.format === "html";
+    const text = buildTranscript(_exSrc.caps, { ..._exOpts(), shotFiles: zip });
+    $("ex-preview").classList.toggle("hidden", isHtml);
+    $("ex-preview-page").classList.toggle("hidden", !isHtml);
+    $("ex-preview-page").srcdoc = isHtml ? text : "";
+    const shown = isHtml ? "" : text.replace(/^﻿/, "");
     $("ex-preview").textContent = shown.length > EXPORT_PREVIEW_CHARS ? shown.slice(0, EXPORT_PREVIEW_CHARS) + "\n…" : shown;
     const n = _exSrc.caps.filter((c) => _pickText(c, p.content)).length;
-    $("ex-meta").textContent = t("export.meta", { n, file: exportFileName(_exSrc.stamp, p.content, p.format) });
-    $("ex-go").disabled = n === 0;
+    const file = exportFileName(_exSrc.stamp, p.content, p.format, zip);
+    $("ex-meta").textContent = m ? t("export.metaShots", { n, m, file }) : t("export.meta", { n, file });
+    $("ex-go").disabled = n + m === 0;
+  }
+  // TXT/MD không nhúng được ảnh → có ảnh thì tải .zip (transcript + images/). HTML nhúng ảnh ngay trong file.
+  function _exZip() {
+    const p = _exPrefs();
+    return (p.format === "txt" || p.format === "md") && p.shots && exportShotFiles(_exSrc.caps).length > 0;
+  }
+  function _dataUrlBytes(url) {
+    return Uint8Array.from(atob(url.slice(url.indexOf(",") + 1)), (ch) => ch.charCodeAt(0));
   }
   function openExportSheet(src) {
     if (!src || !src.caps || !src.caps.length) {
@@ -25043,6 +25125,7 @@ html.js .reveal.in{opacity:1;transform:none}
   }
   function closeExportSheet() {
     $("export-sheet").classList.add("hidden");
+    $("ex-preview-page").srcdoc = "";
     _exAiReset();
     _exSrc = null;
   }
@@ -25052,13 +25135,33 @@ html.js .reveal.in{opacity:1;transform:none}
   function exportSheetDownload() {
     if (!_exSrc) return;
     const p = _exPrefs();
-    download(exportFileName(_exSrc.stamp, p.content, p.format), _exText(), EXPORT_FORMATS[p.format].mime);
+    const name = exportFileName(_exSrc.stamp, p.content, p.format);
+    if (!_exZip()) return download(name, _exText(), EXPORT_FORMATS[p.format].mime);
+    try {
+      const text = buildTranscript(_exSrc.caps, { ..._exOpts(), shotFiles: true });
+      const files = exportShotFiles(_exSrc.caps).map((f) => ({ name: f.name, data: _dataUrlBytes(f.url) }));
+      const zip = zipStore([{ name, data: new TextEncoder().encode(text) }, ...files]);
+      download(exportFileName(_exSrc.stamp, p.content, p.format, true), zip, "application/zip");
+    } catch (e) {
+      console.warn("[export] zip", e);
+      _exAiStatus(_exAiErr(e && e.message || e), true);
+    }
+  }
+  // HTML: chép dạng trang (dán vào Word, Docs, mail… có cả ảnh) kèm bản chữ thuần cho ô chỉ nhận text.
+  function _exCopy() {
+    const text = _exText().replace(/^﻿/, "");
+    if (_exPrefs().format !== "html" || !window.ClipboardItem) return navigator.clipboard.writeText(text);
+    const plain = buildTranscript(_exSrc.caps, { ..._exOpts(), format: "txt" });
+    return navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([text], { type: "text/html" }),
+      "text/plain": new Blob([plain], { type: "text/plain" })
+    })]);
   }
   async function exportSheetCopy() {
     if (!_exSrc) return;
     const btn = $("ex-copy");
     try {
-      await navigator.clipboard.writeText(_exText().replace(/^﻿/, ""));
+      await _exCopy();
       btn.textContent = t("export.copied");
     } catch (e) {
       console.warn("[export] copy", e);

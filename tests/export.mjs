@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const src = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 const m = src.match(/\/\/ <export-core>([\s\S]*?)\/\/ <\/export-core>/);
 if (!m) { console.error('export-core block not found in app.js'); process.exit(1); }
-const core = new Function(`${m[1]}; return { buildTranscript, timeline, clockToSec, fmtCueTime, EXPORT_FORMATS };`)();
+const core = new Function(`${m[1]}; return { buildTranscript, timeline, clockToSec, fmtCueTime, EXPORT_FORMATS, exportShotFiles, exportFileName, zipStore, crc32 };`)();
 
 const caps = [
   { o: '来週の定例会議で相談させてください。', t: 'Cho phép tôi thảo luận ở cuộc họp định kỳ tuần sau.', ts: '10:02:11' },
@@ -111,8 +111,26 @@ const txtS = sb({ format: 'txt' });
 assert.match(txtS, /\[10:05:10\] \[Ảnh 10:05:10\] Slide: Lịch nghiệm thu 12\/20/);
 assert.ok(!txtS.includes('xấu'), 'ảnh URL không hợp lệ bị bỏ');
 const mdS = sb({ format: 'md' });
-assert.ok(mdS.includes(`![Ảnh 10:05:10](${IMG})`));
-assert.match(mdS, /\*Slide: Lịch nghiệm thu 12\/20\*/);
+assert.ok(!mdS.includes('base64'), 'MD không nhúng base64 (Notion/GitHub/VS Code không hiện)');
+assert.match(mdS, /\[Ảnh 10:05:10\].*Slide: Lịch nghiệm thu 12\/20/);
+// shotFiles: TXT/MD trỏ tới file trong images/, trùng tên với exportShotFiles
+const files = core.exportShotFiles(sc);
+assert.deepEqual(files, [{ name: 'images/01-100510.jpg', url: IMG }]);
+assert.ok(sb({ format: 'md', shotFiles: true }).includes('![Ảnh 10:05:10](images/01-100510.jpg)'));
+assert.match(sb({ format: 'md', shotFiles: true }), /\*Slide: Lịch nghiệm thu 12\/20\*/);
+assert.match(sb({ format: 'txt', shotFiles: true }), /\[Ảnh 10:05:10: images\/01-100510\.jpg\] Slide/);
+assert.equal(core.exportFileName('S', 'both', 'md', true), 'transcript-S-song-ngu.zip');
+assert.equal(core.exportFileName('S', 'both', 'md'), 'transcript-S-song-ngu.md');
+// zipStore: CRC chuẩn, chữ ký local/central/end đúng chỗ
+assert.equal(core.crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+const enc = new TextEncoder();
+const zip = core.zipStore([{ name: 'biên-bản.md', data: enc.encode('xin chào') }, { name: 'images/01.jpg', data: new Uint8Array([255, 216, 0, 1]) }], new Date(2026, 11, 16, 10, 5, 10));
+const dv = new DataView(zip.buffer);
+assert.equal(dv.getUint32(0, true), 0x04034b50);
+const end = zip.length - 22;
+assert.equal(dv.getUint32(end, true), 0x06054b50);
+assert.equal(dv.getUint16(end + 10, true), 2);
+assert.equal(dv.getUint32(dv.getUint32(end + 16, true), true), 0x02014b50);
 const htmlS = sb({ format: 'html' });
 assert.ok(htmlS.includes(`<img src="${IMG}"`));
 assert.match(htmlS, /<figcaption>[^<]*10:05:10[^<]*Slide: Lịch nghiệm thu/);
