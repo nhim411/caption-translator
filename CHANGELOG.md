@@ -1,7 +1,7 @@
 # Changelog
 
 ## Chưa phát hành
-- **Chụp màn hình vào transcript** (nút camera ở thanh dưới hoặc **Alt+S**, khi đang thu Màn hình hoặc Tab có hình): ảnh thành một mục riêng đúng thời điểm trong transcript, bấm để xem lớn, xoá được. Gemini tự **đọc nội dung ảnh** (tiêu đề slide, ngày, con số, người phụ trách) thành chú thích, có thể đọc lại; chú thích được dùng trong tóm tắt và biên bản. Tối đa 80 ảnh/phiên, ảnh lưu cùng phiên trong Lịch sử.
+- **Chụp màn hình vào transcript** (nút camera ở thanh dưới hoặc **Alt+S**, khi đang thu Màn hình hoặc Tab có hình): ảnh thành một mục riêng đúng thời điểm trong transcript, bấm để xem lớn, xoá được. Bật "Đọc nội dung ảnh chụp bằng AI" trong Cài đặt (mặc định tắt) để Gemini tự **đọc nội dung ảnh** (tiêu đề slide, ngày, con số, người phụ trách) thành chú thích, hoặc bấm "Đọc nội dung bằng AI" khi xem ảnh; chú thích được dùng trong tóm tắt và biên bản. Tối đa 80 ảnh/phiên, ảnh lưu cùng phiên trong Lịch sử, bấm ảnh trong Lịch sử để xem lớn.
 - Tải transcript **HTML / Markdown kèm ảnh** và chú thích; TXT ghi dòng `[Ảnh 10:05] chú thích`; bật/tắt bằng "Kèm ảnh chụp". Phụ lục biên bản có ảnh.
 
 ## 0.14.1 — 2026-12-16

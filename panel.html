@@ -396,7 +396,7 @@ button.vm-play.busy .ic { animation: live 1s ease-in-out infinite; }
 .shot-note { margin-top: 3px; font-size: var(--t-sm); color: var(--muted); line-height: 1.45; }
 .shot-note.muted { color: var(--faint); font-style: italic; }
 .shot-note:empty { display: none; }
-.shot-view { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--scrim); }
+.shot-view { position: fixed; inset: 0; z-index: 85; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--scrim); }
 .shot-view.hidden { display: none; }
 .shot-view-box { display: flex; flex-direction: column; max-width: 100%; max-height: 100%; background: var(--bg); border: 1px solid var(--bd); border-radius: var(--r-lg); box-shadow: var(--sh-lg); overflow: hidden; }
 .shot-view-box img { display: block; min-height: 0; max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; background: var(--bg2); }
@@ -659,6 +659,7 @@ button.mini.disabled:hover { background: transparent; }
       <div class="set-group">
         <h3 data-i18n="grp.translate">Dịch</h3>
         <label class="chk"><input id="keep-tech-terms" type="checkbox" checked /> <span data-i18n="settings.keepTechTerms">Giữ thuật ngữ IT bằng tiếng Anh (タイムアウト → timeout)</span></label>
+        <label class="chk"><input id="shot-describe" type="checkbox" /> <span data-i18n="settings.shotDescribe">Tự đọc nội dung ảnh chụp màn hình bằng Gemini (mỗi ảnh 1 lượt gọi API)</span></label>
         <div class="fld gl">
           <span data-i18n="settings.glossary">Bộ thuật ngữ (glossary)</span>
           <div class="gl-bar">
@@ -805,7 +806,7 @@ button.mini.disabled:hover { background: transparent; }
       <img id="shot-view-img" alt="" />
       <div class="shot-view-bar">
         <span id="shot-view-cap" class="shot-view-cap"></span>
-        <button id="shot-view-again" class="mini" type="button" data-i18n="shot.again">Đọc lại nội dung</button>
+        <button id="shot-view-again" class="mini" type="button" data-i18n="shot.again">Đọc nội dung bằng AI</button>
         <button id="shot-view-del" class="mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="shot.delete">Xoá ảnh</span></button>
         <button id="shot-view-close" class="mini" type="button" data-i18n-title="shot.close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>

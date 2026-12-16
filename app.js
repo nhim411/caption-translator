@@ -21985,10 +21985,11 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "settings.shotDescribe": "T\u1ef1 \u0111\u1ecdc n\u1ed9i dung \u1ea3nh ch\u1ee5p m\u00e0n h\u00ecnh b\u1eb1ng Gemini (m\u1ed7i \u1ea3nh 1 l\u01b0\u1ee3t g\u1ecdi API)",
       "shot.btn": "Ch\u1ee5p m\u00e0n h\u00ecnh (Alt+S)",
       "shot.label": "\u1ea2nh",
       "shot.reading": "\u0110ang \u0111\u1ecdc n\u1ed9i dung \u1ea3nh\u2026",
-      "shot.again": "\u0110\u1ecdc l\u1ea1i n\u1ed9i dung",
+      "shot.again": "\u0110\u1ecdc n\u1ed9i dung b\u1eb1ng AI",
       "shot.delete": "Xo\u00e1 \u1ea3nh",
       "shot.close": "\u0110\u00f3ng",
       "shot.confirmDel": "Xo\u00e1 \u1ea3nh n\u00e0y kh\u1ecfi transcript?",
@@ -22245,10 +22246,11 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "settings.shotDescribe": "Read screenshots with Gemini automatically (1 API call per image)",
       "shot.btn": "Screenshot (Alt+S)",
       "shot.label": "Image",
       "shot.reading": "Reading the screenshot\u2026",
-      "shot.again": "Read again",
+      "shot.again": "Read with AI",
       "shot.delete": "Delete image",
       "shot.close": "Close",
       "shot.confirmDel": "Remove this screenshot from the transcript?",
@@ -22505,10 +22507,11 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "settings.shotDescribe": "\u30b9\u30af\u30ea\u30fc\u30f3\u30b7\u30e7\u30c3\u30c8\u306e\u5185\u5bb9\u3092 Gemini \u3067\u81ea\u52d5\u8aad\u307f\u53d6\u308a\uff081\u679a\u306b\u3064\u304d API 1\u56de\uff09",
       "shot.btn": "\u30b9\u30af\u30ea\u30fc\u30f3\u30b7\u30e7\u30c3\u30c8 (Alt+S)",
       "shot.label": "\u753b\u50cf",
       "shot.reading": "\u753b\u50cf\u3092\u8aad\u307f\u53d6\u308a\u4e2d\u2026",
-      "shot.again": "\u518d\u8aad\u307f\u53d6\u308a",
+      "shot.again": "AI\u3067\u8aad\u307f\u53d6\u308b",
       "shot.delete": "\u753b\u50cf\u3092\u524a\u9664",
       "shot.close": "\u9589\u3058\u308b",
       "shot.confirmDel": "\u3053\u306e\u753b\u50cf\u3092\u6587\u5b57\u8d77\u3053\u3057\u304b\u3089\u524a\u9664\u3057\u307e\u3059\u304b\uff1f",
@@ -22878,6 +22881,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     zoom: 100,
     saveHistory: true,
     keepTechTerms: true,
+    shotDescribe: false,
     ttsVolume: 100,
     origVolume: 100,
     duckOrig: true,
@@ -23735,7 +23739,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       _renderEntry(e);
       saveSession();
       st("status.shotSaved", { ts: shot.ts }, "run");
-      describeShot(e.id, shot.id);
+      if (S.shotDescribe) describeShot(e.id, shot.id);
     } catch (err) {
       console.warn("[shot]", err);
       st("status.shotErr", { err: err && err.message || String(err) }, "err");
@@ -23820,6 +23824,11 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     if (!box) return;
     _shotView = { box, img: $("shot-view-img"), cap: $("shot-view-cap"), again: $("shot-view-again"), del: $("shot-view-del"), cur: null };
     $("shot-btn").addEventListener("click", takeShot);
+    const auto = $("shot-describe");
+    if (auto) {
+      auto.checked = !!S.shotDescribe;
+      auto.addEventListener("change", () => save({ shotDescribe: auto.checked }));
+    }
     $("shot-view-close").addEventListener("click", closeShotView);
     box.addEventListener("click", (e) => {
       if (e.target === box) closeShotView();
