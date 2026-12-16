@@ -25035,7 +25035,7 @@ html.js .reveal.in{opacity:1;transform:none}
   var _exSrc = null;
   function _exPrefs() {
     const p = S.exportPrefs || {};
-    return { content: EXPORT_CONTENT_SLUG[p.content] ? p.content : "both", format: EXPORT_FORMATS[p.format] ? p.format : "txt", timestamps: p.timestamps !== false, summary: p.summary !== false, shots: p.shots !== false };
+    return { content: EXPORT_CONTENT_SLUG[p.content] ? p.content : "both", format: EXPORT_FORMATS[p.format] ? p.format : "html", timestamps: p.timestamps !== false, summary: p.summary !== false, shots: p.shots !== false };
   }
   function _exStamp(ts) {
     return _fmtDate(ts).replace(" ", "-").replace(":", "");
