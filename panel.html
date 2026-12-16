@@ -387,6 +387,23 @@ button.vm-play.busy .ic { animation: live 1s ease-in-out infinite; }
 .ex-rv-foot .primary-mini:disabled { opacity: .5; cursor: default; }
 .ex-rv-target { min-width: 0; max-width: 55%; padding: 3px 6px; border: 1px solid var(--bd); border-radius: var(--r-sm); background: var(--bg); color: var(--fg); font: inherit; font-size: var(--t-xs); }
 
+/* ── Ảnh chụp màn hình ───────────────────────────────── */
+.entry-shots { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.entry-shots .shot { margin: 0; }
+.shot-thumb { display: block; padding: 0; border: 1px solid var(--bd); border-radius: var(--r-md); background: var(--bg2); cursor: zoom-in; overflow: hidden; max-width: 100%; }
+.shot-thumb img { display: block; max-width: 100%; max-height: 160px; object-fit: contain; }
+.shot-thumb:hover { border-color: var(--accent); }
+.shot-note { margin-top: 3px; font-size: var(--t-sm); color: var(--muted); line-height: 1.45; }
+.shot-note.muted { color: var(--faint); font-style: italic; }
+.shot-note:empty { display: none; }
+.shot-view { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: var(--scrim); }
+.shot-view.hidden { display: none; }
+.shot-view-box { display: flex; flex-direction: column; max-width: 100%; max-height: 100%; background: var(--bg); border: 1px solid var(--bd); border-radius: var(--r-lg); box-shadow: var(--sh-lg); overflow: hidden; }
+.shot-view-box img { display: block; min-height: 0; max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; background: var(--bg2); }
+.shot-view-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--bd); }
+.shot-view-cap { flex: 1; min-width: 0; font-size: var(--t-sm); color: var(--muted); line-height: 1.45; }
+#shot-btn.flash { color: var(--accent); }
+
 /* ── Footer ───────────────────────────────────────────── */
 .bottom { display: flex; align-items: center; gap: 4px; padding: 6px 10px 6px 14px; background: var(--bg2); border-top: 1px solid var(--bd); }
 .count { font-size: var(--t-xs); color: var(--faint); white-space: nowrap; }
@@ -445,6 +462,7 @@ button.mini.disabled:hover { background: transparent; }
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
     <symbol id="i-spell-check" viewBox="0 0 24 24"><path d="m20 15-5.5 5.5L12 18" /> <path d="m4 16 6-12 5.115 10.23" /> <path d="M6 12h8" /></symbol>
     <symbol id="i-list-plus" viewBox="0 0 24 24"><path d="M16 5H3" /> <path d="M11 12H3" /> <path d="M16 19H3" /> <path d="M18 9v6" /> <path d="M21 12h-6" /></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
     <symbol id="i-study" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
     <symbol id="i-captions" viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="5" rx="2" ry="2" /> <path d="M7 15h4m4 0h2M7 11h2m4 0h4" /></symbol>
@@ -569,6 +587,7 @@ button.mini.disabled:hover { background: transparent; }
   <footer class="bottom">
     <span class="count" id="count">0</span>
     <span class="spacer"></span>
+    <button id="shot-btn" class="mini hidden" type="button" data-i18n-title="shot.btn" title="Chụp màn hình (Alt+S)" aria-label="Chụp màn hình"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
     <button id="orig-toggle" class="mini" type="button" aria-pressed="false" data-i18n-title="orig.title" title="Hiện câu gốc cùng bản dịch (không tốn thêm lượt API)"><span lang="ja">原</span> <span data-i18n="orig.label">Gốc</span></button>
     <button id="summary-toggle" class="mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-summary"/></svg><span data-i18n="footer.summary">Tóm tắt</span></button>
     <button id="autoscroll" class="mini active" data-i18n-title="footer.autoTitle" type="button"><svg class="ic" aria-hidden="true"><use href="#i-autoscroll"/></svg><span data-i18n="footer.auto">Auto</span></button>
@@ -757,6 +776,7 @@ button.mini.disabled:hover { background: transparent; }
       <div class="ex-group ex-checks">
         <label class="ex-check"><input id="ex-ts" type="checkbox" /><span data-i18n="export.timestamps">Kèm mốc thời gian</span></label>
         <label id="ex-sum-wrap" class="ex-check"><input id="ex-sum" type="checkbox" /><span data-i18n="export.summary">Kèm tóm tắt</span></label>
+        <label id="ex-shots-wrap" class="ex-check hidden"><input id="ex-shots" type="checkbox" /><span data-i18n="export.shots">Kèm ảnh chụp</span></label>
       </div>
       <div id="ex-ai" class="ex-group">
         <div class="ex-lbl" data-i18n="export.ai">Hậu kỳ bằng AI</div>
@@ -779,6 +799,18 @@ button.mini.disabled:hover { background: transparent; }
       <button id="ex-go" class="mini primary-mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="export.download">Tải về</span></button>
     </div>
   </section>
+  <!-- Xem ảnh chụp màn hình -->
+  <div id="shot-view" class="shot-view hidden" role="dialog" aria-modal="true">
+    <div class="shot-view-box">
+      <img id="shot-view-img" alt="" />
+      <div class="shot-view-bar">
+        <span id="shot-view-cap" class="shot-view-cap"></span>
+        <button id="shot-view-again" class="mini" type="button" data-i18n="shot.again">Đọc lại nội dung</button>
+        <button id="shot-view-del" class="mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="shot.delete">Xoá ảnh</span></button>
+        <button id="shot-view-close" class="mini" type="button" data-i18n-title="shot.close" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+    </div>
+  </div>
   <a id="dl" hidden></a>
 
   <script src="app.js"></script>

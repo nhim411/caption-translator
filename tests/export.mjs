@@ -100,4 +100,30 @@ assert.equal(build({ format: 'csv', content: 'trans', timestamps: false }).slice
 for (const f of ['txt', 'md', 'html', 'srt', 'vtt', 'csv']) {
   assert.ok(core.EXPORT_FORMATS[f] && core.EXPORT_FORMATS[f].ext && core.EXPORT_FORMATS[f].mime, f);
 }
+// Ảnh chụp màn hình: mục chỉ có ảnh (không chữ) vẫn có trong TXT/MD/HTML, không có trong CSV/SRT/VTT
+const IMG = 'data:image/jpeg;base64,/9j/AAQ=';
+const sc = [
+  { o: '検収は来週です', t: 'Nghiệm thu tuần sau', ts: '10:05:00' },
+  { o: '', t: '', ts: '10:05:10', shots: [{ ts: '10:05:10', url: IMG, note: 'Slide: Lịch nghiệm thu 12/20' }, { ts: '10:05:12', url: 'javascript:alert(1)', note: 'xấu' }] },
+];
+const sb = (o) => core.buildTranscript(sc, { ...base, labels: { ...labels, shot: 'Ảnh' }, ...o });
+const txtS = sb({ format: 'txt' });
+assert.match(txtS, /\[10:05:10\] \[Ảnh 10:05:10\] Slide: Lịch nghiệm thu 12\/20/);
+assert.ok(!txtS.includes('xấu'), 'ảnh URL không hợp lệ bị bỏ');
+const mdS = sb({ format: 'md' });
+assert.ok(mdS.includes(`![Ảnh 10:05:10](${IMG})`));
+assert.match(mdS, /\*Slide: Lịch nghiệm thu 12\/20\*/);
+const htmlS = sb({ format: 'html' });
+assert.ok(htmlS.includes(`<img src="${IMG}"`));
+assert.match(htmlS, /<figcaption>[^<]*10:05:10[^<]*Slide: Lịch nghiệm thu/);
+assert.ok(!htmlS.includes('javascript:'));
+// shots:false → bỏ ảnh; mục chỉ có ảnh cũng biến mất
+assert.ok(!sb({ format: 'html', shots: false }).includes('<img'));
+assert.ok(!sb({ format: 'txt', shots: false }).includes('10:05:10'));
+// CSV / SRT không có mục ảnh
+assert.equal(sb({ format: 'csv' }).trim().split('\r\n').length, 2);
+assert.equal((sb({ format: 'srt' }).match(/-->/g) || []).length, 1);
+// mô tả ảnh có ký tự HTML được escape
+assert.ok(core.buildTranscript([{ o: '', t: '', ts: '1', shots: [{ ts: '1', url: IMG, note: '<b>x</b>' }] }], { ...base, format: 'html' }).includes('&lt;b&gt;x'));
+
 console.log('export-core: all assertions passed');

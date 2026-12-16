@@ -29,6 +29,7 @@ Chrome MV3 extension (side panel) dịch họp live bằng Gemini Live. Chỉ 3 
 | `export-core` | `test:export` | transcript TXT/MD/HTML/SRT/VTT/CSV; ngăn `#export-sheet` (footer + Lịch sử), lựa chọn ở `S.exportPrefs` |
 | `update-core` | `test:update` | so phiên bản, trạng thái "available"/"ready" |
 | `glossary-core` | `test:glossary` | đọc bộ thuật ngữ `gốc = dịch \| ghi chú`/TSV/CSV, bộ IT Nhật có sẵn, chỉ dẫn 2 phần dự án → chung ≤ `GLOSSARY_MAX_CHARS` |
+| `shot-core` (nằm trong `export-core`) | `test:shots` | ảnh chụp màn hình: kích thước, lọc data URL ảnh, prompt + đọc mô tả. Ảnh là mục riêng `{id:"shot-…", shots:[{id,ts,tsMs,url,note}]}` trong `captions`; track hình giữ lại ở `rawStream` (5 fps), `tabCapture` chỉ có tiếng |
 | `refine-core` | `test:refine` | hậu kỳ AI trong `#export-sheet`: chia lô, prompt, kiểm kết quả rà soát theo thuật ngữ, gợi ý thuật ngữ |
 
 - Bộ thuật ngữ: gửi vào Live `systemInstruction` (bỏ ở chế độ chép lời) và qua `window.__ctGlossaryText()` cho tóm tắt, biên bản, chế độ học. Tách 2 phần là có đo: trộn chung làm Live nghe sai từ dự án (検収 → 検証).

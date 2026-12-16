@@ -7,7 +7,7 @@
   },
   "scripts": {
     "check": "node --check app.js",
-    "test": "npm run -s check && node tests/export.mjs && node tests/update.mjs && node tests/glossary.mjs && node tests/refine.mjs && node tests/voices.mjs && node tests/minutes.mjs",
+    "test": "npm run -s check && node tests/export.mjs && node tests/update.mjs && node tests/glossary.mjs && node tests/refine.mjs && node tests/shots.mjs && node tests/voices.mjs && node tests/minutes.mjs",
     "release": "bash scripts/release.sh",
     "samples": "powershell -ExecutionPolicy Bypass -File tests/make-samples.ps1",
     "test:live": "node --env-file-if-exists=.env tests/live-quality.mjs",
@@ -19,7 +19,8 @@
     "test:export": "node tests/export.mjs",
     "test:update": "node tests/update.mjs",
     "test:glossary": "node tests/glossary.mjs",
-    "test:refine": "node tests/refine.mjs"
+    "test:refine": "node tests/refine.mjs",
+    "test:shots": "node tests/shots.mjs"
   },
   "keywords": [],
   "author": "",

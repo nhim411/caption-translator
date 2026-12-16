@@ -22,6 +22,7 @@ Dùng Google Gemini Live (Gemini 4 Live Translate). Tối ưu cho người Việ
 - **Biên bản họp song ngữ VI/JA** theo mẫu 議事録: quyết định, việc cần làm, vấn đề còn mở; mỗi ý dẫn về câu gốc; sao chép dạng email. Dùng Claude Haiku nếu bạn nhập Claude API key (tuỳ chọn, tính phí), không thì Gemini.
 - **Chế độ học tiếng Nhật 学**: furigana trên chữ Hán, bấm từ xem nghĩa và cấp JLPT, gợi ý từ vựng đáng học, lưu sổ từ, xuất sang Anki và tạo tài liệu học HTML.
 - **Tải transcript**: chọn **Gốc + dịch / Chỉ bản dịch / Chỉ câu gốc**, định dạng **TXT, Markdown, HTML, SRT, VTT** (phụ đề video) hoặc **CSV** (Excel); kèm mốc thời gian và tóm tắt; xem trước rồi tải hoặc sao chép.
+- **Chụp màn hình** (Alt+S) khi đang thu màn hình/tab: ảnh nằm đúng thời điểm trong transcript, Gemini đọc nội dung slide thành chú thích dùng cho tóm tắt, biên bản; tải HTML/Markdown kèm ảnh.
 - **Hậu kỳ bằng AI** (trong ngăn Tải transcript): **rà soát theo thuật ngữ** — Gemini đề xuất sửa từ bị nghe nhầm và chỗ dịch lệch thuật ngữ, bạn duyệt từng chỗ rồi áp dụng (có hoàn tác); **gợi ý thuật ngữ** — tìm tên dự án, viết tắt, từ riêng của buổi họp để thêm vào bộ thuật ngữ cho lần sau.
 - **Lịch sử phiên**: tự lưu mỗi 30 giây; xem lại transcript, tóm tắt, biên bản, tài liệu học; xuất/nhập toàn bộ để chuyển máy.
 - **Giao diện sáng / tối** (theo hệ thống hoặc chọn tay), áp dụng cả cửa sổ nổi.

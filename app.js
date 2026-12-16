@@ -21613,14 +21613,21 @@ ${x}`;
       const nl = cut.indexOf("\n");
       return (nl > 0 ? cut.slice(nl + 1) : cut).trim();
     }
+    // mục ảnh chụp không có chữ → dùng mô tả màn hình do Gemini đọc
+    function _capText(c) {
+      const s = (c && (c.translated || c.original) || "").trim();
+      if (s || !c) return s;
+      const n = shotNotes(c.shots);
+      return n ? "[Screen] " + n : "";
+    }
     function _toLines(captions2, cap) {
-      const _t = (c) => (c && (c.translated || c.original) || "").trim();
+      const _t = _capText;
       let caps = (captions2 || []).filter((c) => _t(c));
       if (cap && caps.length > cap) caps = caps.slice(caps.length - cap);
       return caps.map((c) => `[${c.author || "STT"}] ${_t(c)}`).join("\n");
     }
     function _rawText(captions2, cap) {
-      let caps = (captions2 || []).map((c) => c && (c.translated || c.original) || "").filter(Boolean);
+      let caps = (captions2 || []).map(_capText).filter(Boolean);
       if (cap && caps.length > cap) caps = caps.slice(caps.length - cap);
       return caps.join(" ");
     }
@@ -21888,7 +21895,31 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       const r = await _runChain(ai, chain, prompt, { withSys: false, maxOut, json: true });
       return r.ok ? { ok: true, text: r.markdown, model: r.model } : r;
     }
-    return { summarize, summarizeFull, summarizeReport, generateJson };
+    // Ảnh + chỉ dẫn → văn bản (đọc nội dung ảnh chụp màn hình). Không dùng Gemma (chậm).
+    async function generateWithImage(prompt, mimeType, b64, { maxOut = 512 } = {}) {
+      if (!S2().apiKey || !String(S2().apiKey).trim()) return { ok: false, error: "no-key" };
+      const ai = _ai();
+      const chain = _fullChain(await _resolveChain(ai)).filter((c) => !c.gemma);
+      let lastErr = "no-model";
+      for (const entry of chain) {
+        if (_onCooldown(entry.id)) continue;
+        try {
+          const res = await ai.models.generateContent({
+            model: entry.id,
+            contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: b64 } }] }],
+            config: { temperature: 0.2, maxOutputTokens: maxOut, ..._thinkOff(entry.id) }
+          });
+          const text = res && (typeof res.text === "string" ? res.text : res.text && res.text()) || "";
+          if (text.trim()) return { ok: true, text: text.trim(), model: entry.id };
+          lastErr = "empty-response";
+        } catch (e) {
+          lastErr = e && e.message || String(e);
+          if (_isQuota(lastErr)) _setCooldown(entry.id, lastErr);
+        }
+      }
+      return { ok: false, error: lastErr };
+    }
+    return { summarize, summarizeFull, summarizeReport, generateJson, generateWithImage };
   }
 
   // extension/lib/voices.js
@@ -21954,6 +21985,18 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "C\u1EE1 ch\u1EEF",
       "settings.saveHistory": "T\u1EF1 l\u01B0u l\u1ECBch s\u1EED phi\xEAn (xem l\u1EA1i / export)",
       "settings.keepTechTerms": "Gi\u1eef thu\u1eadt ng\u1eef IT b\u1eb1ng ti\u1ebfng Anh (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "shot.btn": "Ch\u1ee5p m\u00e0n h\u00ecnh (Alt+S)",
+      "shot.label": "\u1ea2nh",
+      "shot.reading": "\u0110ang \u0111\u1ecdc n\u1ed9i dung \u1ea3nh\u2026",
+      "shot.again": "\u0110\u1ecdc l\u1ea1i n\u1ed9i dung",
+      "shot.delete": "Xo\u00e1 \u1ea3nh",
+      "shot.close": "\u0110\u00f3ng",
+      "shot.confirmDel": "Xo\u00e1 \u1ea3nh n\u00e0y kh\u1ecfi transcript?",
+      "status.shotNoVideo": "Ch\u1ec9 ch\u1ee5p \u0111\u01b0\u1ee3c khi \u0111ang thu M\u00e0n h\u00ecnh ho\u1eb7c Tab c\u00f3 h\u00ecnh.",
+      "status.shotLimit": "\u0110\u00e3 \u0111\u1ee7 {n} \u1ea3nh cho phi\u00ean n\u00e0y.",
+      "status.shotErr": "Kh\u00f4ng ch\u1ee5p \u0111\u01b0\u1ee3c: {err}",
+      "status.shotSaved": "\u0110\u00e3 ch\u1ee5p m\u00e0n h\u00ecnh l\u00fac {ts}",
+      "export.shots": "K\u00e8m \u1ea3nh ch\u1ee5p",
       "export.ai": "H\u1eadu k\u1ef3 b\u1eb1ng AI",
       "export.aiHint": "D\u00f9ng b\u1ed9 thu\u1eadt ng\u1eef \u0111ang b\u1eadt \u0111\u1ec3 s\u1eeda t\u1eeb nghe nh\u1ea7m, d\u1ecbch l\u1ec7ch, ho\u1eb7c t\u00ecm thu\u1eadt ng\u1eef n\u00ean th\u00eam v\u00e0o b\u1ed9. G\u1ecdi Gemini (flash-lite; h\u1ebft l\u01b0\u1ee3t th\u00ec Gemma, ch\u1eadm h\u01a1n).",
       "export.refine": "R\u00e0 so\u00e1t theo thu\u1eadt ng\u1eef",
@@ -22202,6 +22245,18 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "Text size",
       "settings.saveHistory": "Auto-save sessions (review / export)",
       "settings.keepTechTerms": "Keep IT terms in English (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "shot.btn": "Screenshot (Alt+S)",
+      "shot.label": "Image",
+      "shot.reading": "Reading the screenshot\u2026",
+      "shot.again": "Read again",
+      "shot.delete": "Delete image",
+      "shot.close": "Close",
+      "shot.confirmDel": "Remove this screenshot from the transcript?",
+      "status.shotNoVideo": "Screenshots need Screen or Tab capture with video.",
+      "status.shotLimit": "Reached {n} screenshots for this session.",
+      "status.shotErr": "Screenshot failed: {err}",
+      "status.shotSaved": "Screenshot taken at {ts}",
+      "export.shots": "Include screenshots",
       "export.ai": "AI post-processing",
       "export.aiHint": "Uses the active glossary to fix misheard words and inconsistent translations, or finds terms worth adding to it. Calls Gemini (flash-lite; Gemma when out of quota, slower).",
       "export.refine": "Proofread with glossary",
@@ -22450,6 +22505,18 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       "settings.zoom": "\u6587\u5B57\u30B5\u30A4\u30BA",
       "settings.saveHistory": "\u30BB\u30C3\u30B7\u30E7\u30F3\u3092\u81EA\u52D5\u4FDD\u5B58(\u95B2\u89A7/\u66F8\u51FA)",
       "settings.keepTechTerms": "IT\u7528\u8a9e\u3092\u82f1\u8a9e\u306e\u307e\u307e\u4fdd\u6301 (\u30bf\u30a4\u30e0\u30a2\u30a6\u30c8 \u2192 timeout)",
+      "shot.btn": "\u30b9\u30af\u30ea\u30fc\u30f3\u30b7\u30e7\u30c3\u30c8 (Alt+S)",
+      "shot.label": "\u753b\u50cf",
+      "shot.reading": "\u753b\u50cf\u3092\u8aad\u307f\u53d6\u308a\u4e2d\u2026",
+      "shot.again": "\u518d\u8aad\u307f\u53d6\u308a",
+      "shot.delete": "\u753b\u50cf\u3092\u524a\u9664",
+      "shot.close": "\u9589\u3058\u308b",
+      "shot.confirmDel": "\u3053\u306e\u753b\u50cf\u3092\u6587\u5b57\u8d77\u3053\u3057\u304b\u3089\u524a\u9664\u3057\u307e\u3059\u304b\uff1f",
+      "status.shotNoVideo": "\u753b\u9762\u307e\u305f\u306f\u30bf\u30d6\u3092\u6620\u50cf\u4ed8\u304d\u3067\u53d6\u308a\u8fbc\u307f\u4e2d\u306e\u307f\u64ae\u5f71\u3067\u304d\u307e\u3059\u3002",
+      "status.shotLimit": "\u3053\u306e\u30bb\u30c3\u30b7\u30e7\u30f3\u306e\u4e0a\u9650 {n} \u679a\u306b\u9054\u3057\u307e\u3057\u305f\u3002",
+      "status.shotErr": "\u64ae\u5f71\u306b\u5931\u6557: {err}",
+      "status.shotSaved": "{ts} \u306b\u64ae\u5f71\u3057\u307e\u3057\u305f",
+      "export.shots": "\u30b9\u30af\u30ea\u30fc\u30f3\u30b7\u30e7\u30c3\u30c8\u3092\u542b\u3081\u308b",
       "export.ai": "AI \u5f8c\u51e6\u7406",
       "export.aiHint": "\u6709\u52b9\u306a\u7528\u8a9e\u96c6\u3067\u805e\u304d\u9593\u9055\u3044\u30fb\u8a33\u3076\u308c\u3092\u76f4\u3057\u305f\u308a\u3001\u7528\u8a9e\u96c6\u306b\u8ffd\u52a0\u3059\u3079\u304d\u7528\u8a9e\u3092\u63a2\u3057\u307e\u3059\u3002Gemini \u3092\u4f7f\u3044\u307e\u3059\uff08flash-lite\u3002\u4e0a\u9650\u6642\u306f Gemma \u3067\u4f4e\u901f\uff09\u3002",
       "export.refine": "\u7528\u8a9e\u96c6\u3067\u6821\u6b63",
@@ -23057,6 +23124,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
         }
       }
     }
+    if (e.shots && e.shots.length) body.appendChild(shotStrip(e.shots, { entryId: e.id }));
     row.style.display = lay === "translation" && !body.childNodes.length ? "none" : "";
     refreshCount();
     if (autoScroll) el.list.scrollTop = el.list.scrollHeight;
@@ -23293,7 +23361,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
     if (!navigator.mediaDevices.getDisplayMedia) return null;
     try {
       const s = await navigator.mediaDevices.getDisplayMedia({
-        video: { displaySurface: "browser" },
+        video: { displaySurface: "browser", frameRate: { max: SHOT_FPS } },
         audio: { suppressLocalAudioPlayback: true, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         preferCurrentTab: false,
         selfBrowserSurface: "exclude",
@@ -23301,7 +23369,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
         systemAudio: "exclude",
         monitorTypeSurfaces: "exclude"
       });
-      s.getVideoTracks().forEach((t2) => t2.stop());
+      // giữ track hình (tốc độ khung thấp) để chụp màn hình; dừng cùng luồng trong stopCapture()
       if (!s.getAudioTracks().length) {
         const e = new Error(t("status.tabNoAudio"));
         e.name = "TabNoAudio";
@@ -23375,11 +23443,10 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
         reject(e);
       }
     });
-    const video = { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: streamId } };
+    const video = { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: streamId, maxFrameRate: SHOT_FPS } };
     const audio = { mandatory: { chromeMediaSource: "desktop", chromeMediaSourceId: streamId } };
     // desktopCapture cần video kèm audio
     const s = await navigator.mediaDevices.getUserMedia({ audio, video });
-    s.getVideoTracks().forEach((t2) => t2.stop());
     _captureSurface = surface;
     return s;
   }
@@ -23558,6 +23625,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
   var _micPermTabId = null;
   var _autoStartAfterGrant = false;
   function refreshStartBtn() {
+    shotRefresh();
     el.start.innerHTML = running ? "" : ic("play", "ic-fill");
     el.start.append(t(running ? "btn.stop" : "btn.start"));
     el.start.classList.toggle("on", running);
@@ -23604,9 +23672,180 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
   }
   var _sessId = null;
   var _sessStart = 0;
+  // ── Chụp màn hình (nút camera / Alt+S): lấy 1 khung từ track hình đang thu → mục riêng trong transcript (đúng thứ tự
+  // thời gian, Live không ghi đè được); Gemini đọc nội dung ảnh thành chú thích → tóm tắt, biên bản, bản xuất dùng được.
+  var SHOT_FPS = 5;
+  var _shotBusy = false;
+  var _shotPending = new Set();
+  var _shotView = null;
+  function _shotTrack() {
+    const v = rawStream && rawStream.getVideoTracks()[0];
+    return v && v.readyState === "live" ? v : null;
+  }
+  function _shotCount() {
+    return captions.reduce((n, e) => n + (e.shots ? e.shots.length : 0), 0);
+  }
+  function shotRefresh() {
+    const b = $("shot-btn");
+    if (b) b.classList.toggle("hidden", !(running && _shotTrack()));
+  }
+  async function _grabFrame(track) {
+    let src, w, h;
+    if (window.ImageCapture) {
+      src = await new ImageCapture(track).grabFrame();
+      w = src.width;
+      h = src.height;
+    } else {
+      src = document.createElement("video");
+      src.muted = true;
+      src.srcObject = new MediaStream([track]);
+      await src.play();
+      w = src.videoWidth;
+      h = src.videoHeight;
+    }
+    const d = shotSize(w, h);
+    const cv = document.createElement("canvas");
+    cv.width = d.w;
+    cv.height = d.h;
+    cv.getContext("2d").drawImage(src, 0, 0, d.w, d.h);
+    if (src.close) src.close();
+    else {
+      src.pause();
+      src.srcObject = null;
+    }
+    return cv.toDataURL("image/jpeg", SHOT_QUALITY);
+  }
+  function _renderEntry(e) {
+    if (curLayout() === "dual") renderDual();
+    else upsertRow(e);
+  }
+  async function takeShot() {
+    if (_shotBusy || !running) return;
+    const track = _shotTrack();
+    if (!track) return st("status.shotNoVideo", null, "err");
+    if (_shotCount() >= SHOT_MAX_PER_SESSION) return st("status.shotLimit", { n: SHOT_MAX_PER_SESSION }, "err");
+    _shotBusy = true;
+    try {
+      const url = await _grabFrame(track);
+      const tsMs = Date.now();
+      const shot = { id: "s" + tsMs, ts: _ts(), tsMs, url };
+      const e = { id: "shot-" + tsMs, author: "", original: "", translated: "", lines: [], ts: shot.ts, tsMs, partial: false, shots: [shot] };
+      captions.push(e);
+      byId.set(e.id, e);
+      _renderEntry(e);
+      saveSession();
+      st("status.shotSaved", { ts: shot.ts }, "run");
+      describeShot(e.id, shot.id);
+    } catch (err) {
+      console.warn("[shot]", err);
+      st("status.shotErr", { err: err && err.message || String(err) }, "err");
+    } finally {
+      _shotBusy = false;
+    }
+  }
+  function _findShot(entryId, shotId) {
+    const e = byId.get(entryId);
+    const s = e && (e.shots || []).find((x) => x.id === shotId);
+    return s ? { e, s } : null;
+  }
+  async function describeShot(entryId, shotId) {
+    const f = _findShot(entryId, shotId);
+    if (!f || !S.apiKey || !S.apiKey.trim() || _shotPending.has(shotId)) return;
+    _shotPending.add(shotId);
+    _renderEntry(f.e);
+    const prompt = buildShotPrompt({ targetLabel: LANG_LABELS[S.langCode] || LANG_LABELS.vi, glossary: glossaryText(), context: (S.meetingContext || "").trim() });
+    const r = await summarizer.generateWithImage(prompt, "image/jpeg", f.s.url.slice(f.s.url.indexOf(",") + 1));
+    _shotPending.delete(shotId);
+    const g = _findShot(entryId, shotId);
+    if (!g) return;
+    if (!r.ok) console.warn("[shot] describe:", r.error);
+    g.e.shots = g.e.shots.map((x) => x.id === shotId ? { ...x, note: r.ok ? parseShotNote(r.text) : x.note || "" } : x);
+    _renderEntry(g.e);
+    if (_shotView && _shotView.cur && _shotView.cur.shotId === shotId) openShotView(g.e.shots.find((x) => x.id === shotId), _shotView.cur);
+    saveSession();
+  }
+  function deleteShot(entryId, shotId) {
+    const f = _findShot(entryId, shotId);
+    if (!f) return;
+    f.e.shots = f.e.shots.filter((x) => x.id !== shotId);
+    if (!f.e.shots.length && !f.e.original && !f.e.translated) addCaption({ id: entryId, remove: true });
+    else _renderEntry(f.e);
+    saveSession();
+  }
+  function shotStrip(shots, live) {
+    const box = document.createElement("div");
+    box.className = "entry-shots";
+    for (const s of shots || []) {
+      if (!shotUrlOk(s.url)) continue;
+      const fig = document.createElement("figure");
+      fig.className = "shot";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "shot-thumb";
+      b.title = t("shot.label") + " " + (s.ts || "");
+      const img = document.createElement("img");
+      img.src = s.url;
+      img.alt = b.title;
+      b.appendChild(img);
+      b.addEventListener("click", () => openShotView(s, live));
+      const cap = document.createElement("figcaption");
+      cap.className = "shot-note";
+      const pending = live && _shotPending.has(s.id);
+      cap.textContent = s.note || (pending ? t("shot.reading") : "");
+      cap.classList.toggle("muted", !s.note);
+      fig.append(b, cap);
+      box.appendChild(fig);
+    }
+    return box;
+  }
+  // live = {entryId, shotId} khi ảnh thuộc phiên đang mở (cho phép đọc lại / xoá); Lịch sử chỉ xem.
+  function openShotView(s, live) {
+    const v = _shotView;
+    if (!v || !s || !shotUrlOk(s.url)) return;
+    v.cur = live ? { ...live, shotId: s.id } : null;
+    v.img.src = s.url;
+    v.cap.textContent = [s.ts, s.note || (live && _shotPending.has(s.id) ? t("shot.reading") : "")].filter(Boolean).join(" · ");
+    v.again.classList.toggle("hidden", !live || !S.apiKey);
+    v.del.classList.toggle("hidden", !live);
+    v.box.classList.remove("hidden");
+  }
+  function closeShotView() {
+    if (!_shotView) return;
+    _shotView.box.classList.add("hidden");
+    _shotView.img.removeAttribute("src");
+    _shotView.cur = null;
+  }
+  function wireShots() {
+    const box = $("shot-view");
+    if (!box) return;
+    _shotView = { box, img: $("shot-view-img"), cap: $("shot-view-cap"), again: $("shot-view-again"), del: $("shot-view-del"), cur: null };
+    $("shot-btn").addEventListener("click", takeShot);
+    $("shot-view-close").addEventListener("click", closeShotView);
+    box.addEventListener("click", (e) => {
+      if (e.target === box) closeShotView();
+    });
+    _shotView.again.addEventListener("click", () => {
+      const c = _shotView.cur;
+      if (c) describeShot(c.entryId, c.shotId);
+    });
+    _shotView.del.addEventListener("click", () => {
+      const c = _shotView.cur;
+      if (!c || !confirm(t("shot.confirmDel"))) return;
+      closeShotView();
+      deleteShot(c.entryId, c.shotId);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && _shotView.cur !== undefined && !box.classList.contains("hidden")) closeShotView();
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyS" && running) {
+        e.preventDefault();
+        takeShot();
+      }
+    });
+  }
   function _capPair(e) {
     const ls = e.lines && e.lines.length ? e.lines : [{ o: e.original || "", t: e.translated || "" }];
-    return { o: ls.map((l) => l.o).filter(Boolean).join("\n"), t: ls.map((l) => l.t).filter(Boolean).join("\n"), ts: e.ts || "" };
+    const p = { o: ls.map((l) => l.o).filter(Boolean).join("\n"), t: ls.map((l) => l.t).filter(Boolean).join("\n"), ts: e.ts || "" };
+    return e.shots && e.shots.length ? { ...p, shots: e.shots } : p;
   }
   function _capPairs() {
     return captions.map(_capPair);
@@ -23618,7 +23857,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       translated: e.translated || "",
       lines: e.lines && e.lines.length ? e.lines : null,
       ts: e.ts || "",
-      tsMs: e.tsMs || null
+      tsMs: e.tsMs || null,
+      shots: e.shots && e.shots.length ? e.shots : null
     }));
   }
   window.__ctCaptions = () => _capSnapshot();   // chỉ đọc — module "tài liệu học" dùng
@@ -23649,7 +23889,8 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
         lines: c.lines || [{ o: c.original || "", t: c.translated || "" }],
         ts: c.ts || "",
         tsMs: c.tsMs || null,
-        partial: false
+        partial: false,
+        ...c.shots && c.shots.length ? { shots: c.shots } : {}
       };
       captions.push(e);
       byId.set(e.id, e);
@@ -23842,6 +24083,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
           tt.textContent = c.t;
           e.appendChild(tt);
         }
+        if (c.shots && c.shots.length) e.appendChild(shotStrip(c.shots, null));
         if (e.childNodes.length) tx.appendChild(e);
       }
     }
@@ -24506,6 +24748,40 @@ html.js .reveal.in{opacity:1;transform:none}
     return out.join("");
   }
   // <export-core>
+  // Ảnh chụp màn hình gắn vào transcript (khối con, tests/shots.mjs). Mỗi ảnh: {id, ts, tsMs, url: data URL JPEG, note: mô tả do Gemini đọc}.
+  // <shot-core>
+  var SHOT_MAX_SIDE = 1280;
+  var SHOT_QUALITY = 0.8;
+  var SHOT_MAX_PER_SESSION = 80;
+  var SHOT_NOTE_MAX = 400;
+  var SHOT_URL_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+  function shotSize(w, h, max = SHOT_MAX_SIDE) {
+    const k = Math.min(1, max / Math.max(w, h, 1));
+    return { w: Math.round(w * k), h: Math.round(h * k) };
+  }
+  function shotUrlOk(u) {
+    return typeof u === "string" && SHOT_URL_RE.test(u);
+  }
+  function shotNotes(shots) {
+    return (shots || []).map((s) => s && s.note).filter(Boolean).join(" / ");
+  }
+  function buildShotPrompt({ targetLabel, glossary, context } = {}) {
+    return [
+      `This is a screenshot taken during an online meeting (screen share). In ${targetLabel || "English"}, describe in at most 3 short sentences what it shows that matters for the meeting record: slide or screen title, key text, numbers, dates, names, decisions or tasks visible.`,
+      "Copy names, numbers, dates and IT terms exactly. Do not guess what is not visible. No preface, no markdown.",
+      'If it shows nothing useful (blank screen, desktop, only people\'s video, loading), reply exactly NONE.',
+      glossary || "",
+      context ? "Meeting context: " + context : ""
+    ].filter(Boolean).join("\n\n");
+  }
+  function parseShotNote(text) {
+    let s = String(text || "").replace(/```[a-z]*\s*/gi, "").replace(/```/g, "").trim();
+    if (/^none\.?$/i.test(s)) return "";
+    s = s.split(/\s*[\r\n]+\s*/).filter(Boolean).join(" · ").replace(/^["'“「]+|["'”」]+$/g, "").trim();
+    return s.length > SHOT_NOTE_MAX ? s.slice(0, SHOT_NOTE_MAX - 1) + "…" : s;
+  }
+  // </shot-core>
+  var EXPORT_SHOT_FORMATS = ["txt", "md", "html"];
   var EXPORT_FORMATS = {
     txt: { ext: "txt", mime: "text/plain;charset=utf-8", label: "TXT" },
     md: { ext: "md", mime: "text/markdown;charset=utf-8", label: "Markdown" },
@@ -24592,6 +24868,9 @@ html.js .reveal.in{opacity:1;transform:none}
   function _escHtml(x) {
     return String(x || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  function _shotLabel(o, s) {
+    return `${o.labels && o.labels.shot || "Image"} ${s.ts || ""}`.trim();
+  }
   function _csvCell(x) {
     const s = String(x || "");
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -24601,11 +24880,13 @@ html.js .reveal.in{opacity:1;transform:none}
   }
   function _txt(items, o) {
     const out = [o.title, ""];
-    for (const { c, x } of items) {
+    for (const { c, x, sh } of items) {
       const head = o.timestamps && c.ts ? `[${c.ts}] ` : "";
       const pad = " ".repeat(head.length);
-      if (x.o && x.t) out.push(head + x.o, pad + x.t, "");
-      else out.push(head + (x.o || x.t), "");
+      if (x.o && x.t) out.push(head + x.o, pad + x.t);
+      else if (x.o || x.t) out.push(head + (x.o || x.t));
+      for (const s of sh) out.push(head + `[${_shotLabel(o, s)}]` + (s.note ? " " + s.note : ""));
+      out.push("");
     }
     if (o.summaryMd) out.push(`==== ${o.labels.summary} ====`, "", _plainMd(o.summaryMd).trim(), "");
     return out.join("\n");
@@ -24613,21 +24894,23 @@ html.js .reveal.in{opacity:1;transform:none}
   function _md(items, o) {
     const out = [`# ${o.title}`, ""];
     const br = (s) => s.replace(/\n/g, "  \n");
-    for (const { c, x } of items) {
+    for (const { c, x, sh } of items) {
       const head = o.timestamps && c.ts ? `\`${c.ts}\` ` : "";
       if (x.o && x.t) out.push(`${head}**${br(x.o)}**  `, br(x.t), "");
-      else out.push(head + br(x.o || x.t), "");
+      else if (x.o || x.t) out.push(head + br(x.o || x.t), "");
+      for (const s of sh) out.push(`![${_shotLabel(o, s)}](${s.url})`, ...s.note ? [`*${s.note.replace(/\*/g, "\\*")}*`] : [], "");
     }
     if (o.summaryMd) out.push("---", "", `## ${o.labels.summary}`, "", o.summaryMd.trim(), "");
     return out.join("\n");
   }
   function _html(items, o) {
     const nl = (s) => _escHtml(s).replace(/\n/g, "<br>");
-    const css = (o.css || "") + ".tx{display:flex;gap:12px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #eef1f5}.tx .ts{flex:0 0 auto;color:#8a96a3;font:12px/1.9 Consolas,monospace}.tx .o{color:#5a6573;font-size:14px}.tx .t{color:#1a1a1a;font-weight:500}";
+    const css = (o.css || "") + ".tx{display:flex;gap:12px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #eef1f5}.tx .ts{flex:0 0 auto;color:#8a96a3;font:12px/1.9 Consolas,monospace}.tx .o{color:#5a6573;font-size:14px}.tx .t{color:#1a1a1a;font-weight:500}.shot{margin:6px 0 0}.shot img{display:block;max-width:100%;border:1px solid #dde3ea;border-radius:6px}.shot figcaption{margin-top:4px;color:#5a6573;font-size:13px}";
     let body = `<div class="report"><h1>${_escHtml(o.title)}</h1>`;
-    for (const { c, x } of items) {
+    for (const { c, x, sh } of items) {
       const ts = o.timestamps && c.ts ? `<span class="ts">${_escHtml(c.ts)}</span>` : "";
-      body += `<div class="tx">${ts}<div>` + (x.o ? `<div class="o">${nl(x.o)}</div>` : "") + (x.t ? `<div class="t">${nl(x.t)}</div>` : "") + "</div></div>";
+      const figs = sh.map((s) => `<figure class="shot"><img src="${s.url}" alt="${_escHtml(_shotLabel(o, s))}"><figcaption>${_escHtml(s.ts || "")}${s.note ? " · " + nl(s.note) : ""}</figcaption></figure>`).join("");
+      body += `<div class="tx">${ts}<div>` + (x.o ? `<div class="o">${nl(x.o)}</div>` : "") + (x.t ? `<div class="t">${nl(x.t)}</div>` : "") + figs + "</div></div>";
     }
     if (o.summaryMd) body += `<hr><h2>${_escHtml(o.labels.summary)}</h2>` + (o.summaryHtml || `<pre>${_escHtml(o.summaryMd)}</pre>`);
     body += "</div>";
@@ -24652,10 +24935,12 @@ html.js .reveal.in{opacity:1;transform:none}
   function buildTranscript(caps, opts) {
     const o = Object.assign({ format: "txt", content: "both", timestamps: true, title: "Transcript" }, opts);
     if (EXPORT_SUMMARY_FORMATS.indexOf(o.format) < 0) o.summaryMd = "";
+    const withShots = o.shots !== false && EXPORT_SHOT_FORMATS.indexOf(o.format) >= 0;
     const items = [];
     caps.forEach((c, i) => {
       const x = _pickText(c, o.content);
-      if (x) items.push({ c, x, i });
+      const sh = withShots ? (c.shots || []).filter((s) => s && shotUrlOk(s.url)) : [];
+      if (x || sh.length) items.push({ c, x: x || { o: "", t: "" }, i, sh });
     });
     if (o.format === "md") return _md(items, o);
     if (o.format === "html") return _html(items, o);
@@ -24674,7 +24959,7 @@ html.js .reveal.in{opacity:1;transform:none}
   var _exSrc = null;
   function _exPrefs() {
     const p = S.exportPrefs || {};
-    return { content: EXPORT_CONTENT_SLUG[p.content] ? p.content : "both", format: EXPORT_FORMATS[p.format] ? p.format : "txt", timestamps: p.timestamps !== false, summary: p.summary !== false };
+    return { content: EXPORT_CONTENT_SLUG[p.content] ? p.content : "both", format: EXPORT_FORMATS[p.format] ? p.format : "txt", timestamps: p.timestamps !== false, summary: p.summary !== false, shots: p.shots !== false };
   }
   function _exStamp(ts) {
     return _fmtDate(ts).replace(" ", "-").replace(":", "");
@@ -24686,10 +24971,11 @@ html.js .reveal.in{opacity:1;transform:none}
       format: p.format,
       content: p.content,
       timestamps: p.timestamps,
+      shots: p.shots,
       title: src.title,
       lang: currentLocale(),
       css: REPORT_CSS,
-      labels: { orig: t("export.colOrig"), trans: t("export.colTrans"), time: t("export.colTime"), summary: t("summary.title") },
+      labels: { orig: t("export.colOrig"), trans: t("export.colTrans"), time: t("export.colTime"), summary: t("summary.title"), shot: t("shot.label") },
       summaryMd: hasSum && p.summary ? src.summaryMd : "",
       summaryHtml: hasSum && p.summary ? md2html(src.summaryMd) : ""
     };
@@ -24723,6 +25009,9 @@ html.js .reveal.in{opacity:1;transform:none}
     const canSum = !!_exSrc.summaryMd && EXPORT_SUMMARY_FORMATS.indexOf(p.format) >= 0;
     $("ex-sum-wrap").classList.toggle("hidden", !canSum);
     $("ex-sum").checked = p.summary;
+    const canShots = _exSrc.caps.some((c) => c.shots && c.shots.length) && EXPORT_SHOT_FORMATS.indexOf(p.format) >= 0;
+    $("ex-shots-wrap").classList.toggle("hidden", !canShots);
+    $("ex-shots").checked = p.shots;
     const opts = _exOpts();
     const text = buildTranscript(_exSrc.caps, opts);
     const shown = p.format === "html" ? text.replace(/<style>[\s\S]*?<\/style>/, "<style>…</style>") : text.replace(/^﻿/, "");
@@ -24774,6 +25063,7 @@ html.js .reveal.in{opacity:1;transform:none}
     $("ex-copy").addEventListener("click", exportSheetCopy);
     $("ex-ts").addEventListener("change", (e) => _exSet({ timestamps: e.target.checked }));
     $("ex-sum").addEventListener("change", (e) => _exSet({ summary: e.target.checked }));
+    $("ex-shots").addEventListener("change", (e) => _exSet({ shots: e.target.checked }));
     $("ex-refine").addEventListener("click", exRefine);
     $("ex-suggest").addEventListener("click", exSuggest);
     document.addEventListener("keydown", (e) => {
@@ -26762,6 +27052,7 @@ html.js .reveal.in{opacity:1;transform:none}
     const vsClose = $("vs-close");
     if (vsClose) vsClose.addEventListener("click", closeVoiceSheet);
     wireExportSheet();
+    wireShots();
     wireUpdateBar();
     wireGlossary();
     loadVoiceCatalog().then(() => {
@@ -27316,7 +27607,8 @@ const MINUTES_MAX_LINES = 800, MINUTES_MAX_CHARS = 400;
 
 function minutesLines(caps) {
   return (caps || []).slice(-MINUTES_MAX_LINES).map((c, i) => {
-    const o = String(c.original || "").slice(0, MINUTES_MAX_CHARS), t = String(c.translated || "").slice(0, MINUTES_MAX_CHARS);
+    const scr = (c.shots || []).map((s) => s && s.note).filter(Boolean).join(" / ");
+    const o = String(c.original || (scr ? "[SCREEN] " + scr : "")).slice(0, MINUTES_MAX_CHARS), t = String(c.translated || "").slice(0, MINUTES_MAX_CHARS);
     const who = c.author && !/^STT$/i.test(c.author) ? c.author + ": " : "";
     return `[${i + 1}] ${c.ts || ""} ${who}${o}${t && t !== o ? " ⇒ " + t : ""}`;
   });
@@ -27410,7 +27702,8 @@ function buildMinutesHtml(m, caps, info) {
   const acts = m.actions.length
     ? `<table class="todo"><thead><tr><th class="c-no">${lab("no")}</th><th>${lab("task")}</th><th class="c-ow">${lab("owner")}</th><th class="c-due">${lab("due")}</th></tr></thead><tbody>${m.actions.map((a, i) => `<tr><td class="c-no">${i + 1}</td><td>${bi(a.task)}${refs(a.refs)}</td><td>${a.owner ? _mEsc(a.owner) : tbd}</td><td>${a.due ? _mEsc(a.due) : tbd}</td></tr>`).join("")}</tbody></table>`
     : none;
-  const tr = lines.map((c, i) => `<div class="ln" id="L${i + 1}"><span class="ts">${_mEsc(c.ts || "")}</span><div><div class="o">${c.author ? `<b>${_mEsc(c.author)}</b>　` : ""}${_mEsc(c.original)}</div>${c.translated && c.translated !== c.original ? `<div class="t">${_mEsc(c.translated)}</div>` : ""}</div></div>`).join("");
+  const shots = (c) => (c.shots || []).filter((s) => s && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s.url)).map((s) => `<figure class="shot"><img src="${s.url}" alt=""><figcaption>${_mEsc(s.note || "")}</figcaption></figure>`).join("");
+  const tr = lines.map((c, i) => `<div class="ln" id="L${i + 1}"><span class="ts">${_mEsc(c.ts || "")}</span><div>${c.original ? `<div class="o">${c.author ? `<b>${_mEsc(c.author)}</b>　` : ""}${_mEsc(c.original)}</div>` : ""}${c.translated && c.translated !== c.original ? `<div class="t">${_mEsc(c.translated)}</div>` : ""}${shots(c)}</div></div>`).join("");
   const fill = (k) => `<td class="fill" contenteditable="true" data-k="${k}"></td>`;
   const stamps = `<table class="stamp"><tr>${MINUTES_L.ja.stamp.map((s, i) => `<th><span class="ja">${s}</span><span class="vi">${MINUTES_L.vi.stamp[i]}</span></th>`).join("")}</tr><tr><td></td><td></td><td></td></tr></table>`;
   const data = JSON.stringify({ m, info: { date: I.date || "", time: I.time || "", participants: I.participants || [] }, L: MINUTES_L }).replace(/</g, "\\u003c");
@@ -27454,6 +27747,7 @@ table.todo{width:100%;border-collapse:collapse;font-size:13.5px}
 .appx{break-before:page}
 .ln{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:5px 4px;border-bottom:1px solid #eee;font-size:12.5px}.ln:target{background:#fff3c4}
 .ts{color:var(--mute);font-size:11px;padding-top:2px}.t{color:var(--mute)}
+.shot{margin:4px 0}.shot img{display:block;max-width:100%;max-height:120mm;border:1px solid var(--soft)}.shot figcaption{font-size:11.5px;color:var(--mute)}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;padding:0;box-shadow:none;width:auto;min-height:0}.ref{border:0;padding:0;color:var(--mute)}.fill:empty::before{content:""}.ln{break-inside:avoid}}
 @media(max-width:820px){.page{width:auto;min-height:0;margin:0;padding:20px 16px}.top{flex-direction:column}}
 </style></head><body data-lang="ja">

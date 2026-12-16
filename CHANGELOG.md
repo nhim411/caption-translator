@@ -1,5 +1,9 @@
 # Changelog
 
+## Chưa phát hành
+- **Chụp màn hình vào transcript** (nút camera ở thanh dưới hoặc **Alt+S**, khi đang thu Màn hình hoặc Tab có hình): ảnh thành một mục riêng đúng thời điểm trong transcript, bấm để xem lớn, xoá được. Gemini tự **đọc nội dung ảnh** (tiêu đề slide, ngày, con số, người phụ trách) thành chú thích, có thể đọc lại; chú thích được dùng trong tóm tắt và biên bản. Tối đa 80 ảnh/phiên, ảnh lưu cùng phiên trong Lịch sử.
+- Tải transcript **HTML / Markdown kèm ảnh** và chú thích; TXT ghi dòng `[Ảnh 10:05] chú thích`; bật/tắt bằng "Kèm ảnh chụp". Phụ lục biên bản có ảnh.
+
 ## 0.14.1 — 2026-12-16
 - Sửa: biên bản mở từ Lịch sử — các nút trên thanh đầu trang (日本語 / Tiếng Việt / Sao chép / In) không hoạt động vì trang mở bằng blob URL của extension bị chặn script. Biên bản và tài liệu học giờ mở trong trang xem riêng của extension, mọi nút chạy bình thường; file biên bản tải về vẫn như cũ.
 
