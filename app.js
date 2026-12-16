@@ -23667,6 +23667,34 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
   }
   var _sessArtifacts = {};
   var ARTIFACT_KEYS = ["minutesHtml", "studyHtml"];
+  // Biên bản / tài liệu học lưu trong Lịch sử: mở bằng panel.html?view=<key>&id=<phiên>. Blob URL tạo từ trang
+  // extension bị CSP của extension chặn script inline → các nút trên thanh đầu trang biên bản không chạy.
+  var ARTIFACT_VIEW = (() => {
+    const q = new URLSearchParams(location.search);
+    const key = q.get("view"), id = Number(q.get("id"));
+    return ARTIFACT_KEYS.includes(key) && id ? { key, id } : null;
+  })();
+  function openArtifactView(id, key) {
+    window.open(`${location.pathname.split("/").pop() || "panel.html"}?view=${key}&id=${id}`, "_blank");
+  }
+  async function renderArtifactView() {
+    const { key, id } = ARTIFACT_VIEW;
+    let html = "";
+    try {
+      const s = await hGet(id);
+      html = s && s[key] || "";
+    } catch (e) {
+      console.warn("[artifact]", e);
+    }
+    if (!html) {
+      document.body.textContent = "Không tìm thấy tài liệu trong Lịch sử.";
+      return;
+    }
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("script:not([type='application/json'])").forEach((x) => x.remove());
+    document.replaceChild(document.adoptNode(doc.documentElement), document.documentElement);
+    if (key === "minutesHtml") minutesPageScript();
+  }
   async function saveSession() {
     if (!S.saveHistory || !_sessId || !captions.length) return;
     const s = { id: _sessId, startedAt: _sessStart, endedAt: Date.now(), langCode: S.langCode, count: captions.length, caps: _capPairs(), summaryMd, report: fullReport };
@@ -23785,11 +23813,7 @@ ${_factsBlock(facts)}${_transcribeNote()}${_extraBlock()}${tail}`;
       b.className = "mini";
       b.innerHTML = ic(icon);
       b.append(t(label));
-      b.addEventListener("click", () => {
-        const url = URL.createObjectURL(new Blob([s[key]], { type: "text/html;charset=utf-8" }));
-        window.open(url, "_blank");
-        setTimeout(() => URL.revokeObjectURL(url), 6e4);
-      });
+      b.addEventListener("click", () => openArtifactView(id, key));
       bar.appendChild(b);
     }
     el.histView.appendChild(bar);
@@ -26710,6 +26734,7 @@ html.js .reveal.in{opacity:1;transform:none}
     });
   }
   (async function init() {
+    if (ARTIFACT_VIEW) return renderArtifactView();
     await loadSettings();
     if (!["vi", "en", "ja"].includes(S.uiLang)) save({ uiLang: "vi" });
     setLocale(S.uiLang || "vi");
@@ -27455,7 +27480,11 @@ ${sec(7, "s7", list(m.notes))}
 <p class="gen"><span class="ja">${MINUTES_L.ja.gen}${_mEsc(I.model || "")}${MINUTES_L.ja.check}</span><span class="vi">${MINUTES_L.vi.gen} ${_mEsc(I.model || "")}. ${MINUTES_L.vi.check}</span></p>
 </div>
 <div class="page appx"><h2>${lab("appx")}</h2><div class="tr">${tr}</div></div>
-<script type="application/json" id="data">${data}</script><script>
+<script type="application/json" id="data">${data}</script><script>(${minutesPageScript})();</script></body></html>`;
+}
+// Hành vi trang biên bản (đổi ngôn ngữ, sao chép, in). Nhúng vào file tải về dưới dạng <script>; trong extension
+// script inline bị CSP chặn nên trang xem (panel.html?view=…) gọi trực tiếp hàm này.
+function minutesPageScript() {
 (function(){var D=JSON.parse(document.getElementById("data").textContent),b=document.body,NL=String.fromCharCode(10);
 function ph(){var L=D.L[b.dataset.lang];document.querySelectorAll(".fill").forEach(function(c){c.setAttribute("data-ph",L.fill)})}ph();
 document.querySelectorAll("[data-l]").forEach(function(x){x.onclick=function(){b.dataset.lang=x.dataset.l;document.documentElement.lang=x.dataset.l;ph();document.querySelectorAll("[data-l]").forEach(function(y){y.classList.toggle("on",y===x)})}});
@@ -27472,7 +27501,6 @@ head(5,"s5");items(m.open_issues);o.push("");
 head(6,"s6");o.push(bul+(m.next_meeting?m.next_meeting[l]:L.tbd));o.push("");
 o.push(L.mailTail);return o.join(NL)}
 var c=document.getElementById("copy");c.onclick=function(){var l=b.dataset.lang;navigator.clipboard.writeText(txt(l)).then(function(){var s=c.innerHTML;c.textContent=D.L[l].copied;setTimeout(function(){c.innerHTML=s},1500)})};})();
-</script></body></html>`;
 }
 // </minutes-core>
 

@@ -17,6 +17,7 @@ Chrome MV3 extension (side panel) dịch họp live bằng Gemini Live. Chỉ 3 
 - **i18n**: 3 dict vi/en/ja. `python scripts/patch.py app.js --i18n keys.json` với `{"khoa": ["vi","en","ja"]}` — chèn sau `"settings.keepTechTerms":` của mỗi dict, tự escape `\uXXXX`, từ chối khoá đã có.
 - Module tự viết ở cuối file là các IIFE chỉ dùng DOM theo id: UI shell (cài đặt, onboarding), chế độ học (`learn-btn`), `orig-toggle`, biên bản.
 - Truy cập chéo module qua `window.__ctCaptions()`, `window.__ctGlossaryText()`, `window.__ctSaveArtifact()`.
+- Trang extension có CSP `script-src 'self'`: HTML mở bằng blob URL từ extension **không chạy script inline**. Tài liệu lưu trong Lịch sử mở qua `panel.html?view=<minutesHtml|studyHtml>&id=<phiên>` (`renderArtifactView`), script trang biên bản là hàm `minutesPageScript()` (nhúng vào file tải về, gọi trực tiếp trong trang xem).
 - Cài đặt: `S` nạp từ `chrome.storage.local.get(DEFAULTS)` → khoá mới phải thêm vào `DEFAULTS`; ghi bằng `save(patch)`.
 
 ### Khối thuần (không DOM, test trích bằng regex)

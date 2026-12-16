@@ -1,5 +1,8 @@
 # Changelog
 
+## Chưa phát hành
+- Sửa: biên bản mở từ Lịch sử — các nút trên thanh đầu trang (日本語 / Tiếng Việt / Sao chép / In) không hoạt động vì trang mở bằng blob URL của extension bị chặn script. Biên bản và tài liệu học giờ mở trong trang xem riêng của extension, mọi nút chạy bình thường; file biên bản tải về vẫn như cũ.
+
 ## 0.14.0 — 2026-12-14
 - **Rà soát transcript theo thuật ngữ** (ngăn Tải transcript → Hậu kỳ bằng AI): Gemini đọc lại transcript theo bộ thuật ngữ đang bật, đề xuất sửa từ bị nghe nhầm (隼 → ハヤブサ) và chỗ dịch lệch thuật ngữ (triển khai → chia sẻ, công số → effort). Hiện từng chỗ sửa (gạch bỏ / tô đậm), bỏ chọn chỗ không đúng rồi Áp dụng; có Hoàn tác. Sửa được cả phiên đang mở lẫn phiên trong Lịch sử. App tự loại các đề xuất viết lại câu, dài bất thường hoặc xoá mất thuật ngữ đã nghe đúng.
 - **Gợi ý thuật ngữ**: tìm tên dự án/sản phẩm, viết tắt, thuật ngữ riêng của buổi họp chưa có trong bộ, kèm cách dịch đề xuất; sửa trực tiếp rồi thêm vào bộ đang dùng hoặc bộ mới. Có thêm nút "Gợi ý từ transcript" trong Cài đặt → Bộ thuật ngữ.
