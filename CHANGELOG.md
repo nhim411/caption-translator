@@ -1,6 +1,6 @@
 # Changelog
 
-## Chưa phát hành
+## 0.15.1 — 2026-12-16
 - Sửa: tải transcript kèm ảnh không thấy ảnh. **TXT / Markdown** có ảnh giờ tải về file `.zip` gồm transcript và thư mục `images/` (trước đây TXT chỉ có dòng nhãn, Markdown nhúng base64 nên nhiều app không hiện). **HTML** vẫn là một file có sẵn ảnh.
 - Xem trước HTML hiện trang thật kèm ảnh thay vì mã nguồn; chân ngăn ghi số ảnh. Sao chép ở định dạng HTML giờ chép dạng trang, dán vào Word / mail có cả ảnh. Phiên chỉ có ảnh cũng tải được.
 - Định dạng tải transcript mặc định là **HTML** (trước là TXT); ai đã chọn định dạng khác thì giữ lựa chọn đó.
